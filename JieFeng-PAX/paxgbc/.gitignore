@@ -1,0 +1,8 @@
+*.o
+*.so
+*.d
+*.gb
+main
+build/
+.vscode/
+CMakeFiles/

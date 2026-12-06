@@ -38,8 +38,18 @@ and historical versions of each application.
 | [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
 | [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
 
-_More projects (navigation, networking, root/jailbreak tooling, …) will be added
-as they are documented and uploaded._
+| [AirRadar-PAX](AirRadar-PAX/) | Live flight radar over HTTPS on the terminal |
+| [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) |
+| [DOOM-PAX](DOOM-PAX/) | DOOM (fbdoom) on PAX + the "Hrdzavý zajac" game launchers |
+
+### Related hardware
+
+| Project | What it does |
+|---------|--------------|
+| [TomTom-hacks](TomTom-hacks/) | Homebrew for a jailbroken **TomTom GPS** (not PAX): hello/probe/fb tests, a launcher, and a doomgeneric port |
+
+_More projects (networking, root/jailbreak tooling, …) will be added as they are
+documented and uploaded._
 
 ## Acknowledgements
 

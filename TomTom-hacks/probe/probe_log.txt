@@ -1,0 +1,2039 @@
+=== date
+Thu Apr  5 12:24:53 UTC 2007
+=== uname
+Linux (none) 2.6.13-tt1493118 #1 Tue Feb 11 17:08:41 CET 2014 armv5tejl unknown
+=== cpuinfo
+Processor	: ARM926EJ-Sid(wb) rev 5 (v5l)
+BogoMIPS	: 131.48
+Features	: swp half thumb fastmult edsp java 
+CPU implementer	: 0x41
+CPU architecture: 5TEJ
+CPU variant	: 0x0
+CPU part	: 0x926
+CPU revision	: 5
+Cache type	: write-back
+Cache clean	: cp15 c7 ops
+Cache lockdown	: format C
+Cache format	: Harvard
+I size		: 8192
+I assoc		: 4
+I line length	: 32
+I sets		: 64
+D size		: 8192
+D assoc		: 4
+D line length	: 32
+D sets		: 64
+
+Hardware	: TomTom GO
+Revision	: 10019
+Serial		: 0000000000000000
+=== meminfo
+MemTotal:        61844 kB
+MemFree:         50360 kB
+Buffers:            96 kB
+Cached:           8012 kB
+SwapCached:          0 kB
+Active:           4380 kB
+Inactive:         4860 kB
+HighTotal:           0 kB
+HighFree:            0 kB
+LowTotal:        61844 kB
+LowFree:         50360 kB
+SwapTotal:           0 kB
+SwapFree:            0 kB
+Dirty:              12 kB
+Writeback:           0 kB
+Mapped:           3192 kB
+Slab:             1436 kB
+CommitLimit:     58748 kB
+Committed_AS:    19520 kB
+PageTables:        132 kB
+VmallocTotal:   450560 kB
+VmallocUsed:      5684 kB
+VmallocChunk:   442364 kB
+=== cmdline
+console=/dev/null quiet
+=== mounts
+rootfs / rootfs rw 0 0
+none /proc proc rw,nodiratime 0 0
+none /sys sysfs rw 0 0
+none /proc/bus/usb usbfs rw 0 0
+none /dev/shm tmpfs rw 0 0
+none /tmp tmpfs rw 0 0
+none /var/run tmpfs rw 0 0
+none /dev/pts devpts rw 0 0
+mtd0 /mnt/flash ngffs rw,sync,noatime,nosuid,nodev 0 0
+/dev/mmcblk0 /mnt/sdcard vfat rw,sync,noatime,nodiratime,nosuid,nodev,fmask=0022,dmask=0022,codepage=cp437,iocharset=iso8859-1,utf8 0 0
+=== dev
+crw-rw----    1 root     root     120,   0 Jan  1  1970 acc
+crw-rw----    1 root     root     168,   3 Jan  1  1970 acc0_aux
+crw-rw----    1 root     root     168,   0 Jan  1  1970 acc0_x
+crw-rw----    1 root     root     168,   1 Jan  1  1970 acc0_y
+crw-rw----    1 root     root     168,   2 Jan  1  1970 acc0_z
+crw-rw----    1 root     root     121,   0 Jan  1  1970 adc
+lrwxrwxrwx    1 root     root            4 Jan  1  1970 arshak -> null
+crw-rw----    1 root     root     244,   0 Jan  1  1970 barc-snd
+crw-rw----    1 root     root     123,  32 Jan  1  1970 baro0
+crw-rw----    1 root     root     241,   0 Jan  1  1970 battery
+crw-rw----    1 root     root     252,   0 Jan  1  1970 buz
+crw-rw----    1 root     root      10, 240 Jan  1  1970 compass
+crw-------    1 root     root       5,   1 Jan  1  1970 console
+crw-rw----    1 root     root      14,   3 Jan  1  1970 dsp
+crw-------    1 root     root      29,   0 Jan  1  1970 fb
+crw-rw----    1 root     root     245,   0 Jan  1  1970 flash
+crw-rw----    1 root     root      10, 241 Jan  1  1970 fm2010
+crw-rw----    1 root     root     247,   0 Jan  1  1970 fmr0
+crw-rw----    1 root     root     247,   1 Jan  1  1970 fmr1
+crw-rw----    1 root     root     176,   0 Jan  1  1970 fmt
+crw-rw----    1 root     root     123,   0 Jan  1  1970 gadc0
+crw-rw----    1 root     root     123,   1 Jan  1  1970 gadc1
+crw-rw----    1 root     root     123,   2 Jan  1  1970 gadc2
+crw-rw----    1 root     root     243,   0 Jan  1  1970 gps
+lrwxrwxrwx    1 root     root            7 Apr  5 12:24 gpsdata -> ttySAC1
+crw-rw----    1 root     root     169,   3 Jan  1  1970 gyro
+lrwxrwxrwx    1 root     root           13 Jan  1  1970 gyro0_x -> /dev/acc0_aux
+lrwxrwxrwx    1 root     root           10 Jan  1  1970 gyro0_y -> /dev/gadc2
+crw-rw----    1 root     root     169,   4 Jan  1  1970 gyro2
+brw-rw----    1 root     root       3,   0 Jan  1  1970 hda
+brw-rw----    1 root     root       3,   1 Jan  1  1970 hda1
+brw-rw----    1 root     root       3,  10 Jan  1  1970 hda10
+brw-rw----    1 root     root       3,  11 Jan  1  1970 hda11
+brw-rw----    1 root     root       3,  12 Jan  1  1970 hda12
+brw-rw----    1 root     root       3,  13 Jan  1  1970 hda13
+brw-rw----    1 root     root       3,  14 Jan  1  1970 hda14
+brw-rw----    1 root     root       3,  15 Jan  1  1970 hda15
+brw-rw----    1 root     root       3,   2 Jan  1  1970 hda2
+brw-rw----    1 root     root       3,   3 Jan  1  1970 hda3
+brw-rw----    1 root     root       3,   4 Jan  1  1970 hda4
+brw-rw----    1 root     root       3,   5 Jan  1  1970 hda5
+brw-rw----    1 root     root       3,   6 Jan  1  1970 hda6
+brw-rw----    1 root     root       3,   7 Jan  1  1970 hda7
+brw-rw----    1 root     root       3,   8 Jan  1  1970 hda8
+brw-rw----    1 root     root       3,   9 Jan  1  1970 hda9
+brw-rw----    1 root     root       3,  64 Jan  1  1970 hdb
+brw-rw----    1 root     root       3,  65 Jan  1  1970 hdb1
+brw-rw----    1 root     root       3,  74 Jan  1  1970 hdb10
+brw-rw----    1 root     root       3,  75 Jan  1  1970 hdb11
+brw-rw----    1 root     root       3,  76 Jan  1  1970 hdb12
+brw-rw----    1 root     root       3,  77 Jan  1  1970 hdb13
+brw-rw----    1 root     root       3,  78 Jan  1  1970 hdb14
+brw-rw----    1 root     root       3,  79 Jan  1  1970 hdb15
+brw-rw----    1 root     root       3,  66 Jan  1  1970 hdb2
+brw-rw----    1 root     root       3,  67 Jan  1  1970 hdb3
+brw-rw----    1 root     root       3,  68 Jan  1  1970 hdb4
+brw-rw----    1 root     root       3,  69 Jan  1  1970 hdb5
+brw-rw----    1 root     root       3,  70 Jan  1  1970 hdb6
+brw-rw----    1 root     root       3,  71 Jan  1  1970 hdb7
+brw-rw----    1 root     root       3,  72 Jan  1  1970 hdb8
+brw-rw----    1 root     root       3,  73 Jan  1  1970 hdb9
+crw-rw----    1 root     root     240,   0 Jan  1  1970 hwstatus
+prw-------    1 root     root            0 Jan  1  1970 initctl
+drwxr-xr-x    2 root     root            0 Jan  1  1970 input
+crw-r-----    1 root     9          1,   2 Jan  1  1970 kmem
+srw-rw-rw-    1 root     root            0 Apr  5 12:24 log
+crw-r-----    1 root     9          1,   1 Jan  1  1970 mem
+crw-rw----    1 root     root     246,   0 Jan  1  1970 mep
+brw-rw----    1 root     root     250,   0 Jan  1  1970 mmcblk0
+brw-rw----    1 root     root     250,   1 Jan  1  1970 mmcblk0p1
+brw-rw----    1 root     root     250,   2 Jan  1  1970 mmcblk0p2
+brw-rw----    1 root     root     250,   3 Jan  1  1970 mmcblk0p3
+brw-rw----    1 root     root     250,   4 Jan  1  1970 mmcblk0p4
+brw-rw----    1 root     root     250,   5 Jan  1  1970 mmcblk0p5
+brw-rw----    1 root     root     250,   6 Jan  1  1970 mmcblk0p6
+brw-rw----    1 root     root     250,   7 Jan  1  1970 mmcblk0p7
+brw-rw----    1 root     root     250,   8 Jan  1  1970 mmcblk1
+brw-rw----    1 root     root     250,   9 Jan  1  1970 mmcblk1p1
+brw-rw----    1 root     root     250,  10 Jan  1  1970 mmcblk1p2
+brw-rw----    1 root     root     250,  11 Jan  1  1970 mmcblk1p3
+brw-rw----    1 root     root     250,  12 Jan  1  1970 mmcblk1p4
+brw-rw----    1 root     root     250,  13 Jan  1  1970 mmcblk1p5
+brw-rw----    1 root     root     250,  14 Jan  1  1970 mmcblk1p6
+brw-rw----    1 root     root     250,  15 Jan  1  1970 mmcblk1p7
+crw-r--r--    1 root     root      90,   0 Jan  1  1970 mtd0
+crw-r--r--    1 root     root      90,   2 Jan  1  1970 mtd1
+crw-rw-rw-    1 root     root       1,   3 Jan  1  1970 null
+crw-------    1 root     root     108,   0 Jan  1  1970 ppp
+crw-rw-r--    1 root     root       5,   2 Jan  1  1970 ptmx
+drwxr-xr-x    2 root     root            0 Jan  1  1970 pts
+crw-rw----    1 root     root     251,   0 Jan  1  1970 pwm
+brw-rw----    1 root     6          1,   0 Jan  1  1970 ram0
+brw-rw----    1 root     6          1,   1 Jan  1  1970 ram1
+brw-rw----    1 root     6          1,   2 Jan  1  1970 ram2
+brw-rw----    1 root     6          1,   3 Jan  1  1970 ram3
+crw-r--r--    1 root     root       1,   8 Jan  1  1970 random
+crw-rw----    1 root     root     122,   0 Jan  1  1970 remote
+crw-rw----    1 root     root     216,   0 Jan  1  1970 rfcomm0
+crw-rw----    1 root     root     216,   1 Jan  1  1970 rfcomm1
+crw-rw----    1 root     root     216,   2 Jan  1  1970 rfcomm2
+crw-rw----    1 root     root     216,   3 Jan  1  1970 rfcomm3
+crw-r--r--    1 root     root      10, 135 Jan  1  1970 rtc
+brw-rw----    1 root     root       8,   0 Jan  1  1970 sda
+brw-rw----    1 root     root       8,   1 Jan  1  1970 sda1
+brw-rw----    1 root     root       8,  10 Jan  1  1970 sda10
+brw-rw----    1 root     root       8,  11 Jan  1  1970 sda11
+brw-rw----    1 root     root       8,  12 Jan  1  1970 sda12
+brw-rw----    1 root     root       8,  13 Jan  1  1970 sda13
+brw-rw----    1 root     root       8,  14 Jan  1  1970 sda14
+brw-rw----    1 root     root       8,  15 Jan  1  1970 sda15
+brw-rw----    1 root     root       8,   2 Jan  1  1970 sda2
+brw-rw----    1 root     root       8,   3 Jan  1  1970 sda3
+brw-rw----    1 root     root       8,   4 Jan  1  1970 sda4
+brw-rw----    1 root     root       8,   5 Jan  1  1970 sda5
+brw-rw----    1 root     root       8,   6 Jan  1  1970 sda6
+brw-rw----    1 root     root       8,   7 Jan  1  1970 sda7
+brw-rw----    1 root     root       8,   8 Jan  1  1970 sda8
+brw-rw----    1 root     root       8,   9 Jan  1  1970 sda9
+brw-rw----    1 root     root       8,  16 Jan  1  1970 sdb
+brw-rw----    1 root     root       8,  17 Jan  1  1970 sdb1
+brw-rw----    1 root     root       8,  26 Jan  1  1970 sdb10
+brw-rw----    1 root     root       8,  27 Jan  1  1970 sdb11
+brw-rw----    1 root     root       8,  28 Jan  1  1970 sdb12
+brw-rw----    1 root     root       8,  29 Jan  1  1970 sdb13
+brw-rw----    1 root     root       8,  30 Jan  1  1970 sdb14
+brw-rw----    1 root     root       8,  31 Jan  1  1970 sdb15
+brw-rw----    1 root     root       8,  18 Jan  1  1970 sdb2
+brw-rw----    1 root     root       8,  19 Jan  1  1970 sdb3
+brw-rw----    1 root     root       8,  20 Jan  1  1970 sdb4
+brw-rw----    1 root     root       8,  21 Jan  1  1970 sdb5
+brw-rw----    1 root     root       8,  22 Jan  1  1970 sdb6
+brw-rw----    1 root     root       8,  23 Jan  1  1970 sdb7
+brw-rw----    1 root     root       8,  24 Jan  1  1970 sdb8
+brw-rw----    1 root     root       8,  25 Jan  1  1970 sdb9
+lrwxrwxrwx    1 root     root           12 Apr  5 12:24 sdcard -> /dev/mmcblk0
+drwxr-xr-x    2 root     root            0 Apr  5 12:24 shm
+crw-r-----    1 root     9          1,  13 Jan  1  1970 smem
+crw-r--r--    1 root     root     244,   0 Jan  1  1970 sound
+crw-rw----    1 root     root     123,  64 Jan  1  1970 temp0
+crw-rw----    1 root     root     254,   0 Jan  1  1970 ts
+crw-rw----    1 root     root     253,   0 Jan  1  1970 tsraw
+crw-rw-r--    1 root     root       5,   0 Jan  1  1970 tty
+crw-------    1 root     5          4,   0 Jan  1  1970 tty0
+crw-------    1 root     5          4,   1 Jan  1  1970 tty1
+crw-------    1 root     5          4,   2 Jan  1  1970 tty2
+crw-------    1 root     5          4,   3 Jan  1  1970 tty3
+crw-------    1 root     5          4,   4 Jan  1  1970 tty4
+crw-------    1 root     5          4,   5 Jan  1  1970 tty5
+crw-------    1 root     5          4,   6 Jan  1  1970 tty6
+crw-------    1 root     5          4,   7 Jan  1  1970 tty7
+crw-------    1 root     5          4,   8 Jan  1  1970 tty8
+crw-rw----    1 root     5          4,  64 Jan  1  1970 ttyS0
+crw-rw----    1 root     5          4,  65 Jan  1  1970 ttyS1
+crw-rw----    1 root     5          4,  66 Jan  1  1970 ttyS2
+crw-rw----    1 root     5          4,  67 Jan  1  1970 ttyS3
+crw-rw----    1 root     5        204,  64 Jan  1  1970 ttySAC0
+crw-rw----    1 root     5        204,  65 Apr  5 12:24 ttySAC1
+crw-rw----    1 root     5        204,  66 Jan  1  1970 ttySAC2
+crw-rw----    1 root     5        204,  67 Jan  1  1970 ttySAC3
+crw-rw----    1 root     5        188,   0 Jan  1  1970 ttyUSB0
+crw-r--r--    1 root     root       1,   9 Jan  1  1970 urandom
+drwxr-xr-x    3 root     root            0 Jan  1  1970 usb
+crw-rw-r--    1 root     root      10, 250 Jan  1  1970 vhci
+crw-rw-r--    1 root     root      81,   0 Jan  1  1970 video
+crw-rw----    1 root     root      10, 130 Jan  1  1970 watchdog
+crw-rw-r--    1 root     root       1,   5 Jan  1  1970 zero
+=== fb
+0 s3c24xx-lcd
+drwxr-xr-x    2 root     root            0 Jan  1  1970 fb0
+=== input
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="TomTom GO Touchscreen Input Driver"
+P: Phys=tsinput/input0
+H: Handlers=event0 
+B: EV=b 
+B: KEY=400 0 0 0 0 0 0 0 0 0 0 
+B: ABS=1000003 
+
+=== misc/devices
+130 watchdog
+135 rtc
+Character devices:
+  1 mem
+  4 ttyS
+  5 /dev/tty
+  5 /dev/console
+  5 /dev/ptmx
+ 10 misc
+ 13 input
+ 14 tomtomgo-sound
+ 29 fb
+ 90 mtd
+108 ppp
+120 acc
+121 adc
+123 s3c24xx-gadc
+128 ptm
+136 pts
+180 usb
+188 ttyUSB
+204 s3c2410_serial
+216 rfcomm
+240 hwstatus
+241 battery
+243 gps
+244 tomtomgo-sound
+
+Block devices:
+  1 ramdisk
+ 31 mtdblock
+250 mmc
+=== modules
+=== ps
+  PID  Uid     VmSize Stat Command
+    1 root        652 S   /bin/sh /init 
+    2 root            SWN [ksoftirqd/0]
+    3 root            SW< [events/0]
+    4 root            SW< [khelper]
+    5 root            SW< [kthread]
+   23 root            SW< [kblockd/0]
+   26 root            SW< [khubd]
+   83 root            SW  [pdflush]
+   84 root            SW  [pdflush]
+   86 root            SW< [aio/0]
+  155 root            SW  [mtdblockd]
+   85 root            SW  [kswapd0]
+  179 root            SW< [kmmcd]
+  185 root            SW< [s3c24xx-spi-gpi]
+  188 root            SW< [krfcommd]
+  191 root            SW< [mmcqd]
+  242 root        572 S   syslogd -C -S 
+  249 root        312 S   launchserver /var/run/launchsock 
+  330 root       1740 S   /mnt/sdcard/bin/glgps normal 
+  336 root        544 S N /bin/cbee_gen -log=false 
+  338 root        960 S   /bin/ttpnpd 
+  345 root        652 S   /bin/sh /init 
+  357 root        576 S   /bin/sh /mnt/sdcard/ttn 
+  385 root        676 R   ps 
+=== rc
+/:
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 .
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 ..
+drwxr-xr-x    2 root     root            0 Apr  5 12:24 bin
+drwxr-xr-x    6 root     root            0 Jan  1  1970 dev
+drwxr-xr-x    5 root     root            0 Jan  1  1970 etc
+lrwxrwxrwx    1 root     root            6 Jan  1  1970 init -> etc/rc
+drwxr-xr-x    3 root     root            0 Apr  5 12:24 lib
+drwxr-xr-x    5 root     root            0 Jan  1  1970 mnt
+dr-xr-xr-x   37 root     root            0 Jan  1  1970 proc
+drwx------    2 root     root            0 Jan  1  1970 root
+drwxr-xr-x    2 root     root            0 Jan  1  1970 sbin
+drwxr-xr-x   10 root     root            0 Jan  1  1970 sys
+drwxr-xr-x    2 root     root            0 Apr  5 12:24 tmp
+drwxr-xr-x    6 root     root            0 Jan  1  1970 var
+
+/bin:
+drwxr-xr-x    2 root     root            0 Apr  5 12:24 .
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 ..
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 [ -> busybox
+-rwxr-xr-x    1 root     root        14824 Jan  1  1970 aascan
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 ash -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 awk -> busybox
+-rwxr-xr-x    1 root     root       324136 Jan  1  1970 busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 cat -> busybox
+-rwxr-xr-x    1 root     root       141808 Jan  1  1970 cbee_gen
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 chgrp -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 chmod -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 chown -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 clear -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 cmp -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 cp -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 cut -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 date -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 dd -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 df -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 dirname -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 dmesg -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 dos2unix -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 du -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 echo -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 env -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 expr -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 false -> busybox
+-rwxr-xr-x    1 root     root         5212 Jan  1  1970 flash_erase
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 free -> busybox
+lrwxrwxrwx    1 root     root           21 Jan  1  1970 glgps -> /mnt/sdcard/bin/glgps
+-rwxr-xr-x    1 root     root       571368 Jan  1  1970 gllogarchive
+lrwxrwxrwx    1 root     root           24 Jan  1  1970 gprscomd -> /mnt/sdcard/bin/gprscomd
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 grep -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 head -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 hexdump -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 id -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 kill -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 killall -> busybox
+-rwxr-xr-x    1 root     root         7856 Jan  1  1970 launchserver
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 ln -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 logger -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 login -> busybox
+-rwxr-xr-x    3 root     root        56848 Jan  1  1970 lrb
+-rwxr-xr-x    3 root     root        56848 Jan  1  1970 lrx
+-rwxr-xr-x    3 root     root        56848 Jan  1  1970 lrz
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 ls -> busybox
+-rwxr-xr-x    3 root     root        59836 Jan  1  1970 lsb
+-rwxr-xr-x    3 root     root        59836 Jan  1  1970 lsx
+-rwxr-xr-x    3 root     root        59836 Jan  1  1970 lsz
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 md5sum -> busybox
+-rwxr-xr-x    1 root     root         5760 Jan  1  1970 migrate_flash
+-rwxr-xr-x    1 root     root        12759 Jan  1  1970 milisleep
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 mkdir -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 mknod -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 mktemp -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 more -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 mount -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 mv -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 nc -> busybox
+-rwxr-xr-x    1 root     root        21424 Jan  1  1970 picocom
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 pidof -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 ping -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 printf -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 ps -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 pwd -> busybox
+-rwxr-xr-x    1 root     root       330048 Jan  1  1970 rdstmcserver
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 renice -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 reset -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 rm -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 rmdir -> busybox
+-rwxr-xr-x    1 root     root        47333 Jan  1  1970 sdptool
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 sed -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 sh -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 sleep -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 sort -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 strings -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 stty -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 sync -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 tail -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 test -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 time -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 top -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 touch -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 tr -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 true -> busybox
+-rwxr-xr-x    1 root     root         5612 Jan  1  1970 ttcalib
+lrwxrwxrwx    1 root     root           24 Jan  1  1970 ttn -> /mnt/sdcard/PNDNavigator
+-rwxr-xr-x    1 root     root        33228 Jan  1  1970 ttpnpd
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 tty -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 umount -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 uname -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 uniq -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 unix2dos -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 uptime -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 wc -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 wget -> busybox
+lrwxrwxrwx    1 root     root            7 Jan  1  1970 which -> busybox
+
+/etc:
+drwxr-xr-x    5 root     root            0 Jan  1  1970 .
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 ..
+drwxr-xr-x    2 root     root            0 Jan  1  1970 bluetooth
+-rw-r--r--    1 root     root            0 Jan  1  1970 busybox.conf
+-rw-rw-r--    1 root     root            0 Jan  1  1970 debug
+drwxr-xr-x    3 root     root            0 Jan  1  1970 dsp
+-rw-r--r--    1 root     root          451 Jan  1  1970 fstab
+-rwxr-xr-x    1 root     root         3750 Jan  1  1970 glconfig.xml
+-rwxr-xr-x    1 root     root          311 Jan  1  1970 gllog.sh
+-rw-r--r--    1 root     root           13 Jan  1  1970 group
+-rw-r--r--    1 root     root           26 Jan  1  1970 host.conf
+-rw-r--r--    1 root     root           20 Jan  1  1970 hosts
+-rw-r--r--    1 root     root         1243 Jan  1  1970 ld.so.cache
+-rw-r--r--    1 root     root            0 Jan  1  1970 ld.so.conf
+-rw-r--r--    1 root     root           56 Jan  1  1970 localtime
+-rw-r--r--    1 root     root            0 Jan  1  1970 modules
+-rw-r--r--    1 root     root           25 Jan  1  1970 passwd
+drwxr-xr-x    2 root     root            0 Jan  1  1970 ppp
+-rwxr-xr-x    1 root     root        20669 Jan  1  1970 rc
+-rwxr-xr-x    1 root     root          570 Jan  1  1970 rc.autosuicide
+-rwxr-xr-x    1 root     root         2991 Jan  1  1970 rc.bluetooth
+-rwxr-xr-x    1 root     root         2792 Jan  1  1970 rc.glgps
+-rwxr-xr-x    1 root     root         1927 Jan  1  1970 rc.gltt
+-rwxr-xr-x    1 root     root         1089 Jan  1  1970 rc.restartgps
+-rwxr-xr-x    1 root     root         1169 Jan  1  1970 rc.resume
+-rwxr-xr-x    1 root     root         1185 Jan  1  1970 rc.suspend
+-rwxr-xr-x    1 root     root          588 Jan  1  1970 rc.usbkill
+-rw-r--r--    1 root     root            0 Jan  1  1970 resolv.conf
+-rw-r--r--    1 root     root            8 Jan  1  1970 shells
+-rwxr-xr-x    1 root     root          219 Jan  1  1970 showopenfiles
+-rw-r--r--    1 root     root          102 Jan  1  1970 sysctl.conf
+-rw-r--r--    1 root     root           20 Jan  1  1970 version
+
+/lib:
+drwxr-xr-x    3 root     root            0 Apr  5 12:24 .
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 ..
+-rwxr-xr-x    1 root     root        69028 Jan  1  1970 audible.so
+-rwxr-xr-x    1 root     root        87820 Jan  1  1970 ld-2.3.2.so
+lrwxrwxrwx    1 root     root           11 Jan  1  1970 ld-linux.so.2 -> ld-2.3.2.so
+lrwxrwxrwx    1 root     root           26 Jan  1  1970 libasound.so.2 -> ../mnt/sdcard/libasound.so
+-rwxr-xr-x    1 root     root      1192844 Jan  1  1970 libc-2.3.2.so
+lrwxrwxrwx    1 root     root           13 Jan  1  1970 libc.so.6 -> libc-2.3.2.so
+-rwxr-xr-x    1 root     root        20792 Jan  1  1970 libcrypt-2.3.2.so
+lrwxrwxrwx    1 root     root           17 Jan  1  1970 libcrypt.so.1 -> libcrypt-2.3.2.so
+-rwxr-xr-x    1 root     root         9344 Jan  1  1970 libdl-2.3.2.so
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 libdl.so.2 -> libdl-2.3.2.so
+lrwxrwxrwx    1 root     root           13 Jan  1  1970 libgcc_s.so -> libgcc_s.so.1
+-rwxr-xr-x    1 root     root        35752 Jan  1  1970 libgcc_s.so.1
+lrwxrwxrwx    1 root     root           15 Jan  1  1970 libhal.so.0 -> libhal.so.0.0.0
+-rwxr-xr-x    1 root     root       282076 Jan  1  1970 libhal.so.0.0.0
+-rwxr-xr-x    1 root     root       686660 Jan  1  1970 libm-2.3.2.so
+lrwxrwxrwx    1 root     root           13 Jan  1  1970 libm.so.6 -> libm-2.3.2.so
+lrwxrwxrwx    1 root     root           15 Jan  1  1970 libmad.so.0 -> libmad.so.0.2.1
+-rwxr-xr-x    1 root     root        89064 Jan  1  1970 libmad.so.0.2.1
+-rwxr-xr-x    1 root     root        72392 Jan  1  1970 libnsl-2.3.2.so
+lrwxrwxrwx    1 root     root           15 Jan  1  1970 libnsl.so.1 -> libnsl-2.3.2.so
+-rwxr-xr-x    1 root     root        41608 Jan  1  1970 libnss_compat-2.3.2.so
+lrwxrwxrwx    1 root     root           22 Jan  1  1970 libnss_compat.so.2 -> libnss_compat-2.3.2.so
+-rwxr-xr-x    1 root     root        13764 Jan  1  1970 libnss_dns-2.3.2.so
+lrwxrwxrwx    1 root     root           19 Jan  1  1970 libnss_dns.so.2 -> libnss_dns-2.3.2.so
+-rwxr-xr-x    1 root     root        37356 Jan  1  1970 libnss_files-2.3.2.so
+lrwxrwxrwx    1 root     root           21 Jan  1  1970 libnss_files.so.2 -> libnss_files-2.3.2.so
+lrwxrwxrwx    1 root     root           16 Jan  1  1970 libosal.so.0 -> libosal.so.0.0.0
+-rwxr-xr-x    1 root     root       364428 Jan  1  1970 libosal.so.0.0.0
+-rwxr-xr-x    1 root     root        55820 Jan  1  1970 libpthread-0.10.so
+lrwxrwxrwx    1 root     root           18 Jan  1  1970 libpthread.so.0 -> libpthread-0.10.so
+-rwxr-xr-x    1 root     root        60356 Jan  1  1970 libresolv-2.3.2.so
+lrwxrwxrwx    1 root     root           18 Jan  1  1970 libresolv.so.2 -> libresolv-2.3.2.so
+-rwxr-xr-x    1 root     root        26076 Jan  1  1970 librt-2.3.2.so
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 librt.so.1 -> librt-2.3.2.so
+lrwxrwxrwx    1 root     root           18 Jan  1  1970 libstdc++.so -> libstdc++.so.5.0.6
+lrwxrwxrwx    1 root     root           18 Jan  1  1970 libstdc++.so.5 -> libstdc++.so.5.0.6
+-rwxr-xr-x    1 root     root       843248 Jan  1  1970 libstdc++.so.5.0.6
+-rwxr-xr-x    1 root     root        18744 Jan  1  1970 libthread_db-1.0.so
+lrwxrwxrwx    1 root     root           19 Jan  1  1970 libthread_db.so.1 -> libthread_db-1.0.so
+lrwxrwxrwx    1 root     root           16 Jan  1  1970 libttmp.so.0 -> libttmp.so.0.0.0
+-rwxr-xr-x    1 root     root        29224 Jan  1  1970 libttmp.so.0.0.0
+drwxr-xr-x    2 root     root            0 Jan  1  1970 modules
+-rwxr-xr-x    1 root     root        18212 Jan  1  1970 sbc.so
+
+/sbin:
+drwxr-xr-x    2 root     root            0 Jan  1  1970 .
+drwxr-xr-x   13 root     root            0 Apr  5 12:24 ..
+-rwxr-xr-x    1 root     root        18636 Jan  1  1970 chat
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 fdisk -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 getty -> ../bin/busybox
+-rwxr-xr-x    1 root     root        13616 Jan  1  1970 hciattach
+-rwxr-xr-x    1 root     root        32452 Jan  1  1970 hciconfig
+-rwxr-xr-x    1 root     root        31292 Jan  1  1970 hcid
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 hdparm -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 hwclock -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 ifconfig -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 insmod -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 klogd -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 logread -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 losetup -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 lsmod -> ../bin/busybox
+-rwxr-xr-x    1 root     root       242604 Jan  1  1970 pppd
+-rwxr-xr-x    1 root     root        13136 Jan  1  1970 pppstats
+-rwxr-xr-x    1 root     root           42 Jan  1  1970 reboot
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 rmmod -> ../bin/busybox
+-rwxr-xr-x    1 root     root        18100 Jan  1  1970 sdpd
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 sysctl -> ../bin/busybox
+lrwxrwxrwx    1 root     root           14 Jan  1  1970 syslogd -> ../bin/busybox
+-rwxr-xr-x    1 root     root         3868 Jan  1  1970 sysreboot
+#!/bin/sh
+##############################################################################
+# Configuration
+##############################################################################
+ttntoolfound=0
+product="TomTom GO"
+fstype="vfat"
+syncmntopt="rw,sync,exec,noatime,nodev,nosuid,utf8"
+asyncmntopt="rw,exec,noatime,nodev,nosuid,utf8"
+devbase="/dev"
+sdmnt="/mnt/sdcard"
+mvmnt="/mnt/movinand"
+ifconfigdir="/sbin"
+ifconfigapp="ifconfig"
+carlinksourceapp="carlinkd"
+carlinksourcedir="${sdmnt}/carlink"
+carlinkdestapp="carlinkd"
+carlinkdestdir="/bin"
+ttnapp="ttn"
+ttntooldir="ttntools"
+ttntool="ttntool.sh"
+ttndir="/bin"
+ttpnpdapp="ttpnpd"
+ttpnpddir="/bin"
+gprsengineapp="gprscomd"
+gprsenginedir="/bin"
+gl_baudrate="115200"
+flash_gl=/mnt/flash/extra_settings
+nogpsreset=/mnt/flash/nogpsreset.dat
+coredumpsenable="coredumpsenable.dat"
+coredir="coredir"
+corepattern="%e.%t"
+coresize=16000
+console_logfile="cmdlog.txt"
+redirect_fileflag="usecmdlog.dat"
+
+syspath="/sys/block"
+syshda0="hda"
+sysmmc0="mmcblk0"
+sysmmc1="mmcblk1"
+countlist="0 1 2 3 4 5 6 7 8 9"
+
+##############################################################################
+# Functions
+##############################################################################
+
+show_version() {
+  echo -n "${product} Boot, built at "
+  cat /etc/version
+}
+
+mount_proc() {
+  echo "* Mounting /proc"
+  if ! mount -n -t proc none /proc; then
+    echo "WARNING: Mounting /proc failed!"
+  else
+    # Setup variables to be inherited by called shell scripts
+    # generate the export commands into a shell script which we can then run and delete
+    cd /proc/barcelona
+    awk '{print "export hw_"FILENAME "=\"" $0 "\""}' * >/export_hw.sh
+    chmod +x /export_hw.sh
+    . /export_hw.sh
+    rm /export_hw.sh
+    cd /
+ 
+    # the old way
+    #for i in /proc/barcelona/*; do
+    #  export hw_${i##*/}="$(cat $i)"
+    #done
+  fi
+}
+
+remove_unneeded_from_ramdisk() {
+  echo "Before cleaning ramdisk"
+  cat /proc/meminfo | grep "MemFree"
+
+  to_rm=""
+  if test "${hw_gldetected}" = "0"; then
+    to_rm="${to_rm} /bin/gltt /bin/glgps /bin/gllogarchive"
+  else
+    if test "${hw_gpstype}" = "130"; then
+      to_rm="${to_rm} /bin/gltt"
+    else
+      to_rm="${to_rm} /bin/glgps"
+    fi
+    to_rm="${to_rm} /bin/sirfreset"
+    to_rm="${to_rm} /bin/clmapp"
+  fi
+
+  if test "${hw_loquendo}" = "0"; then
+    to_rm="${to_rm} /bin/ttsserver"
+  fi
+
+  if test ${hw_bluetooth} = "0"; then
+    # This saves about 500 KB
+    to_rm="${to_rm} /bin/a2dpd /bin/apnd /bin/blueserver /bin/btserver /bin/hcitool /bin/csrinit /lib/libbluetooth*"
+
+    # no data support (prague) on Paola (34) / Livorno (35) / Xiamen (39)
+    if test "${hw_modelid}" = "34" -o ${hw_modelid} = "35" -o ${hw_modelid} = "39"; then
+      # these are only 2 apps lrz and lsz, the rest is hardlinks
+      to_rm="${to_rm} /bin/lrb /bin/lrx /bin/lrz /bin/lsb /bin/lsx /bin/lsz /bin/sdptool /bin/picocom /sbin/chat /sbin/hciattach /sbin/hciconfig /sbin/hcid /sbin/pppd /sbin/pppstats /sbin/sdpd"
+    fi
+  fi
+
+  # remove ASR server if device can't record audio
+  if test ${hw_canrecordaudio} = "0"; then
+    to_rm="${to_rm} /bin/ASRserver"
+  fi
+
+  # actually remove all the files which were marked as "to remove"
+  if test -n "${to_rm}"; then
+    rm ${to_rm}
+  fi
+
+  echo "After cleaning ramdisk"
+  cat /proc/meminfo | grep "MemFree"
+}
+
+save_meminfo() {
+  # Save meminfo at boot time, for later use by ttn
+  cp /proc/meminfo /var/log/meminfo.boot
+}
+
+mount_sys() {
+  echo "* Mounting /sys"
+  if ! mount -n -t sysfs none /sys; then
+    echo "WARNING: Mounting /sys failed!"
+  fi
+}
+
+set_sysctl() {
+  echo "* Setting sysctls"
+  sysctl -p /etc/sysctl.conf
+}
+
+do_mount() {
+  echo "* Mounting $1 on $2, type $3"
+  if ! mount -n -t $3 $1 $2; then
+    echo "WARNING: Mounting $1 on $2 failed!"
+    # Don't die in this case, just go on.
+  fi
+}
+
+mount_flash() {
+  flashdir=$1
+  flash_dev=$2
+  flash_opts=$3
+
+  echo "* Mounting ${flash_dev} on ${flashdir}, type ngffs"
+  if ! mount -n -t ngffs -o ${flash_opts} ${flash_dev} ${flashdir}; then
+    echo "WARNING: Mounting ${flash_dev} on ${flashdir} failed, attempting reinit!"
+  else
+
+    echo "* Checking ${flashdir}:"
+    if test -r ${flashdir}/testfile; then
+      echo "  - Reading testfile"
+      if cp ${flashdir}/testfile /dev/null; then
+        echo "  - Testfile read successfully, assuming filesystem is OK"
+        return 0
+      fi
+      echo "WARNING: Unable to read testfile, proceeding"
+      fi
+
+    echo "  - Writing testfile"
+    if cp /etc/version ${flashdir}/testfile; then
+      echo "  - Testfile written successfully, assuming filesystem is OK"
+      return 0
+      fi
+
+    echo "WARNING: ${flashdir} seems to be corrupt, reinitializing..."
+    if ! umount ${flashdir}; then
+      echo "WARNING: Unmounting ${flashdir} failed!"
+      return 1
+    fi
+
+  fi
+
+  if ! flash_erase /dev/${flash_dev} 0x40000 0x40000; then
+    echo "WARNING: Erasing ${flashdir} failed!"
+    return 1
+  fi
+
+  if ! mount -n -t ngffs ${flash_dev} ${flashdir}; then
+    echo "WARNING: Mounting ${flash_dev} on ${flashdir} failed again!"
+    return 1
+  fi
+
+  echo "Successfully reinitalized ${flashdir}."
+  return 0
+}
+
+rc_fs() {
+  echo "* Remounting root r/w"
+  if ! mount -o remount,rw /; then
+    echo "WARNING: Remounting root r/w failed!"
+  fi
+
+  do_mount none /proc/bus/usb usbfs
+  do_mount none /dev/shm      tmpfs
+  do_mount none /tmp          tmpfs
+  do_mount none /var/run      tmpfs
+  do_mount none /dev/pts      devpts
+  mount_flash /mnt/flash mtd0 rw,sync,noatime,nosuid,nodev
+#  mount_flash /mnt/flash_test mtd1
+
+  echo "* Migrating old flash contents (if applicable)"
+  if ! migrate_flash; then
+    echo "WARNING: Migrating flash failed!"
+  fi
+}
+
+start_log() {
+  echo "* Starting syslog"
+  syslogd -C -S
+}
+
+rc_hardware() {
+  if test -n "${hw_gpsdev}"; then
+    ln -sf "${hw_gpsdev}" /dev/gpsdata
+  fi
+  if test -n "${hw_btdev}"; then
+    ln -sf "${hw_btdev}" /dev/bt
+  fi
+  if test -n "${hw_gprsmodemdev}"; then
+    ln -sf "${hw_gprsmodemdev}" /dev/gprsmodem
+  fi
+}
+
+rc_hdparm() {
+  case ${hw_harddisk} in
+  1)
+    echo "* Setting harddisk parameters"
+    hdparm -m 16 /dev/hda
+    ;;
+  esac
+}
+
+rc_modules() {
+  moddir="/lib/modules"
+  modlist=""
+
+  for mod in ${modlist}; do
+    modfile="${moddir}/${mod}.ko"
+    if ! test -f ${modfile}; then
+      echo "Module ${modfile} not found"
+    else
+      echo "* Inserting module ${mod}"
+      if ! insmod ${modfile}; then
+        echo "Inserting module ${mod} failed"
+      fi
+    fi
+  done
+}
+
+rc_jas() {
+  if test -f /etc/debug; then
+    echo "* Starting SCO daemon (debug mode)"
+    jas &
+  else
+    echo "* Starting SCO daemon"
+    jas </dev/null >/dev/null 2>&1 &
+  fi
+}
+
+rc_launchserver() {
+  if test -f /etc/debug; then
+    echo "* Starting launchserver daemon (debug mode)"
+    launchserver /var/run/launchsock &
+  else
+    echo "* Starting launchserver daemon"
+    launchserver /var/run/launchsock </dev/null >/dev/null 2>&1 &
+  fi
+}
+
+is_internal_storage() {
+    rmv=`cat /sys/block/${1}/removable` && return ${rmv}
+    rmv=`cat /sys/block/${1%%[0-9]}/removable` && return ${rmv}
+    rmv=`cat /sys/block/${1%%p[0-9]}/removable` && return ${rmv}
+    return 1
+}
+
+do_mount_storage() {
+    sddev="${devbase}/${sdpart}"
+    mvdev="${devbase}/${mvpart}"
+    echo "* Waiting for main storage '${sddev}' mount"
+    rm -f ${devbase}/sdcard
+    ln -s ${sddev} ${devbase}/sdcard
+    mntopt=${syncmntopt}
+    # Check for small builds (/bin/ttn is a symlink). If we are a small build then mount the drive with the sync option
+    if ! test -L /bin/ttn; then
+      if is_internal_storage ${sdpart}; then
+        mntopt=${asyncmntopt}
+      fi
+    fi
+    if mount -t ${fstype} -o ${mntopt} ${sddev} ${sdmnt}; then
+      echo "* Main storage -t ${fstype} -o ${mntopt} ${sddev} mounted on ${sdmnt}"
+      mnt_ok="y"
+    else
+      echo "WARNING: unable to mount main storage ${sddev}"
+      mnt_ok="n"
+    fi
+
+    if test "${mvpart}" != "none"; then
+      mntopt=${syncmntopt}
+      if is_internal_storage ${mvpart}; then
+        mntopt=${asyncmntopt}
+      fi
+      mkdir -p ${mvmnt}
+      mount -t ${fstype} -o ${mntopt} ${mvdev} ${mvmnt}
+      echo "* Other storage -t ${fstype} -o ${mntopt} ${mvdev} mounted on ${mvmnt}"
+    fi
+}
+
+mount_wait_for_hda() {
+  for count in ${countlist}
+  do
+    echo -n "."
+    if test -d ${1}; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+is_boot_device_ready() {
+  if test -d "${1}" && test "`cat ${1}/device/cid`" = "${hw_bootdevice}"; then
+    return 0
+  fi
+  return 1
+}
+  
+mount_storage_wait() {
+  echo -n "* Waiting for storage ${1}"
+  if test "${hw_harddisk}" != "0"; then
+    return mount_wait_for_hda ${syspath}/${syshda0}
+  else
+    for count in ${countlist}
+    do
+      if is_boot_device_ready ${syspath}/${sysmmc0} ; then
+        echo " Ok"
+        echo "sleeping an extra second to wait for non-bootdevice to become reasy as well (FIXME)"
+        sleep 1
+        return
+  fi
+      if is_boot_device_ready ${syspath}/${sysmmc1} ; then
+        echo " Ok"
+        echo "sleeping an extra second to wait for non-bootdevice to become reasy as well (FIXME)"
+        sleep 1
+        return
+      fi
+      sleep 1
+    done
+    fi
+  echo " Trying anyway"
+}
+
+mount_storage() {
+  echo "* Detecting main storage partitions"
+  # mvpart: /mnt/movinand (removable)
+  # sdpart: /mnt/sdcard (main storage)
+
+  mount_storage_wait
+
+  if test -d ${syspath}/${syshda0}; then
+    # This is device with hard drive
+    fsdevs="hda"
+  else
+    if test -d ${syspath}/${sysmmc0} && test -d ${syspath}/${sysmmc1}; then
+      # Two mmc cards are attached
+      cid0="`cat ${syspath}/${sysmmc0}/device/cid`"
+      cid1="`cat ${syspath}/${sysmmc1}/device/cid`"
+  
+      if test "${cid0}" = "${hw_bootdevice}"; then
+        fsdevs=${sysmmc0}
+        mvdevb=${sysmmc1}
+      elif test "${cid1}" = "${hw_bootdevice}"; then
+        fsdevs=${sysmmc1}
+        mvdevb=${sysmmc0}
+      else
+        # Probably bootloader wrongly reported CID. This may be the case 
+        # for old devices. Bootloader should be upgraded.
+        # By default we will boot from removable device
+        if test `cat ${syspath}/${sysmmc0}/removable` = "1"; then
+          fsdevs=${sysmmc0}
+          mvdevb=${sysmmc1}
+        else
+          fsdevs=${sysmmc1}
+          mvdevb=${sysmmc0}
+        fi
+      fi
+    elif test -d ${syspath}/${sysmmc0}; then
+      # If there is only one MMC card attached then CID doesn't matter
+      fsdevs=${sysmmc0}
+      mvdevb=${sysmmc1}
+    elif test -d ${syspath}/${sysmmc1}; then
+      # If there is only one MMC card attached then CID doesn't matter
+      fsdevs=${sysmmc1}
+      mvdevb=${sysmmc0}
+    else
+      fsdevs=${sysmmc0}
+      mvdevb=${sysmmc1}
+    fi
+  fi
+  
+  sdpart="none"
+  mvpart="none"
+
+  partitions=`sed -r "s/( )+/ /g" /proc/partitions | cut -s -d\  -f 5`
+
+  for prefix in ${fsdevs}; do
+    sub=""
+    mvsub=""
+    for part in ${partitions}; do
+      if test `echo ${part} | grep -e "^${prefix}"`; then
+        if test "${part#$prefix}" != ""; then
+          sdpart=${part}
+          sub=${sub}"1"
+        fi
+        subcnt=`echo -n "${sub}" | wc -c`
+        if test ! ${subcnt} -eq 1; then
+          sdpart=${prefix}
+        fi
+      fi
+    done
+  done
+
+  for part in ${partitions}; do
+    if test `echo ${part} | grep -e "^${mvdevb}"`; then
+      if test "${part#$mvdevb}" != ""; then
+        mvpart=${part}
+        mvsub=${mvsub}"1"
+      fi
+      mvsubcnt=`echo -n "${mvsub}" | wc -c`
+      if test ! ${mvsubcnt} -eq 1; then
+        mvpart=${mvdevb}
+      fi
+    fi
+  done
+
+  if test "${mvpart}" != "none"; then
+    if test "${mvpart#mmcblk}" != ""; then
+      # Determine device number...
+      num="${mvpart#mmcblk}"
+      if test "`echo -n $num | wc -c`" != "1"; then
+        num="${num%p?}"
+      fi
+    fi
+  fi
+
+  if test "${sdpart}" = "none"; then
+    echo "* No main storage detected"
+  else
+    mnt_ok="n"
+    do_mount_storage
+  fi
+}
+
+check_gps_receiver() {
+  if test "${hw_gpstype}" = "130"; then
+    echo "GPS type is Barracuda"
+  elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = "129"); then
+    echo "GPS type is Hammerhead"
+  else
+    # Check baudrate and set it to correct value if needed
+    if test "${hw_gpsephemeris}" = "1"; then
+      echo "* Check GPS receiver baud rate and set it to SiRF Binary mode if needed"
+      /bin/sirfreset -p -v -osirf &
+    else
+      echo "* Check GPS receiver baud rate and set it to NMEA mode if needed"
+      /bin/sirfreset -p -v -onmea &
+    fi
+  fi
+}
+
+start_clm() {
+  # Determine whether we want to start up the CLM daemon
+  if test "${hw_gpsephemeris}" = "1"; then
+    if test -f /var/run/sirfreset.pid; then
+      echo "* Waiting for application to finish..."
+      wait $(cat /var/run/sirfreset.pid)
+      echo "*  ...finished"
+    fi
+    # Check the clmdata file and copy to ramdisk
+    if test -f /mnt/sdcard/clmdata; then
+      cp /mnt/sdcard/clmdata /var/run/
+    fi
+    rm -f /bin/gltt
+    rm -f /bin/glgps
+    rm -f /bin/gllogarchive
+    echo "* Starting clmapp"
+    clmapp &
+  fi
+}
+
+start_gl() {
+  echo "* Check Reset flag"
+  if test "${hw_resetstate}" = "1"; then
+    if test -f "${nogpsreset}"; then
+      # nogpsreset.dat gets created when doing autosuicide from the application, we don't want to 
+      # remove the Almanac, LTO and Last known position information in that case (only on pin/pic reset we do).
+      echo "${nogpsreset} exists - not erasing GL NVRAM and LTO data"
+      rm "${nogpsreset}" # remove it so we DO reset it next time if this file does not exist (pin reset case)
+    else 
+      echo "User pressed reset button"
+      if test "${hw_gpstype}" = "130"; then
+        if test -f ${flash_gl}/gldata.sto; then
+          echo "Erasing GL NVRAM ..."
+          rm ${flash_gl}/gldata.sto
+        fi
+      else
+        if test -f ${flash_gl}/0001.dat; then
+          echo "Erasing GL NVRAM ..."
+          rm ${flash_gl}/0001.dat
+        fi
+      fi
+      if test -f ${sdmnt}/ephem/lto.dat; then
+        echo "Erasing LTO ..."
+        rm ${sdmnt}/ephem/lto.dat
+      fi
+      if test -f ${sdmnt}/ephem/cbee.cbee; then
+        echo "Erasing CBEE ..."
+        rm ${sdmnt}/ephem/cbee.cbee
+      fi
+    fi
+  fi
+  echo "* Starting GL firmware"
+  if test "${hw_gpstype}" = "130"; then
+    rm -f /bin/gltt
+    rm -f /bin/sirfreset
+    rm -f /bin/clmapp
+    /etc/rc.glgps start
+  else
+    rm -f /bin/glgps
+    rm -f /bin/sirfreset
+    rm -f /bin/clmapp
+    /etc/rc.gltt start ${gl_baudrate}
+  fi
+}
+
+start_gps() {
+  if test "${hw_gpstype}" = "130"; then
+    echo "* Use Barracuda firmware"
+    start_gl 
+  elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = 129); then
+    echo "* GL file present. Use GL firmware"
+    start_gl
+  else 
+    echo "* GL file not present. Use SiRF firmware"
+    start_clm
+  fi
+}
+
+start_gprsengine() {
+  local opt_tty="-t /dev/gprsmodem"
+  local opt_sd="-s "${sdmnt}
+  local opt_flash="-f "${flashdir}
+
+  if test -c /dev/gprsmodem; then
+  	# If there is a custom GPRS-Engine program on SD-Card then use it instead of default.
+  	if test -f ${sdmnt}/${gprsengineapp}; then
+  	  GE_FULL_NAME=${sdmnt}/${gprsengineapp}
+  	  echo "* Starting ${GE_FULL_NAME}"
+  	  ${GE_FULL_NAME} &
+  	else
+  	  GE_FULL_NAME=${gprsenginedir}/${gprsengineapp}
+  	  echo "* Starting ${GE_FULL_NAME}"
+  	  ${GE_FULL_NAME} ${opt_tty} ${opt_sd} ${opt_flash} &
+  	fi
+  fi
+}
+
+start_pnp() {
+  # SDK-User may start custom PnP daemon from SD card, or may choose to disable PnP feature 
+  # by placing an empty TTPnPD file on SD card. Otherwise the default PnP is started.
+  if test -f ${sdmnt}/TTPnPD; then
+    # This is legacy of previous cosmetical mistake!
+    PNP_FULL_NAME=${sdmnt}/TTPnPD
+  elif test -f ${sdmnt}/${ttpnpdapp}; then
+    PNP_FULL_NAME=${sdmnt}/${ttpnpdapp}
+  else
+    PNP_FULL_NAME=${ttpnpddir}/${ttpnpdapp}
+  fi  
+  echo "* Starting ${PNP_FULL_NAME}"
+  ${PNP_FULL_NAME} &
+}
+
+start_carlink() {
+  # the carlink daemon and ttn use inet sockets, that's why we need
+  # to bring up the loopback device
+  echo "* Bringing up loopback device (lo)"
+  ${ifconfigdir}/${ifconfigapp} lo up
+
+  # first check if there is a carlink daemon (and thus we've built with carlink support)
+  if test ! -f /etc/carlinkdebug; then
+    # we're not dealing with a debug release
+    if test -f ${carlinksourcedir}/${carlinksourceapp}; then
+      # first we try and copy the carlink daemon from the SD card, if it doesn't already exist
+      if test ! -f ${carlinkdestdir}/${carlinkdestapp}; then
+        echo "* Copying CarLink daemon to ramdisk"
+        cp ${carlinksourcedir}/${carlinksourceapp} ${carlinkdestdir}/${carlinkdestapp}
+      fi
+    fi
+  else
+    # we're dealing with a debug release, so we run the daemon
+    # from the sd card
+    carlinkdestdir=${carlinksourcedir}
+    carlinkdestapp=${carlinksourceapp}
+  fi
+
+  # now start the carlink daemon if the file exists
+  if test -f ${carlinkdestdir}/${carlinkdestapp}; then
+    echo "* Starting CarLink daemon"
+    ${carlinkdestdir}/${carlinkdestapp} &
+  fi
+}
+
+start_ttn() {
+  if test "${hw_gpstype}" = "130"; then
+    echo "Start ttn with Barracuda GPS"
+  elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = 129); then
+    echo "Start ttn with Hammerhead"
+  else
+    if test "${hw_gpsephemeris}" = "0" -a -f /var/run/sirfreset.pid; then
+      echo "* Waiting for application to finish..."
+      wait $(cat /var/run/sirfreset.pid)
+      echo "*  ...finished"
+    fi
+  fi
+
+  if test -f /etc/debug; then
+    if test -f ${sdmnt}/${ttnapp}; then
+      appdir=${sdmnt}
+    else
+      appdir=${ttndir}
+    fi
+    echo 0 >/proc/sys/kernel/printk
+    echo "* Starting ${appdir}/${ttnapp}"
+    if test -f ${sdmnt}/${redirect_fileflag}; then
+      ${appdir}/${ttnapp} >> ${sdmnt}/${console_logfile} 2>&1 
+    else
+      ${appdir}/${ttnapp} 
+    fi
+  else
+    echo "* Starting ${product}"
+    ${ttndir}/${ttnapp} </dev/null >/dev/null 2>&1 
+  fi
+  echo "* Application ${product} exit, syncing"
+  sync
+  sync
+}
+
+start_shell() {
+  if test -f /etc/debug; then
+    echo "* Starting shell"
+    sh
+  fi
+}
+
+stop_pnp() {
+  # shutdown PnP daemon. It will be started again in the main loop's next cycle.
+  killall ${ttpnpdapp}
+}
+
+unmount_storage() {
+  echo "* Synching all storage (internal and external)"
+  sync
+  if test -n "${sddev}"; then
+    echo "* Waiting for SD card to unmount"
+    if ! umount -f ${sdmnt}; then
+      echo "WARNING: Unable to unmount SD card."
+    fi
+  fi
+}
+
+enable_coredump()
+{
+  echo -n "* Coredumps..." 
+  if test -f ${sdmnt}/${coredumpsenable}; then
+    echo "Enabled"
+    if test ! -d ${sdmnt}/${coredir}; then
+      mkdir ${sdmnt}/${coredir}
+    fi
+
+    echo "1" > /proc/sys/kernel/core_uses_pid
+    echo "${sdmnt}/${coredir}/${corepattern}" > /proc/sys/kernel/core_pattern
+    ulimit -S -c ${coresize}
+  else
+    echo "Disabled"
+  fi
+}
+
+find_ttntool() {
+   ttntoolfound=0
+   if test -f ${sdmnt}/${ttntooldir}/${ttntool}; then
+       ttntoolfound=1
+	echo "* Found ${sdmnt}/${ttntooldir}/${ttntool}"
+   fi
+}
+
+start_ttntool() {
+      echo "* Starting ${sdmnt}/${ttntooldir}/${ttntool}"
+      ${sdmnt}/${ttntooldir}/${ttntool} ${sdmnt}/${ttntooldir}/ &
+# Do mind that the shell is started in the foreground, and the stage3 ttntool can kill it in a use case. So don't do an exit on the shell
+# see below why...
+      start_shell
+}
+
+start_navigator() {
+  start_gps
+  start_pnp
+  start_gprsengine
+  start_carlink
+  start_ttn &
+  start_shell
+}
+
+wait_forstart_ttn_file() {
+  echo "Waiting for start ttn !!!! "
+  while [ ! -f ${sdmnt}/${ttntooldir}/start_ttn_after_ttntools ] 
+  do
+    sleep 2
+  done 
+  rm ${sdmnt}/${ttntooldir}/start_ttn_after_ttntools 
+}
+##############################################################################
+# Startup, one time only
+##############################################################################
+show_version
+mount_proc
+remove_unneeded_from_ramdisk
+save_meminfo
+mount_sys
+set_sysctl
+rc_fs
+start_log
+rc_hardware
+rc_hdparm
+rc_modules
+#rc_jas
+rc_launchserver
+check_gps_receiver
+/etc/rc.bluetooth
+
+##############################################################################
+# Main loop
+##############################################################################
+while true; do
+  mount_storage 
+  enable_coredump
+  find_ttntool
+  if test ${ttntoolfound} -eq 0; then
+    start_navigator
+  else  
+    start_ttntool
+#if sh exits we start the Navigator. NAVIGATION WARNING: you can get into trouble if you start ttntools and ttn concurrently...
+    echo "* Waiting for ttntool to flag ttn..."
+    wait_forstart_ttn_file
+    echo "* Just got flagged! Going Navigator now!"
+    start_navigator
+  fi
+  
+  echo "* Waiting for ${product}"
+  wait
+  echo "* Finished waiting for ${product}" 
+
+  stop_pnp
+  unmount_storage
+
+  sleep 1
+done
+
+# EOF
+#!/bin/sh
+
+# mount flash file system
+flashdir="/mnt/flash"
+flash_dev="mtd0"
+flash_opts="rw,sync,noatime,nosuid,nodev"
+
+echo "* Mounting ${flash_dev} on ${flashdir}, type ngffs"
+if ! mount -n -t ngffs -o ${flash_opts} ${flash_dev} ${flashdir}; then
+  echo "WARNING: Mounting ${flash_dev} on ${flashdir} failed!"
+else
+  # create "nogpsreset.dat" file
+  echo "* Creating ${flashdir}/nogpsreset.dat"
+  touch ${flashdir}/nogpsreset.dat   
+  sync;
+  
+  # unmount flash file system
+  echo "* Unmounting ${flashdir}"
+  umount ${flashdir}
+fi
+
+echo "rc.autosuicide DONE"
+
+# DONE
+
+#!/bin/sh
+#_rc.bluetooth: Loads Bluetooth modules and starts associated programs.
+
+die() {
+  echo "ERROR: $1"
+  echo "0" >/var/run/bluetooth_enabled
+  exit 1
+}
+
+# Defaults
+csrinit="y"
+btdev="/dev/bt"
+btif="hci0"
+btmulaw="0"
+hw_avrct="0"
+hw_avrtg="0"
+hw_pce="0"
+hw_pse="0"
+
+
+if test "${hw_bluetooth}" = "0"; then
+  echo "* NOT starting Bluetooth "
+  echo "0" >/var/run/bluetooth_enabled
+  exit 0
+fi
+
+if test "$1" = "resume"; then
+  echo "* Resuming Bluetooth"
+  if hciconfig ${btif} | grep 'RUNNING'; then
+    echo "* Bluetooth already running"
+    echo "1" >/var/run/bluetooth_enabled
+    exit 0
+  fi
+elif test "$1" = "suspend"; then
+  echo "* Suspending Bluetooth"
+  if test "${hw_btusb}" = "0"; then
+    hciconfig ${btif} down
+    if pid=$(pidof hciattach); then
+      kill ${pid}
+      wait ${pid}
+    fi
+  fi
+  echo "0" >/var/run/bluetooth_enabled
+  exit 0;
+else
+  echo "* Starting Bluetooth"
+  
+  if ! sed "s/@DEVNAME@/${hw_btname}/;s/@DEVCLASS@/${hw_btclass}/" /etc/bluetooth/hcid.conf.template > /etc/bluetooth/hcid.conf; then
+    die "unable to setup hcid config file"
+  fi
+
+  if ! hcid; then
+    die "hcid failed"
+  fi
+
+  if ! sdpd; then
+    die "sdpd failed"
+  fi
+fi
+
+if test "${hw_btusb}" != "0"; then
+  if ! insmod ohci-hcd.ko; then
+    die "insmod ohci-hcd failed" 
+  fi
+  # let usb stabilise ?
+  sleep 1
+fi
+
+if test "${csrinit}" = "y"; then
+  if test "${hw_btusb}" = "0"; then
+    if ! csrinit bcsp ${btdev} ${hw_btspeed} ${hw_btclock}; then
+      die "csrinit failed"
+    fi
+  elif ! csrinit usb ${btdev} ${hw_btspeed} ${hw_btclock}; then
+    echo "csrinit usb failed, trying bcsp"
+    if ! csrinit bcsp ${btdev} ${hw_btspeed} ${hw_btclock}; then
+      die "csrinit bcsp failed too"
+    fi
+  fi
+fi
+
+if test "$1" = "resume"; then
+  if test "${hw_btusb}" = "0" && ! hciattach /dev/bt bcsp ${hw_btspeed}; then
+    die "hciattach failed"
+  fi
+
+  if ! hciconfig ${btif} up; then
+    die "hciconfig failed"
+  fi
+
+  # todo: check voice over USB
+  if test "${btmulaw}" != "0" && ! hciconfig ${btif} voice 0x014c; then
+    die "hciconfig voice failed"
+  fi
+else
+  if test "${hw_handsfree}" != "0" && ! sdptool add hf; then
+    echo "warning: failed to call sdptool add hf"
+  fi
+
+  if test "${hw_headsetgw}" != "0" && ! sdptool add hsagw; then
+    echo "warning: failed to call sdptool add hsagw"
+  fi
+
+  if test "${hw_a2dp}" != "0" && ! sdptool add a2src; then
+    echo "warning: failed to call sdptool add a2src"
+  fi
+  if test "${hw_avrct}" != "0" && ! sdptool add avrct; then
+    echo "warning: failed to call sdptool add avrct"
+  fi
+  if test "${hw_avrtg}" != "0" && ! sdptool add avrtg; then
+    echo "warning: failed to call sdptool add avrtg"
+  fi
+  if test "${hw_pce}" != "0" && ! sdptool add pce; then
+    echo "warning: failed to call sdptool add pce"
+  fi
+  if test "${hw_pse}" != "0" && ! sdptool add pse; then
+    echo "warning: failed to call sdptool add pse"
+  fi
+
+  blueserver /var/run/bluesock &
+
+  btserver &
+  sleep 1
+fi
+
+echo "1" >/var/run/bluetooth_enabled
+
+# EOF
+#! /bin/sh
+
+sdcard=/mnt/sdcard
+cudadir=/mnt/sdcard/cuda
+ramdisk_gl=/var/run/gl
+def_fix_start="normal"
+par_fix_start=${def_fix_start}
+profile_file=/gmon.out
+profile_sdcard_dir=/mnt/sdcard/gl/log
+profile_suffix="."
+stop_timeout_in_ticks=10
+stop_counter=""
+glbinpath="/bin"
+
+stop_count() {
+    echo ${stop_counter} | wc -c
+}
+
+stop_inc() {
+    stop_counter=${stop_counter}"1"
+}
+
+start() {
+    echo "* Starting gltt ${par_fix_start}"  | /etc/gllog.sh
+
+    # Check if we have the glgps still runing 
+    pids=`pidof glgps`
+    if [ -n "${pids}" ]; then
+        echo "Force stop glgps from the last run" | /etc/gllog.sh
+        killall -9 glgps  2>&1  | /etc/gllog.sh
+    fi
+
+    # Create the GL folder
+    mkdir -p ${ramdisk_gl}
+
+    # Create communication pipe for the application 
+    mknod /var/run/gpspipe p
+
+    # Create log folder
+    if [ -e ${sdcard}/gl ]; then mkdir -p ${sdcard}/gl/log; fi
+
+    # Start glgps
+    ${glbinpath}/glgps ${par_fix_start} &
+	
+	#Get firmware version
+    strings ${glbinpath}/glgps | grep -e "@(#).*GLL" | awk '{gsub(",","",$5); printf "%s %s", $4, $5;}' > /var/run/gps_version.txt &
+}
+
+stop() {
+    echo "Stopping glgps"  | /etc/gllog.sh
+    pids=`pidof glgps`
+    if test -z "${pids}"; then
+      echo "glgps not running, not attempting to stop it" | /etc/gllog.sh
+      return
+    fi
+
+    echo "pidof glgps: [${pids}]"  | /etc/gllog.sh
+    echo '$pglctr,quit' > /var/run/glgpsctrl
+
+    while [ `stop_count` -le ${stop_timeout_in_ticks} ]; do
+       pids=`pidof glgps`
+       if [ -z "${pids}" ]; then
+           break;
+       fi
+       stop_inc
+       /bin/milisleep 100
+    done
+    
+    if [ -f ${profile_file} ]; then
+       profile_suffix=.`date|sed "s/[ :]/-/g"`
+       profiledest=${profile_sdcard_dir}${profile_file}${profile_suffix}
+       echo "glgps: Copying ${profile_file} to ${profiledest} ..."  | /etc/gllog.sh
+       cp ${profile_file} ${profiledest}
+    fi
+
+    # Check if we have the glgps still runing 
+    pids=`pidof glgps`
+    if [ -n "${pids}" ]; then
+        echo "Forced stop of glgps was executed" | /etc/gllog.sh
+        killall -9 glgps  2>&1  | /etc/gllog.sh
+    else
+	echo "Graceful shutdown of glgps complete"  | /etc/gllog.sh
+    fi
+}
+
+checkinstall() { 
+   echo "Barracuda installed"  | /etc/gllog.sh
+}
+
+if [ -e ${sdcard}/bin/glgps ]; then 
+  glbinpath=${sdcard}/bin
+fi
+
+case "${1}" in
+    start)
+        if [ "${2}" = "" ] ; then 
+              par_fix_start=${def_fix_start}
+        elif [ "${2}" = "115200" ] ; then
+              par_fix_start=${def_fix_start}
+        else 
+              par_fix_start=${2}
+        fi
+        start
+        ;;
+
+    stop)
+        stop
+        ;;
+
+    checkinstall)
+        checkinstall
+        ;;
+        
+    *)
+        echo "Usage: ${0} {start|stop}"
+        exit 1
+        ;;
+
+esac
+
+exit 0
+#! /bin/sh
+
+sdcard=/mnt/sdcard
+flash_gl=/mnt/flash/extra_settings
+ramdisk_gl=/var/run/gl
+def_baudrate="115200"
+gl_baudrate=${def_baudrate}
+stop_timeout_in_sec=10
+stop_counter=""
+def_fix_start="normal"
+par_fix_start=${def_fix_start}
+
+stop_count() {
+    echo ${stop_counter} | wc -c
+}
+
+stop_inc() {
+    stop_counter=${stop_counter}"1"
+}
+
+start() {
+    echo "* Starting gltt ${par_fix_start}"
+
+    # Create the GL folder
+    mkdir -p ${ramdisk_gl}
+
+    # Create communication pipe for the application
+    mknod /var/run/gpspipe p
+
+    # Create log folder
+    mkdir -p ${sdcard}/gl/log
+
+    # get the gps receiver type (can we use ${hw_gpstype} here?)
+    gpstype=`cat /proc/barcelona/gpstype`
+    if [ ${gpstype} = 128 ]
+    then
+      rftype_param='-rftype HH_4L'
+    elif [ ${gpstype} = 129 ]
+    then
+      rftype_param='-rftype HH_4L_INT_ON'
+    else
+      rftype_param=''
+      echo "error determining rftype for gpstype $gpstype"
+    fi
+
+    # Start gltt
+    /bin/gltt -baud ${gl_baudrate} -periodic 2000 -fix_start ${par_fix_start} ${rftype_param} &
+	
+    # Get firmware version
+    strings /bin/gltt | grep -e "@(#).*GLL" | awk '{printf "%s", $5;}' > /var/run/gps_version.txt &
+}
+
+stop() {
+    echo "Stopping gltt"
+    # killall -KILL gltt
+    killall gltt
+    while [ `stop_count` -le ${stop_timeout_in_sec} ]; do
+       pids=`pidof gltt`
+       if [ -z "${pids}" ]; then
+         echo "Stopping break"
+         break;
+       fi
+       echo Stopping $stop_counter `stop_count`
+       stop_inc
+       sleep 1
+    done
+}
+
+case "${1}" in
+    start)
+	if [ "${2}" = "" ] ; then 
+          gl_baudrate=${def_baudrate}
+	else 
+          gl_baudrate=${2}
+        fi
+	if [ "${3}" = "" ] ; then 
+          par_fix_start=${def_fix_start}
+	else 
+          par_fix_start=${3}
+        fi
+        start
+        ;;
+
+    stop)
+        stop
+        ;;
+
+    *)
+        echo "Usage: ${0} {start|stop}"
+        exit 1
+        ;;
+
+esac
+
+exit 0
+#!/bin/sh
+
+resume_clm() {
+  echo "* Sending SIGUSR2 to clmapp"
+  if ! killall -SIGUSR2 clmapp; then
+    echo "* restarting clmapp"
+    clmapp &
+  fi
+}
+
+suspend_clm() {
+  echo "* Sending SIGUSR1 to clmapp"
+  killall -SIGUSR1 clmapp
+
+  echo "* Waiting for clmapp to respond"
+  for i in 1 2 3 4 5; do
+    if test -f /tmp/clmquit; then
+      echo "* Got response from clmapp"
+      rm -f /tmp/clmquit
+      return
+    fi
+    sleep 1
+  done
+  echo "* No response from clmapp, giving up"
+}
+
+echo "* Restarting GPS"
+if test "${hw_gpstype}" = "130"; then
+  /etc/rc.glgps stop
+  mv /var/log/gl/* /mnt/sdcard/gl/log
+  sync
+  /etc/rc.glgps start
+elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = "129"); then
+  echo "* Stop gltt"
+  /etc/rc.gltt stop
+  mv /var/log/gl/* /mnt/sdcard/gl/log
+  sync
+  /etc/rc.gltt start 115200
+else
+  if test "${hw_gpsephemeris}" = "1"; then
+    echo "* suspend clmapp"
+    suspend_clm
+    echo "* restart SiRF receiver"
+    /bin/sirfreset -rsnap -A -v -osirf
+    sleep 1
+    echo "* resume clmapp"
+    resume_clm
+  fi
+fi
+echo "* Restarting GPS done"
+
+# EOF
+#!/bin/sh
+
+pnp_hw_rescan() {
+  local PNP_NAME="ttpnpd"
+  local PNP_PID_FILE="/var/run/${PNP_NAME}.pid"
+  if test -f ${PNP_PID_FILE}; then
+     echo "* requesting PnP hardware rescan"
+     kill -USR1 `cat ${PNP_PID_FILE}`
+  fi
+}
+
+resume_gl() {
+  /etc/rc.gltt start 115200
+}
+
+resume_glgps() {
+  /etc/rc.glgps start
+}
+
+resume_clm() {
+  echo "* Sending SIGUSR2 to clmapp"
+  if ! killall -SIGUSR2 clmapp; then
+    echo "* restarting clmapp"
+    clmapp &
+  fi
+}
+
+resume_gps() {
+  if test "${hw_gpstype}" = "130"; then
+    resume_glgps
+  elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = "129"); then
+    resume_gl
+  else
+    if test "${hw_gpsephemeris}" = "1"; then
+      /bin/sirfreset -v -rwarm -p -osirf
+      #if test -f /mnt/sdcard/clmdata; then
+      #  cp /mnt/sdcard/clmdata /var/run/
+      #  sync
+      #fi
+      #resume_clm
+    fi
+  fi
+}
+
+resume() {
+  resume_gps
+  # /etc/rc.bluetooth resume # now called directly from application
+  pnp_hw_rescan
+}
+
+# Hook for rc.resume overrides, for testing purposes
+if test -f /mnt/sdcard/etc/rc.resume; then
+  . /mnt/sdcard/etc/rc.resume
+fi
+
+echo "* Running resume tasks"
+resume
+echo "* Resume tasks done"
+
+# EOF
+#!/bin/sh
+
+suspend_gl() {
+  echo "* Stop gltt"
+  /etc/rc.gltt stop
+  mv /var/log/gl/* /mnt/sdcard/gl/log
+  sync
+}
+
+suspend_glgps() {
+  /etc/rc.glgps stop 
+}
+
+suspend_clm() {
+  echo "* Sending SIGUSR1 to clmapp"
+  killall -SIGUSR1 clmapp
+
+  echo "* Waiting for clmapp to respond"
+  for i in 1 2 3 4 5; do
+    if test -f /tmp/clmquit; then
+      echo "* Got response from clmapp"
+      rm -f /tmp/clmquit
+      return
+    fi
+    sleep 1
+  done
+  echo "* No response from clmapp, giving up"
+}
+
+suspend_gps() {
+  if test "${hw_gpstype}" = "130"; then
+    suspend_glgps
+  elif (test "${hw_gpstype}" = "128") || (test "${hw_gpstype}" = "129"); then
+    suspend_gl
+  else
+    if test "${hw_gpsephemeris}" = "1"; then
+      # check the clmdata file
+      if test -f /var/run/clmdata; then
+        cp /var/run/clmdata /mnt/sdcard/
+        sync
+      fi
+      #suspend_clm
+    fi
+  fi
+}
+
+suspend() {
+  suspend_gps
+  /etc/rc.bluetooth suspend
+
+  #allow glgps srcipt to complete
+  wait
+
+}
+
+# Hook for rc.suspend overrides, for testing purposes
+if test -f /mnt/sdcard/etc/rc.suspend; then
+  . /mnt/sdcard/etc/rc.suspend
+fi
+
+echo "* Running suspend tasks"
+suspend
+echo "* Suspend tasks done"
+
+# EOF
+#!/bin/sh
+
+# Check which receiver is running
+  # Stop gltt
+if test "${hw_gpstype}" = "130"; then
+   /etc/rc.glgps stop
+elif (test "${hw_gpstye}" = "128") || (test "${hw_gpstype}" = "129"); then
+  /etc/rc.gltt stop
+else
+  if test "${hw_gpsephemeris}" = "1"; then
+    killall clmapp
+    if test -f /var/run/clmdata; then
+	    if test "$1" != "1"; then
+	      echo "writing clmdata to sdcard..."
+        cp /var/run/clmdata /mnt/sdcard/
+        sync
+      else  
+ 	      echo "skip writing clmdata to sdcard"
+      fi
+    fi
+  fi
+fi
+
+killall ttsserver
+
+#allow glgps srcipt to complete
+wait
+
+cat: /etc/inittab: No such file or directory
+=== bin/ttn
+ELFa         (    $O 4   ¤Ä|   4    (      4   4€  4€  À   À            ô   ô€  ô€                      €   €  ğK{ ğK{     €     ğK{ ğK| ğK| 0+ È/	     €     Ôj| Ôj} Ôj}                                  /lib/ld-linux.so.2           GNU               	        ï   ™  K  )  ˆ  ñ          E  0  x  †  Î  ¨  Ü  ¬   ö      á  u  û    \  ë  :  '  ÿ  ?  ¸  Ó  o  •  í  |  Ù      Å  ‘     Â                  ¤   V               Û   f    !  è  ´  Ÿ  Ş   ı  Ø          ä                    E   ÿ   Ğ  K  |  Ç  è    ]  ­      ¾   š      …  »  m  0  ÷  r   5          o  x      ú  ±  Ê  #  ,  ì  Ì  Í  l  »  å    ÷  $  c  {  ò           ´       p  ˆ  œ      w  «        ä      +      ”             |   ¤  „          G          W  V    Y  b  N  Ñ  ³  O  R    Ï  â  ß        }  Ú  ’    Õ      Ğ   ‚               >   Ä  Û  3    ¹   î   G  İ  v  d  ¶    /    ş  ½  ¥          ™  ¢      C          
+  ñ    È  Š  ò        Ù   ê          2  Ë  Œ  ü    ^  ü      <  %        "  Ï      A  ,   ¼    ¬  ‹   ï  Æ  ã    „     a  ê   Ø  Ÿ      ˜              ª  q         î      ç  Š   B  õ   D          ‚      à   j  ¼   y  ^  ¹          /  †  3  Ó      ô      ÿ      `  ´  ô  Œ           ”  ›        4  >  s    ‡      $  ›  “    7  Ê          ½         Q  ë       g  ½  Ğ  1          Ñ  É  a     *   â   Ã          ı      Õ  ­  g       õ     º  ò    r      U          ‰  !            N  8  Ş    ×  á  ù  õ  ã   æ       ~       ¿      ö  Û      ¿    ä       T   À      Ú  z  +  “      f      h  º  ˜  —      í  •  Á  Œ     @  é    Ù  ¿       Ş  ë  5      W  "  æ    {         	  H  ”      H   ¦   ±  -  u  Ø   
+  ¯    C  é              8          .      ø  Ô              B      ®  Ò        	  e  2       C      r  [    ;    e      ³  ©  %          É    ¯   Â  À  L      ¡  £         ú   %   ×  -  ~        6       E      J      ó  F   b  F  š          µ    Á   Ü  €      B   ¹      §  ]          _  ¡  X   ş  I  ƒ  ‘  İ  V   ˜   Z  Ó       ğ  £  Î      y      6                                                                                                                                                                                                                                                           0   3                                                                                                                                              \       &               _                               Y                   (               ]                                                   x                               l   †       W                   .                          =           N                   U   i       ¨                   S          œ                                             „                       P           µ                           z           Z              L   Ò          ‘   –   n                          °       ;   »          Í       ±           "               Ú          Æ                       ø       ô                   ‰           t   Ñ                  `   w          5               Ã   /   «       I                            İ           å                             Å     m   s   !               Ê      K                   Ö   Ä                              Ô                       Ü               -   è           R   •           $       Ï       }       #   c   X  &      q   4          T  ç           '   ì                             [  j   ™             “              ƒ   k           Ì       ·                  Ÿ   f       ©      ÷   d      M   ı   ¢   ~              <   z      ’           Õ               @   ü       :                      k  v   À   s  )       ’    j  Q  ²       b       á       2  H  #      
+   (  œ          ù   F  ö           È   A  ª  O      t      š          ¢  ‡       ,  û       ?          =     7  ¦  ƒ  ñ                 w  —   «  ·          P  ?   ˆ   p   `  ®       S      Y  d   8           Î          [           ù      ğ   u               p                   à          i             û          ø  €  Q   Æ      ê  ­       –  Ì                  ¸      ¡   <                  µ                 §  ¶  ‚   h   D   e           ó  ¶   {            )          4   È      °    '      ï  Â   ¬          }  ß   	   9    ©        a  L         í                               *      º   æ  y       ®  €           ş         ›   ğ  M      Ë   n  	      *      7     v          §       _          î  Ë      £   n      ß  \  k  ³   ‹  M  1      Ç      o   
+      ‡      Ö  (      ²      ¨  =  1   ¾  :   ;      ^           ó   –  Ò      P  h  ú     É     å      R  ª          +       6  g  D      i      Š  °  Ä      l  —  t  q      …  I  J      S  A     ¤  U  …       ¦  Í  ¼      .  >  Å  ·              ‹  ¸     @          Ã          ‰  ç      T  ²          J   Ô  ×       m  ã  à  Ö      G   ¥  ¾    9  é  &  ¥      ì  Á  O  Ç   c  X  ¯  9   â  Z                  ¨/  T$ `      &+  d$ œ         t$ Œ      2   „$ $      C   ”$ 8      p   ¤$ œ      “8  ´$ ø     µ   Ä$ L      P9  Ô$      »/  ä$ \      È   8  L   "  å   ô$ $      ÷   % <      	  % 0      ‹7  ˜z     !    $% $      /  4% <      G+  D% ¨      Î/  T% X      C  Èq    !  ³8  d% H      ,;  t%       `+  „%      J;  ”% T      Y  ¤% l      y+  ´% ¼      %?  Ä%       18  ˆ S T     x  Ô% <      +  ä% ¨      w8  ô% 8%     Œ  &       ¦  & „     ¼  $& p      Í  4& <      ß/  D& \      ğ/  T& `      4  d& ¼      é  t& ,      ø  XÛ    "  '  „& @      $>  ”& Ø      F  ¤& œ      o  ´& `      }  Ä& Ì      Å8  Ô& ¨     ‘  ä& $      ¤  ô& D      Â  '       Ş  '       0  $' `      ñ  4' h      	  D' 4      í3  T'       ½+  d' ¸      Ø9  t' h       „' D      3  ”' @      G  ¤' (      p=  ´' ¤      ğ:  Ä' °      ?  Ô'      `  ÀØs    !  0  ä' \      …  0ür    !  f>  ô' œ      ›  ( (      «  (       ‘;  $( D      Í  4( @      ç  Äò$ (   "  f8  D( àf     &0  T( H      ü  d( (        „ D   "  %  t( <      ?  „( `      V  ”( l      k  ¤( P        ´( <      9  Ä( 0      X;  Ô(       ‘  Ôj}      ñÿ‚   w} L   !  š  ä( Ğ      È  ô( t      ˆ=  ) 0      Ø+  ) `      9  $) Œ      '3  4)       İ  D)         T)         d)       '  t) x      <0  „) <      @  ”) ´     %7  ¤) \      V  ´) H      k  Ä) <      ~  Ô) €      ª9  ä) $      š?  ¸{…      ñÿh3  ô) Ğ      Œ  * (        * $      ¯  $* ˆ      á  4* X      ô9  D* ,      ÷  T* `      &  d* p      ò=  t* ¸      :  „* P      R  ”* Ä      f  ¤* ˆ      q>  ´* ”      à=  Ä* ¨      ü+  4ˆ}    !  M0  Ô* H      š  Ä h   "  ¨>  ä* 8      º  ô* ¼      Ì  + ˜      Ü  +       ñ  $+ <      ²*  4+ H       D+ T      !  T+ €      G  d+ (      ÿ=  t+ (      }  „+ 8      \8  ”+ Ü      ó;  ¤+ ¸      ”  ´+ ¤      ®  Ä+ $      Ä  ˜~    "  ):  Ô+ <      æ  ä+       û  ô+ ,      ¬  , „      k8  , Ô      	  $, Ô      &,  4, L      h0  D, \      :  T, 4      ¾  d, \      K  t, Ü      ‚;  „, È      19  ”, T      Ø6  ¤,      g  ´, (      ~  <:"    "  –  Ä,       <  Ô,        1;  ä,      G8  ô, Ä      E,  - P       4  - <     ¬  $-        o6  4- d      b,  D- P      û;  T- ì      ¼  d-      Ş  t- $      {;  „-       ö  ”- @      T3  ¤- Ä      
+	  ´- ô      =  Ä-       |,  lw}      *	  Ô-        M	  ä- t     	  ô- 4      •	  pw}    !  ¼=  .       ¢	  . ¸      Í	  $. 4     v  4. Ô      =  D.       ,  T. Œ      ô	  d.      g?  ğK|      ñÿ
+  t. x      '
+  „. $      7
+  ”. „     >  ¤. T     ü7  Ìz 
+   !  L
+  Xx ,   "  º<  ´. X      u
+  Ä. X      ä;  Ô. |      „
+  ä. ¬      œ
+  ô. È      Ğ
+  /       é
+  / ¤     ÿ
+  $/ <      1  4/       %  D/ ´        T/ ¬      {0  d/ \      H  t/ €      ;  „/ ”      ‹?   w}      ñÿi7  €w}      v  ”/ d      :9  ¤/      <  ´/       l;  Ä/ è      Œ0  Ô/ \      ›  ä/       Î  ô/ (      0  0 `      ‚6  ˜w}     !  ?  0 È      Ù  $0        ë  40       ü  D0          T0       ê=  d0 ¨      Ô:  t0      5=  „0 8      %  ”0       Ñ3  ¤0 l     °0  ´0 ü      Í0  Ä0 @        Ô0       <  ä0 <      à0  ô0 X      ¶,  1        O  1        u:  $1       R8  41 t     ½7  wi    "  g  D1 $      Æ<  T1      ­=  d1 `     ¼  t1        £  „1      Î  ”1 ô      Ú  ¤1 \        ´1 0      -  Ä1 ¬      l  Z <   "  d9  Ô1 ”      Û8  ä1       …  ô1 d      Ì,  2 ˆ     I9  2       ²  $2 Ä      #<  42       Ä  D2 <      ×  T2 <      B5  ¸w}      ê  d2          t2      2  „2 ø     I  è4 ´   "  Ä=  ”2 @     >  ¤2        m  ´2 8      ó0  Ä2 \        Ô2        Œ  ä2 (      š  ô2 \      1  3 \      §  3 ô      ?  $3 ˜     “:  0$      
+ 8<  43 °      Ô  D3 Ä      î  T3 <      	4  d3       ¢<  t3 4      P=  „3          ”3          ¤3        8  ´3 @      O  Ä3 °      )<  Ô3 ¸      1  ä3 ,     –;  ô3      f  4 <      y  4 ,      †:  $4 4      k9  44 ¼      _;  D4        š  T4 $      L:  d4 P      ;  t4       «  ğâ$ T   "  Ê  „4       ‚=  ”4 ğ      ;  ¤4 4     í,  ´4 <      ³=  Ä4 <      ç  Ô4 8      ÿ  ä4 x       ô4 „      '  5 ˆ      ·3  5 L      -  $5 ¨      U  45 ,      ¼5  D5       h  T5 H      31  d5 \      9  t5 8      ˜  „5 x      ¯7  Äz    !  ­  ”5       Ó  ¤5        S>  ´5        ¥8  Ä5       :-  Ô5 ¨      Y-  ä5 ¨      E1  ô5        æ  6 È      é:  ¼w}      ğ  6        L>  Àw}      ‹9  $6 ,     <  46 Ü     +6  D6 0         T6 ˜      2  d6 „      z  Èw} ,   !  N  t6 ,      g  |As    !  }  øw}    !  w-  „6 ¨      Œ  ”6       Ÿ  ¤6       Ó   x} ,   !  Ì  ´6 P     ğ  Ä6 (      w>  Ô6 ¤        ä6 8      ,  ô6 Œ     ©<  7        H  7 H      Z  Ì h   "  z  $7 <      ”  47 0       5  D7 ì      ¥  T7 <      ½  @Bs    !  Ó  d7 T      ñ  t7 P      ä4  „7 <        ”7 <      &  ¤7 (      ´<  ´7 ô      /  Ä7 p      Z1  Ô7 T      ™?  ¸{…      ñÿF  ä7 X      P  ô7 8      f  8 ø      ^=  8        8  $8       q8  48 ¬        D8 0        T8      ¨  d8 <      ¼  t8 è      Ø  „8        †5  ”8 ”     ;  ¤8       j1  ´8 X      b:  Ä8 Ä      ë  Ô8 p      f;  ä8 <     -  ô8 À        9       /  9       ·4   İ` À   "  _  $9 x      I  49 X        D9 ”      ®  T9 @      Ú  d9 d     ¬-  ,x}      ÷  t9         ¨~    "  ”>  „9 ¤      <  ”9       ?  ¤9 D     È-   ·r    !  8  ´9 „      d  Ä9 ø     ˜  Ô9 è      å=  ä9 H      â<  ô9 ğ      €1  : \      ì>  : `      ‹8  $:       ±  4: €      …9  D: t     É  T: L     ÿ6  d: è      õ  t: Ì      
+  „: $      *  ”: |      ú=  ¤: €      î<  ´:       W  Ä: D      v  Ô: 0      4  ` `   "  V8  0!S t       ä: ,      ¦  ô: p      º  ; ô      Æ  ¤­    "  #5  0x}      Ô  ; <      è  $;        ı  4; €      ×-  D;        T; t      (  d; „      B  t; ,      û-  „; ˜      8;  ”; <     ”9  ¤; Ü      Ó  ´; ,     m  Ä; ´       Ô; h      “1  ä;       ¬  † (   "  z<  ô;       L8  < à      Á  < 0     î  $< ¬        4< <        D< $     7  T< <      Ä9  d< P      O  t<       Ú4  „<       Î5  ”< <      f  ŒAs    !  1>  ¤< €      |  ´< @        Ä< P      ¸;  Ô<       e5  ä< Œ     <  ô<       ô<  = ä      .  = œ      ><  $=       Ä  4= 8      T?  ğK|      ñÿ  D= (        T= ”      ˜<  d= $      <8  t= ˜     (  „= 8      :  ”= À      I=  ¤= ¨      b  ´= ¨      N  Ä= Ü        Ô= ,      ?   w}      ñÿ¡  Ä d   "  º  ä= ˆ     #:  ô= „      ã  > Ô     ÷  > Ì      )  $> <      A  üØs    !  â9  4>       W  ¸q    !  b  D> œ      ‘  T> <      ).  d> l      ³  t> <      Å  „Ô €   "  á  Dûr    !  á  „> h     ÷  ”> P     Ú>  ¤> (       8x} T   !  )  ´> `      p<  Ä> t      C?  ğK|      ñÿ£1  Ô> X      C  ä> x      ¶1  ô> ¤      Q  ? ¸     l  ?       b8  $? ä      F.  ´Õ}        4? 4      ™  D? à      ®  T? ¬      ó>  d? l      ¥?  ¸{…      ñÿÄ  t? p      R.  „? ¨      p.  ”? €      ×  pûr    !  Ê1  ¤? \      Ü  x} ,   !  í  ´?        W8  Ä? è     ı  Ô? <        ä? ¤      -  ô? t      -=  @ è     ª:  @       Œ<  $@ (      C  4@ 8     e  À­     "  s  D@      Š  T@ $     «  d@ \      Á  t@ @      Ø  P:"    "  Î7  4wi     "  5  ¼x}      g8  „@ X    ÷  ”@ ¬       ¤@        ´@ ì      .  Ä@ 0      @  Ô@ ¸      s  ä@ <      ^  ô@          A         A <      ¡  $A      “<  4A        Ü1  DA ˜      í1  TA \      ­  dA À      ¹  ü[ D   "  Ò  (çp       3  tA Ü      ™:  „A |      t;  ”A œ      ş1  ¤A       T  ´A ¨      Ø  ÄA       æ  ÔA l      2  äA \      	  ôA <        B P      À:  ğÊ{     8  B        K  $B ,      *>  4B ´     ·>  DB        ‘.  <ˆ}    !  ]  TB °      Q<  dB D      |  tB         „B P      x=  ”B       ¤  ¤B 4      Á  ´B P      ^>  ÄB ¸      <>  ÔB „     ×;  äB       ı  ôB d      !2  C <        C X     N  $C (      c  4C 0        DC ,     œ  TC À      ¼  dC 8      ¹.  ğ¶r    !  ?  tC p      ù  „C D      =  ”C          ¤C È      82  ´C `      4   ÄC 4      È.  ÔC ¬      J7  äC À      j   ôC H      |   D œ      I2  D ä      ¯   $D €      Â   4D 0     İ   DD       Ø=  TD ô        dD        ‚>  tD ”      ˜6  „D       ê   Œø D   "  ë.  ”D ¨      !  ¤D        !  ´D Ì      O!  ÄD 8      p8  Ü S T     >  ÔD À     ù:  äD 8      f!  ôD 0      j/  E (     =  E <     Z2  $E \      ‰;  4E       ª  DE 0      !  TE       ”!  dE è      §!  tE 4      ½!  „E 8      â!  ”E P      õ8  ¤E       ==  ´E (     »6  Äti 4   "  ÿ!  ÄE (      Í<  ÔE ø     "  äE  
+     h=  ôE ¸      £>  F       6"  PZ p   "  V"  F D     q"  $F       b<  4F 8     /  DF x     ‹"  TF P     ?:  dF       Q;  tF D      ª"  „F        ½"  ”F ˆ      Î"  ¤F ”      ğ"  ´F ,      #  ÄF H      W=  ÔF        x?   w}      ñÿE<  äF x      #  ôF 8      j2  G œ      5#  Hl}      ñÿ+?  G è      s?  ¸{…      ñÿ_9  $G ”      ã:  4G       K#  DG ˆ      >  TG @      ^#  dG (      |3  tG \     t#  „G Ô      °;  ”G       >  ¤G 8     #  ´G $      v8  ÄG Ô      œ=  ÔG œ      ü8  äG ,      <  ôG L     º#  H $      Ó8  H ”      2/  $H Œ      {2  4H X      ã#  DH @      Ê#  üö <   "  $  TH        !$  dH P      B$  tH L      ‡>  „H d      T$  ”H $      i<  ¤H       f$  ´H l      |$  ÄH ì      $  ÔH       ®$  äH       Á$  ôH 4      ç$  I        %  , €   "  %  I Ø      6%  $I 0      G%  4I $      £=  DI P      _%  TI       v%  dI      ¨%  tI <      »%  „I X      ü<  ”I ¬      Ë;  ¤I       ß7  Twi    "  Õ%  ´I (      >  ÄI       æ%  ÔI        2  äI       ù%  ôI        &  J        ¯>  J       )&  $J (      0?  ğK|      ñÿM&  4J       ø5  DJ x      c&  TJ <      |&  dJ 8      &  tJ $     £2  „J       ¢&  ”J       Ë>  4çp      :  ¤J Ä      ·&  ´J L      Ñ&  ÄJ (     é&  ÔJ       ü&  äJ T      '  ôJ t      C'  K è      N  K ¼      B=  $K ˆ      S'  4K T      ‡<  DK       `'  TK ˜      x'  dK D      Q6  tK       ‘'  „K 0     «'  $q    !  ¶'  ”K T      8  ¤K h      ç'  ´K        ÷'  ÄK       û>  ÔK è      (  äK       Î8  ôK ”        L       ¶2  L H      ?(  Ä÷ L   "  ñ:  $L        \(  4L <      t(  DL       p>  TL \     =3  dL 0       (  ğK|       L/  tL °      ­(  „L à     l8  ”L Ø#     ò(  Àx} (   !  ×(  ¤L 4      İ;  ´L        )  ÄL      É2  ÔL       )  ÀZ €   "  2)  äL (      E)  ôL 0     ë;  M      Z)              n)  M h      ˆ)  $M d     B8  4M t     ™7  èx}    !  ±)  DM 4      Ø)  @[ L   "  õ)  ĞØs    !  é<  TM       Y<  dM        *  tM       Ü2  „M \      W4  ”M ä     î2  ¤M ü      *  ´M t      -8  ÄM Ü      <*  ÔM <      w/  äM x      W*  ôM (      i*  N ´     Î=  N À      ƒ=  $N ”       $  4N T     ~*  øx}    !  2<  DN       ;  TN       9  dN @     ÿ2  tN D      *  „N ¸      Á*  ”N        Ô*  ¤N ¤     ƒ/  ´N °      $:  ÄN       28  ÔN                      ğ*  äN à      78  ôN Œ     1  O `      Ü:  O        __gmon_start__ libosal.so.0 _ZN4Tdes9TrimRightEv _ZN5TSizepLERKS_ _ZN20COSALActiveScheduler15DestroyInstanceEv _ZN12CFileScanner13FindDirectoryER4TdesRKNS_15MDirectoryAdderERKS0_i _ZN4Tdes4CopyEPKhi _ZN12CSimpleArrayIiE5ResetEv _ZNK5TSizeplERKS_ _ZNK5TSizeneERKS_ _ZNK7CString3ValEv _ZNK6TPointmiERKS_ _ZNK7CStringneERKS_ _ZTI5CBase _Znaj sqrt _ZNK4Tdes17CanConvertToAsciiEv _ZNK5TRect6CenterEv _ZN5TRect6ShrinkERK5TSize _ZN4Tdes6InsertEiRKS_ _ZNK4Tdes4PtrZEv _ZNK7CStringgeERKS_ dlerror _ZN4Tdes3NumEi _ZNK11COSALActive25CanRunWhenFilesAreMissingEv _ZN15CordicMathUtils7FixSqrtEj _ZN14CIniFileReader16SearchForSectionEPh OSALTickCount _ZNK4Tdes7IsAlphaEi _ZN7CString3SetEii _ZN5TRectC1ERK6TPointRK5TSize _ZN7CString7ReplaceEPKcS1_i _ZNK7CStringgeEPKc _ZN4Tdes11ConvertTo16Ev _Z12TomTomCallocjj _ZNK5TRect7CenterXERS_ _ZNK7CStringltERKS_ _ZN5TRectC1ERK6TPointS2_ _ZTV12CSimpleArrayItE pthread_create _ZTS12CSimpleArrayIiE _ZN7CStringC2Ei _ZN11CDLLSupport12CloseLibraryEPv _Z14ZeroTerminatedRK4Tdes _ZN4TbufILi255EEC1Ev _ZNK4Tdes3PtrEv _ZN12CSimpleArrayIiED0Ev _ZN16CFileTrackSystemD1Ev _ZN4Tdes10ConvertTo8Ev _ZN4Tdes9SetLengthEi _ZN5CBlob6AppendERKS_i _ZTV9RGameFile _DYNAMIC _ZN15FileSystemUtils15DirectoryExistsERK4Tdes _ZN7CString6AppendEi _ZN15FileSystemUtils14MaxFilePathLenEv _ZN5TSize7SetSizeEii _Z9platSleepi _ZN10UnixSocket4SendEPKc _ZN5TRect8SplitoffEii _ZN11COSALActiveD2Ev _ZNK6TPointneERKS_ _ZNK4TdesixEi _ZN5TTrap4TrapEv _ZN6TPointmIERKS_ _ZN15FileSystemUtils17GetPathModifyTimeERK4TdesRj _ZN10UnixSocketC1EPKc _Z17SimpleArrayToTDesRK12CSimpleArrayItER4Tdes _ZNK4Tdes4FindERKS_ _ZN5TRect4GrowERK5TSize _ZN4Tdes8TrimLeftEv _ZN14CIniFileReader8OpenFileEPKhP16CFileTrackSystem _ZN12CSimpleArrayIjE6AppendERKj _Z10EncodeUTF8Pht _ZN4Tdes4PtrZEv _ZNK4Tdes8SelfTestEv _ZNK5TRect7IsEmptyEv _ZN6CClock12SecondsSinceEx _ZN11CDLLSupport11OpenLibraryERK4Tdes _ZN9RGameFile18SetFileTrackSystemEP16CFileTrackSystem _ZN7CString6AppendEPKh _ZN7CString7_InsertEiPKvi _ZN9RGameFile5FlushEv _ZN11COSALActive13OnSuspendCallEv _ZN9RGameFile4SeekEi _Z9TomTomPopv _ZN15FileSystemUtils18InternalFileExistsERK4Tdes _Z10TomTomPushPv _ZN9RTextFile9WriteLineEPKh _ZN7CString8TruncateEi _ZNK9RGameFile6IsOpenEv _ZN6CClock8TimeZoneEv _ZNK6TPointngEv _ZNK9CCodePage7ConvertEP4TdesPKhi _ZN10UnixSocket5CloseEv _ZNK7CStringeqERKS_ _ZN9CSafeFileC1ERK4TbufILi512EE _ZN15CordicMathUtils10IntegerCosEi _ZN15FileSystemUtils16InternalCopyFileERK4TdesS2_ _ZNK4Tdes9MaxLengthEv _ZTI7CString _ZN6CClock17DoCurrentDateTimeER9TDateTimei _ZNK9CCodePage16ConvertToUnicodeERtPKh _ZN9RTextFile8ReadLineER4Tdes _ZNK4Tdes6GetZtsEPhi _ZN7CStringC2Ev _ZN4Tdes9LowerCaseEv _ZN9CArrayFixI11CRBTreeNodeIyjEE5ResetEv _ZN6TPointmLEd _ZNK4Tdes8CompareUERKS_ _ZN15FileSystemUtils21AmountOfFreeSpaceInkbERK4Tdes _ZNK5TRect8ContainsERKS_ _ZNK4Tdes6EqualCERKS_ _ZN20COSALActiveScheduler9OnSuspendEv platIsDigit _ZN7CString6AppendEPKc _ZN15FileSystemUtils15RemoveDirectoryERK4Tdes _ZN11CDLLSupport9GetMethodEPvRK4Tdes _ZN16CCodePageHandler11GetCodePageE4Tptr9TCodePage osal_qsort _ZN9RGameFileD1Ev _ZN5TRectC1Eiiii _Z8SafecopyR4TdesRKS_ _ZNK7CStringleEPKc _ZN5TRect7SetRectEiiii _ZN7CStringC1EPKhi _ZN9RTextFile5ReadnEPvi _ZNK6TPointplERKS_ _ZTVN10__cxxabiv120__si_class_type_infoE _ZN12CFileScanner4NextEv _ZN9RGameFileD2Ev platToUpper _ZN15FileSystemUtils12TempFileNameER4Tdes _ZdlPv _ZNK6TPoint15DistanceSquaredERKS_ _ZN12CFileScanner8FindFileER4TdesRKNS_15MDirectoryAdderERKS0_i _ZN12CSimpleArrayItED1Ev _ZN20COSALActiveScheduler8OnResumeEv dlclose _ZNK4Tdes5RightEi _ZN7CStringC2EPKci _ZN7CStringC1EPKci _Z28FindCollatedIgnoreDiacriticsRK4TdesS1_ _Z16FindCollated8to8PKhiS0_i _ZNK4Tdes7CompareERKS_ _ZN12CSimpleArrayItE6AppendERKS0_ii _ZN5TRect4MoveEii _Z4UTF8PcPKc _ZN5TRectC1Ev platStrnicmp _ZN6CClock19PDDateTimeToSecondsERK9TDateTime _ZN4Tdes11ConvertUCS2EPti _ZNK7CStringleERKS_ _Z15CollatedCompareRK4TdesS1_ _ZN14CIniFileReaderC1Ev _ZN4Tdes8AllocZtsERKS_ _ZN9CSafeFile6CommitEi _ZN7CStringC2EPKhi _ZN6CClock18TicksSinceDeviceOnEv _ZNK5CBlob3PtrEi _ZN12CSimpleArrayIjE6DeleteEii _ZNK7CString12StreamLengthEv _ZN7CString6InsertEiPKc osal_vsnprintf _ZN6CClock10InitializeEv _ZN15FileSystemUtils15CreateDirectoryERK4Tdes _ZNK4Tdes6LengthEv _ZN20COSALActiveScheduler6RemoveEP11COSALActive _ZNK4Tdes7SetCharEii _ZN15FileSystemUtils13PathSeparatorEv _ZNK7CStringeqEPKc osal_itoa _ZN4Tdes4TrimEv _ZN9RTextFile8OpenReadERK4TdesP16CFileTrackSystem _ZNK5TRect10IntersectsERKS_ _ZN5TRect4MoveERK6TPoint _ZTV12CSimpleArrayIjE _ZTI9RGameFile _ZNK7CStringleEPKh _ZN6CClock19PDSecondsToDateTimeEjR9TDateTime _ZN15CordicMathUtils11FloatArcTanEd _ZNK5TRect8CenterXYERS_ _ZN5TRect7SetRectERK6TPointRK5TSize _Z16WritableFilenameRK4Tdes _ZN9RGameFileC2Ev _ZN12CSimpleArrayIiE6AppendERKi _ZN16CCodePageHandlerD1Ev _ZN4Tdes5FillZEv _ZN14CIniFileReaderD1Ev _ZTS12CSimpleArrayIjE _ZNK5TRect8ContainsERK6TPoint _ZN5TRect12BoundingRectERK6TPoint _ZNK6TPointeqERKS_ Collated _Z15DisplayableNamePKh _Z3ValPKh _ZN5TRect9NormalizeEv _ZN9RTextFile5ReadnEPvii _ZN5TRectC1ERKS_ _ZNK4Tdes8CompareFERKS_ _ZN7CStringC1ERKS_i _ZN7CString7ReplaceEPKhS1_i _ZNK7CStringgtEPKh _ZN9RGameFile9WriteLineEPKh __cxa_pure_virtual _ZNK4Tdes8AllocZtsEv _ZNK9RGameFile8FilePathEv _ZNK4Tdes6GetMidERS_i _ZN7CString17FirstCharsToUpperEii _ZN20COSALActiveScheduler3AddEP11COSALActive _ZN20COSALActiveScheduler14CreateInstanceEv _ZNK4Tdes13ConvertToUtf8EPhi _Z19TomTomLeaveNoMemoryv _ZN11COSALActive12OnResumeCallEv dlopen _ZN12CSocketIdlerC1ER20COSALActiveScheduler _ZN9RGameFile9OpenWriteERK4TdesP16CFileTrackSystemi _ZN12launchclient4killEi _ZN7CString6AppendEPKvi _ZN16CFileExistsCache10RemoveFileERK4TdesRi _ZN4Tdes6AppendERKS_ _ZN14CIniFileReader9CloseFileEv _ZN12CFileScannerC1ERKNS_15MDirectoryAdderEi _ZN9RTextFile13GetFileLengthEv _ZN9RGameFile5WriteEPKhi _ZN7CRandom7InRangeEii _ZN4Tdes4CopyERKS_i platToLower _ZN5CBaseD1Ev _ZN7CStringC2ERKS_i _Z15DecodeUnicode16i _ZNK4Tdes9SMSLengthEv _ZN4Tdes9AllocPtr8Ei _ZN4Tdes10DecodeUTF8EPKhi _ZN16CCodePageHandler17GetActiveCodePageEv _ZN16CFileTrackSystem7RemountEv _ZNK5TRect8ContainsERK6TPointi _ZN4TbufILi512EEC1Ev _Z32FindCollated8to8IgnoreDiacriticsPKhiS0_i _ZNK4Tdes6LocateEi _ZN4Tdes10AppendFillEii _ZN12launchclient9terminateEi _ZN7CString6AppendERKS_ _ZN6CClock9OnSuspendEv _ZTI12CSimpleArrayIjE _ZNK7CStringgtERKS_ _ZN6CClock20DoUnreliableDateTimeER9TDateTimei dlsym _ZN7CString6InsertEiPKh _ZTVN10__cxxabiv117__class_type_infoE _ZN4Tdes6PrefixERKS_ _ZNK4Tdes4LeftEi _ZN5TRect4GrowEii _ZNK4Tdes7IsDigitEi _ZNK4Tdes4FindEPKhi _Z31CollatedCompareIgnoreDiacriticsRK4TdesS1_ _Z11TomTomLeavei _ZN12CSimpleArrayIiED1Ev _ZN20COSALActiveScheduler11RoundRobbinEv _ZNK7CString3ValERi _ZN9RGameFile8OpenReadERK4TdesP16CFileTrackSystem _ZNK7CString4FindERKS_i _ZTS12CSimpleArrayItE _ZTV5CBase _Z17TDesToSimpleArrayRK4TdesR12CSimpleArrayItE _ZNK5TRect11AlignInRectERK5TSizei _ZNK5TSizeeqERKS_ _ZN12CSimpleArrayIiE4GrowEi _ZTV12CSimpleArrayIiE _Z16EncodeUtf8StringPKhPtii _ZdaPv _ZTV9RTextFile _ZNK6TPoint8DistanceERKS_ OSALTicksPast _Z15DisplayableNameRK4Tdes _ZN7CStringaSERKS_ _ZN11COSALActive6CancelEv _Z10DecodeUTF8RtPKhj _ZN9RGameFile5CloseEv _ZN4Tdes6DeleteEii _ZTI12CSimpleArrayIiE _ZN7CStringD1Ev _ZN4Tdes9AppendNumEi _ZNK4Tdes13LocateReverseEi _ZN12CFileScannerD1Ev _ZN10TDirection13SetAndUnitizeEii _ZN5CBaseD0Ev _ZNK4Tdes6GetMidERS_ii _ZN15CordicMathUtils9FixSqrt64Ex _ZNK4Tdes9IsUnicodeEv _ZNK5TRect7CenterYERS_ _ZNK9RGameFile12FileRefCountEv _ZN4Tdes9UpperCaseEv _ZNK4Tdes3ValEPi _ZNK4Tdes3MidEii _ZN4Tdes4CopyEPKh _Z18UTF8StringToTomTomPhjPKhj _Z7SafecatR4TdesRKS_ _ZN6CClock12SetLocalTimeEi _ZNK7CStringneEPKc platIsUpper platIsAlpha _ZN12CSimpleArrayItED0Ev _fini _Z3ValRK4Tdes _ZN15CordicMathUtils10IntegerSinEi _ZN5TRect5HalveEv _ZN5TRect12IntersectionERKS_ _ZNK7CStringgtEPKc _ZNK5TRect4SizeEv _ZN9RGameFile13GetFileLengthEv _ZNK5CBlob6LengthEv _ZN7CRandom5ValueEv _ZN15CordicMathUtils5Cos12Ei _ZNK5TRectneERKS_ _ZTVN10__cxxabiv121__vmi_class_type_infoE _ZN7CString7ReplaceERKS_S1_i _ZN9RTextFile9OpenWriteERK4TdesP16CFileTrackSystemi _ZN5TRectC1ERK5TSize _ZNK5TRect10AlignRightERS_i _ZN12launchclient6launchEPKc _ZN16CFileTrackSystem7UnmountEv _ZNK12CFileScanner15MDirectoryAdder12AddDirectoryEPS_RK4Tdes _ZN16CCodePageHandlerC1Ev _ZN15CordicMathUtils9FloatSineEd _ZN13IClientSocket18CreateClientSocketENS_9ESockTypeE _ZN9RGameFileC1Ev _ZN16CCodePageHandler11SetCodePageE4Tptr9TCodePage _Z13EncodeUnicodei _ZN4Tdes11IsLegalUTF8EPKhi OSALTickInit _ZN12CSimpleArrayIjED0Ev _ZN11CDLLSupport9ExtensionEv _ZN14CIniFileReader18SearchForAttributeEPhS0_j _ZNK7CString4FindEPKci _ZN5TRect7SetSizeERK5TSize _ZNK7CStringgeEPKh _ZN4Tdes6InsertEii _Z10TomTomPushP5CBase _ZN5TRect20ShrinkProportionallyERKS_ _ZN5TRect12BoundingRectERKS_ _ZNK5TSizemiERKS_ _ZN13CExtendedChar14GetReplacementEi _ZN12CSimpleArrayItE6AppendERKt _ZN4Tdes11ConvertUtf8EPKhi _ZN6CClock11SetTimeZoneEi _ZN12launchclient7launchvEPPKc _ZNK7CStringltEPKc _ZNK4Tdes4CharEi _ZNK5TRect11AlignCornerERK5TSizei _ZN9RTextFileC1Ev _ZN4Tdes6FormatEPKhz _ZN15CordicMathUtils5Cos12Eii _GLOBAL_OFFSET_TABLE_ _ZN7CString4TrimEi _ZN7CString6InsertEii _ZN4Tdes12MakeCollatedEv _ZN6CClock26RegisterClockValidCallbackEPFvvE _ZN7CStringC1Ev _ZN12CSimpleArrayIjED1Ev _ZN9RGameFile11GetPositionEv _Znwj _Z12FindCollatedRK4TdesS1_ _ZNK10TDirection4MoveERK6TPointi _ZNK5TRecteqERKS_ _ZN6TPointpLERKS_ _ZN7CString4CopyEPKhi _ZN4Tdes6AppendEi _ZN6CClock17TimeZoneConfirmedEv _ZNK7CStringneEPKh _ZN15FileSystemUtils8FileSizeERK4Tdes _ZN15CordicMathUtils2PIEv _ZN12CSimpleArrayIjE4GrowEi _ZN9RTextFile5WriteEPKhi _ZN5TRectaSERKS_ _Z17TomTomLeaveIfNullPv _ZNK7CString4FindEPKhi _ZN15FileSystemUtils16InternalMoveFileERK4TdesS2_ _ZN5TRect6DoubleEv _ZN7CString9AppendNumEiPc _ZNK4Tdes4HashEv _ZNK7CStringltEPKh _Z18TomTomLeaveIfErrori _ZN9RGameFile5ReadnEPvi _ZN15CordicMathUtils11FloatCosineEd _ZN6CClock8OnResumeEv _Z19TomTomPopAndDestroyv _ZN7CRandom5ValueEj _ZN4Tdes6UpCharEi _ZNK5TSize7AsPointEv _ZN4Tdes13ZeroTerminateEv _ZNK4Tdes8CompareCERKS_ _ZN4Tdes4CopyERKS_ _ZN7CString6DeleteEii _ZN15FileSystemUtils18InternalRemoveFileERK4Tdes _ZNK4Tdes3MidEi platSafecopy _ZN4Tdes10AppendNumrEjh _ZN7CString6InsertEiRKS_ _ZN12CFileScanner5FirstEv _ZTS5CBase _ZN16CFileExistsCache23FileExistsCacheInstanceEv _ZN7CStringD2Ev _ZN20COSALActiveScheduler8InstanceEv _ZN6CClock20SetTimeZoneConfirmedEi _ZN12CSimpleArrayIjE5ResetEv _ZNK4Tdes8GetRightERS_i _ZN6CClock17InsertGPSDateTimeERK9TDateTimei __data_start _ZN16CFileExistsCache10FileExistsERK4Tdes _ZN9RGameFile8ReadLineEPhi _ZTV11COSALActive _ZN4Tdes6DnCharEi _ZN12CSimpleArrayItE4GrowEi _ZN5TTrap6UnTrapEv _ZN4Tdes6AppendEPKhi _Jv_RegisterClasses _ZN4Tdes13ConvertToUtf8Ev _ZN5TRect20ShrinkProportionallyERK5TSize _ZN6CClock24UTCSecondsToLocalSecondsEj _ZN12CSimpleArrayItE5ResetEv _ZTI12CSimpleArrayItE _ZN5TRect6ShrinkEii _ZN12CFileScannerC1ERK4Tdesi _ZNK5TRect12IsNormalizedEv _ZN9CSafeFileD1Ev osal_qsort_with_data _ZTI11COSALActive _ZNK9CCodePage7CompareERK4TdesS2_ __dynamic_cast _ZNK7CStringeqEPKh _Z19plat2Memset2AlignedPttj _ZN12launchclient15checkterminatedEiRiS0_ libhal.so.0 _ZN13CLinuxFileMgr6GetIntEPKcjRi _ZNK9CPDDevice7GPRSMgrEv _ZN9CPDDevice8InstanceEv _ZN12MLinuxDevice12RemoveModuleEPKc _ZNK9CPDDevice13SystemMonitorEv _ZNK9CPDDevice9BacklightEv _ZN12MLinuxDevice10GetProcIntEPKcRi _ZGVZN13CLinuxFileMgr8InstanceEvE7FileMgr _Z25gpioResetPowerButtonStatev _Z23gpioEnableUsbVbusWakeupi _Z20IsKeyboardOnlyDevicev _ZN7MUSBMgr18KStateAspectFilterE _ZNK9CPDDevice7DiskMgrEv _ZNK9CPDDevice4DockEv _Z13rtc_set_alarmi12RtcAlarmType _ZN17MLinuxTouchScreen17GetFileDescriptorEv _ZNK9CPDDevice14LightSensorMgrEv _ZNK9CPDDevice12BluetoothMgrEv _ZNK9CPDDevice11GPSReceiverEv _ZNK9CPDDevice6ScreenEv _ZNK9CPDDevice10SensorsMgrEv _ZN5MDock15KDockTypeAspectE _ZTS9CObserver _ZN12MLinuxDevice12InsertModuleEPKc _Z14getDriveAccessj _ZNK9CPDDevice8PowerMgrEv _Z23IsNumericKeyboardDevicev strHwStatus _ZNK9CPDDevice11WatchdogMgrEv _ZN12MLinuxDevice9UnMountFsEPKci _ZZN13CLinuxFileMgr8InstanceEvE7FileMgr _ZTI9CObserver _ZNK9CPDDevice16RadioTransmitterEv _ZNK9CPDDevice18CPUPowerManagementEv _ZN12MLinuxDevice7MountFsEPKcS1_i _ZNK9CPDDevice8AudioMgrEv _ZNK9CPDDevice11TouchScreenEv pthread_join _Z7Suicidev _ZNK9CPDDevice6USBMgrEv libttmp.so.0 TTMPSetFieldLong64 TTMPGetFieldUint16 TTMPSetFieldBool TTMPMessageClear TTMPGetFieldLong64 TTMPGetFieldReal TTMPGetFieldInt16 TTMPConnectionReceive TTMPGetFieldSize TTMPConnectionSendBlocking TTMPGetFieldUint32 TTMPSetFieldInt8 TTMPGetFieldInt32 TTMPMessageCreate TTMPConnectionConnectTimeout TTMPSetFieldBinary TTMPSetFieldUniStr TTMPGetFieldBool TTMPGetFieldUint8 TTMPConnectionReceiveTimeout TTMPSetFieldInt16 TTMPConnectionCreate TTMPSetFieldStr TTMPConnectionDestroy TTMPMessageDestroy TTMPGetFieldStr TTMPSetFieldUint32 TTMPConnectionClose TTMPServerDestroy TTMPServerListen TTMPGetFieldInt8 TTMPErrorString TTMPSetFieldUint16 TTMPConnectionValidate TTMPSetFieldReal TTMPServerAccept TTMPGetFieldChr TTMPServerCreate TTMPSetFieldInt32 TTMPConnectionConnect TTMPGetFieldBinary TTMPConnectionSend TTMPGetFieldUniStr TTMPSetFieldUint8 TTMPSocketSelect TTMPMessageValidate _Z13DecodeUnicodehh _Z13DoConvertTo16Phii _ZN5TRect7SetRectERKS_ _ZN4Tdes7ReplaceEii _ZN8CUnicodeC1Ebbbb _ZN8CUnicode18GetCollatedSortKeyERK4TdesR12CSimpleArrayItE _ZNK4Tdes12CollatedCharEi _ZNK4Tdes14IsAlphaOrDigitEi _Z13CollatedEqualRK4TdesS1_ _Z10CollateDesR4Tdes _ZN8CUnicode15CollatedCompareERK4TdesRK12CSimpleArrayItE _ZN8CUnicode12NextL1WeightERK4TdesRiRjS3_ _ZN12CSimpleArrayItE6DeleteEii _ZN4Tdes10CapitalizeEv _ZN8CUnicode18PropertyTableEntryEt Collated8 _ZN8CUnicode12CollatedCharEt _ZN8CUnicode18iPropertyPageTableE KUnicodePropertyRangeTableSize _ZN8CUnicode19iPropertyRangeTableE _ZNK6TPoint17IsLeftSideDrivingEv TTMPConnectionSendTimeout _ZN10UnixSocket7ReceiveEPcj _ZN7CStringaSEPKc _ZN15CProcessManager17GetProcessManagerEv _ZNK15CProcessManager20CreateManagedProcessEPKcS1_ _ZN15CManagedProcess11SetArgumentEPKc _ZN15CManagedProcess6GetPidEv _ZNSsC1EPKcRKSaIcE _ZTV15CManagedProcess _ZN15CManagedProcess10EnableKillEb _ZN8CProcess12StartProcessEv _ZN15CManagedProcess14DoStartProcessEv _ZN15CManagedProcess13DoStopProcessEv _ZN15CManagedProcess12IsTerminatedEv _ZNSs4_Rep10_M_destroyERKSaIcE _ZN9__gnu_cxx17_Atomic_add_mutexE _ZTV8CProcess _ZTI15CManagedProcess _ZTI8CProcess _ZN8CProcessD1Ev _ZN8CProcessD0Ev _ZN8CProcess12IsTerminatedEv _ZTS8CProcess librt.so.1 clock_gettime libm.so.6 log asinh ceil floor modf fmod atan2 pow atanh log10 exp atan asin acosh acos libpthread.so.0 longjmp pthread_cond_wait pthread_yield pthread_attr_init sem_wait recv connect pthread_attr_getstacksize pthread_exit sem_timedwait sem_destroy _pthread_cleanup_pop sem_init pthread_cancel system pthread_detach send accept pthread_getschedparam nanosleep sem_post pthread_setschedparam pthread_attr_setstacksize pthread_cond_signal sigaction pthread_cond_init pthread_mutexattr_settype pthread_mutex_unlock fsync _pthread_cleanup_push sem_getvalue pthread_mutex_destroy pthread_mutex_lock __errno_location pthread_mutex_init fcntl libdl.so.2 dladdr libstdc++.so.5 __clz_tab libc.so.6 putchar strcpy ioctl stdout vsprintf sigemptyset strerror memmove munmap sched_getparam atol getenv __strtol_internal usleep semget getpid fscanf fgets dirname memcpy pclose perror tcflush feof malloc sched_setscheduler strtoul sched_getscheduler sigaltstack rmdir socket select readdir isspace fflush ftruncate mmap strncasecmp abort chmod isxdigit alarm popen strtol cfsetispeed strrchr basename calloc strtod backtrace atof fprintf kill strcat bind inet_addr mkfifo setsockopt fseek cfsetospeed memchr backtrace_symbols_fd strstr rand dirfd strncmp strncpy unlink strcasecmp sched_get_priority_max realloc __cxa_atexit strtok memcmp listen sscanf setmntent isalpha strncat endmntent fread strdup gettimeofday memset cfmakeraw ftell clearerr mallopt inet_ntoa tcgetattr opendir poll ftok isalnum isprint nice strcmp shutdown getcwd gethostbyname fgetc fclose cfsetspeed gethostbyname_r stderr getsockopt isdigit getmntent fwrite __xstat freopen semctl semop __fxstat fopen atoi fileno _setjmp __ctype_toupper_loc _IO_stdin_used __libc_start_main strlen toupper getrlimit strchr fputs closedir tcsetattr mkdir free __init_array_start __init_array_end __fini_array_start __fini_array_end _edata __bss_start __bss_start__ __bss_end__ __end__ GLIBC_2.2 GLIBC_2.1 GLIBC_2.0 GLIBCPP_3.2.3 GLIBCPP_3.2 CXXABI_1.2 GLIBC_2.1.2 GLIBC_2.3 GLIBC_2.1.3 GLIBC_2.3.2                                                                                                                                                                                                                                                                        	        
+                                                                                                    	                                                                      
+                                                                                          	            	                                                                                                                                                                                                                                                      
+                               	                                                                               
+                                               	                                                     
+                                                                                                             
+                                         	                         	                                                                     	                           
+8         ii   ­?        Ÿ:     0   ii   ·?     ii   Á?        ±:     @   })
+   Ë?     r)  	 Ù?     Ò¯k   å?        #8         ii   Á?        Ê:     p   ii   ­?     ri	   ğ?     ii   ü?     si	   @     ii  
+ ·?     ii   Á?        {8         ii   ­?     ii   ·?     ii   Á?     ri	   @      w}  w} " w} ± w} ã w} Â w} µ   w} T  lw} ©  pw} ­  €w} Ë  ˜w} Ô  ¸w} ü  ¼w} < Àw} > Èw} D øw} G  x} K ,x} | 0x} œ 8x} à x} õ ¼x}  Àx} İ èx} ê øx} ı Tl}   Xl}   \l}   `l}   dl}   hl}   ll}   pl}   tl} 	  xl} 
+  |l}   €l}   „l}   ˆl}   Œl}   l}   ”l}   ˜l}   œl}    l}   ¤l}   ¨l}   ¬l}   °l}   ´l}   ¸l}   ¼l}   Àl}    Äl} !  Èl} "  Ìl} #  Ğl} $  Ôl} %  Øl} &  Ül} '  àl} )  äl} *  èl} +  ìl} ,  ğl} -  ôl} .  øl} /  ül} 0   m} 1  m} 2  m} 3  m} 4  m} 5  m} 6  m} 7  m} 8   m} 9  $m} :  (m} ;  ,m} <  0m} =  4m} >  8m} @  <m} B  @m} C  Dm} D  Hm} E  Lm} F  Pm} H  Tm} I  Xm} J  \m} L  `m} M  dm} N  hm} O  lm} P  pm} Q  tm} R  xm} U  |m} V  €m} W  „m} X  ˆm} Y  Œm} Z  m} [  ”m} \  ˜m} ]  œm} ^   m} _  ¤m} `  ¨m} a  ¬m} b  °m} c  ´m} d  ¸m} e  ¼m} g  Àm} h  Äm} i  Èm} j  Ìm} k  Ğm} l  Ôm} m  Øm} n  Üm} o  àm} p  äm} q  èm} r  ìm} s  ğm} t  ôm} v  øm} x  üm} y   n} z  n} {  n} |  n} }  n} ~  n}   n} €  n}    n} ‚  $n} ƒ  (n} „  ,n} …  0n} †  4n} ˆ  8n} ‰  <n} Š  @n} ‹  Dn} Œ  Hn}   Ln}   Pn}   Tn}   Xn} ‘  \n} ’  `n} “  dn} ”  hn} •  ln} –  pn} ˜  tn} ™  xn} š  |n} ›  €n} œ  „n}   ˆn}   Œn} Ÿ  n}    ”n} ¡  ˜n} ¢  œn} £   n} ¤  ¤n} ¥  ¨n} ¦  ¬n} §  °n} ¨  ´n} ª  ¸n} «  ¼n} ¬  Àn} ®  Än} ¯  Èn} °  Ìn} ±  Ğn} ²  Ôn} ³  Øn} ´  Ün} ¶  àn} ·  än} ¸  èn} ¹  ìn} ¼  ğn} ½  ôn} ¾  øn} ¿  ün} À   o} Á  o} Â  o} Ã  o} Ä  o} Å  o} Æ  o} Ç  o} È   o} É  $o} Ì  (o} Í  ,o} Î  0o} Ï  4o} Ğ  8o} Ñ  <o} Ò  @o} Ó  Do} Õ  Ho} Ö  Lo} ×  Po} Ø  To} Ù  Xo} Ú  \o} Û  `o} Ü  do} İ  ho} Ş  lo} ß  po} à  to} á  xo} â  |o} ã  €o} ä  „o} å  ˆo} æ  Œo} ç  o} é  ”o} ê  ˜o} ë  œo} ì   o} í  ¤o} î  ¨o} ï  ¬o} ğ  °o} ñ  ´o} ó  ¸o} ô  ¼o} õ  Ào} ö  Äo} ÷  Èo} ø  Ìo} ù  Ğo} ú  Ôo} û  Øo} ı  Üo} ş  ào} ÿ  äo}  èo}  ìo}  ğo}  ôo}  øo}  üo}   p}  p} 	 p} 
+ p}  p}  p}  p}  p}   p}  $p}  (p}  ,p}  0p}  4p}  8p}  <p}  @p}  Dp}  Hp}  Lp}  Pp}  Tp}  Xp}  \p}   `p} " dp} # hp} $ lp} % pp} & tp} ' xp} ( |p} ) €p} * „p} + ˆp} , Œp} - p} . ”p} / ˜p} 0 œp} 1  p} 2 ¤p} 4 ¨p} 5 ¬p} 6 °p} 7 ´p} 8 ¸p} 9 ¼p} : Àp} ; Äp} = Èp} ? Ìp} @ Ğp} A Ôp} B Øp} C Üp} E àp} H äp} I èp} J ìp} L ğp} M ôp} N øp} O üp} P  q} Q q} R q} T q} U q} V q} W q} Y q} Z  q} [ $q} \ (q} ] ,q} ^ 0q} _ 4q} ` 8q} b <q} c @q} d Dq} e Hq} f Lq} g Pq} h Tq} i Xq} j \q} k `q} l dq} m hq} n lq} o pq} p tq} q xq} r |q} s €q} t „q} u ˆq} w Œq} x q} y ”q} z ˜q} { œq} }  q}  ¤q} € ¨q}  ¬q} ƒ °q} „ ´q} … ¸q} † ¼q} ‡ Àq} ˆ Äq} ‰ Èq} Š Ìq} ‹ Ğq} Œ Ôq}  Øq}  Üq}  àq}  äq} ‘ èq} ’ ìq} “ ğq} ” ôq} • øq} ˜ üq} ™  r} š r}  r}  r} Ÿ r}   r} ¡ r} ¢ r} £  r} ¤ $r} ¥ (r} ¦ ,r} § 0r} ¨ 4r} © 8r} ª <r} ¬ @r} ­ Dr} ® Hr} ¯ Lr} ° Pr} ± Tr} ² Xr} ³ \r} ´ `r} µ dr} ¶ hr} ¸ lr} ¹ pr} º tr} » xr} ¼ |r} ½ €r} ¾ „r} ¿ ˆr} À Œr} Á r} Ã ”r} Ä ˜r} Å œr} Æ  r} Ç ¤r} È ¨r} É ¬r} Ê °r} Ë ´r} Ì ¸r} Ï ¼r} Ğ Àr} Ñ Är} Ò Èr} Ó Ìr} Õ Ğr} × Ôr} Ø Ør} Ù Ür} Ú àr} İ är} Ş èr} ß ìr} á ğr} â ôr} ä ør} å ür} æ  s} ç s} è s} é s} ë s} ì s} í s} î s} ğ  s} ñ $s} ò (s} ô ,s} ö 0s} ÷ 4s} ø 8s} ù <s} ú @s} û Ds} ü Hs} ı Ls} ş Ps}   Ts}  Xs}  \s}  `s}  ds}  hs} 	 ls} 
+ ps}  ts}  xs}  |s}  €s}  „s}  ˆs}  Œs}  s}  ”s}  ˜s}  œs}   s}  ¤s}  ¨s}  ¬s}  °s}  ´s}  ¸s}  ¼s}   Às} ! Äs} # Ès} $ Ìs} % Ğs} & Ôs} ( Øs} ) Üs} * às} + äs} , ès} - ìs} . ğs} / ôs} 0 øs} 1 üs} 2  t} 3 t} 4 t} 5 t} 6 t} 7 t} 8 t} 9 t} ;  t} < $t} = (t} > ,t} ? 0t} @ 4t} A 8t} B <t} C @t} D Dt} E Ht} F Lt} G Pt} H Tt} I Xt} J \t} K `t} L dt} N ht} O lt} P pt} Q tt} S xt} T |t} U €t} V „t} W ˆt} X Œt} Y t} Z ”t} [ ˜t} \ œt} ]  t} ^ ¤t} _ ¨t} ` ¬t} a °t} c ´t} d ¸t} e ¼t} f Àt} g Ät} i Èt} j Ìt} k Ğt} l Ôt} m Øt} n Üt} o àt} p ät} q èt} r ìt} s ğt} t ôt} u øt} w üt} x  u} y u} { u} } u} ~ u}  u} € u}  u} ‚  u} ƒ $u} „ (u} … ,u} † 0u} ‡ 4u} ˆ 8u} ‰ <u} Š @u} ‹ Du} Œ Hu}  Lu}  Pu}  Tu} ‘ Xu} ’ \u} “ `u} ” du} • hu} – lu} — pu} ˜ tu} ™ xu} š |u} › €u} œ „u}  ˆu} Ÿ Œu}   u} ¡ ”u} ¢ ˜u} £ œu} ¤  u} ¥ ¤u} ¦ ¨u} § ¬u} © °u} ª ´u} « ¸u} ¬ ¼u} ­ Àu} ® Äu} ¯ Èu} ° Ìu} ² Ğu} ³ Ôu} ´ Øu} µ Üu} ¶ àu} · äu} ¸ èu} º ìu} » ğu} ¼ ôu} ½ øu} ¾ üu} ¿  v} À v} Á v} Â v} Ã v} Ä v} Å v} Æ v} Ç  v} È $v} Ê (v} Ë ,v} Ì 0v} Í 4v} Î 8v} Ï <v} Ğ @v} Ñ Dv} Ò Hv} Ô Lv} Õ Pv} Ö Tv} × Xv} Ø \v} Ú `v} Û dv} Ü hv} Ş lv} ß pv} à tv} á xv} ã |v} ä €v} å „v} ç ˆv} è Œv} é v} ë ”v} î ˜v} ï œv} ğ  v} ñ ¤v} ò ¨v} ó ¬v} ô °v} õ ´v} ö ¸v} ÷ ¼v} ø Àv} ù Äv} ú Èv} û Ìv} ü Ğv} ş Ôv} ÿ Øv}   Üv}  àv}  äv}  èv}  ìv}  ğv}  ôv}  øv} 	 üv} 
+  w}  w}  à-åÈ
+ ëí
+ ë©ğëğäà-åàŸåààğ¾åÀŸåÀà ğœåôG| ÀŸåÀà ğœåèG| ÀŸåÀà ğœåÜG| ÀŸåÀà ğœåĞG| ÀŸåÀà ğœåÄG| ÀŸåÀà ğœå¸G| ÀŸåÀà ğœå¬G| ÀŸåÀà ğœå G| ÀŸåÀà ğœå”G| ÀŸåÀà ğœåˆG| ÀŸåÀà ğœå|G| ÀŸåÀà ğœåpG| ÀŸåÀà ğœådG| ÀŸåÀà ğœåXG| ÀŸåÀà ğœåLG| ÀŸåÀà ğœå@G| ÀŸåÀà ğœå4G| ÀŸåÀà ğœå(G| ÀŸåÀà ğœåG| ÀŸåÀà ğœåG| ÀŸåÀà ğœåG| ÀŸåÀà ğœåøF| ÀŸåÀà ğœåìF| ÀŸåÀà ğœåàF| ÀŸåÀà ğœåÔF| ÀŸåÀà ğœåÈF| ÀŸåÀà ğœå¼F| ÀŸåÀà ğœå°F| ÀŸåÀà ğœå¤F| ÀŸåÀà ğœå˜F| ÀŸåÀà ğœåŒF| ÀŸåÀà ğœå€F| ÀŸåÀà ğœåtF| ÀŸåÀà ğœåhF| ÀŸåÀà ğœå\F| ÀŸåÀà ğœåPF| ÀŸåÀà ğœåDF| ÀŸåÀà ğœå8F| ÀŸåÀà ğœå,F| ÀŸåÀà ğœå F| ÀŸåÀà ğœåF| ÀŸåÀà ğœåF| ÀŸåÀà ğœåüE| ÀŸåÀà ğœåğE| ÀŸåÀà ğœåäE| ÀŸåÀà ğœåØE| ÀŸåÀà ğœåÌE| ÀŸåÀà ğœåÀE| ÀŸåÀà ğœå´E| ÀŸåÀà ğœå¨E| ÀŸåÀà ğœåœE| ÀŸåÀà ğœåE| ÀŸåÀà ğœå„E| ÀŸåÀà ğœåxE| ÀŸåÀà ğœålE| ÀŸåÀà ğœå`E| ÀŸåÀà ğœåTE| ÀŸåÀà ğœåHE| ÀŸåÀà ğœå<E| ÀŸåÀà ğœå0E| ÀŸåÀà ğœå$E| ÀŸåÀà ğœåE| ÀŸåÀà ğœåE| ÀŸåÀà ğœå E| ÀŸåÀà ğœåôD| ÀŸåÀà ğœåèD| ÀŸåÀà ğœåÜD| ÀŸåÀà ğœåĞD| ÀŸåÀà ğœåÄD| ÀŸåÀà ğœå¸D| ÀŸåÀà ğœå¬D| ÀŸåÀà ğœå D| ÀŸåÀà ğœå”D| ÀŸåÀà ğœåˆD| ÀŸåÀà ğœå|D| ÀŸåÀà ğœåpD| ÀŸåÀà ğœådD| ÀŸåÀà ğœåXD| ÀŸåÀà ğœåLD| ÀŸåÀà ğœå@D| ÀŸåÀà ğœå4D| ÀŸåÀà ğœå(D| ÀŸåÀà ğœåD| ÀŸåÀà ğœåD| ÀŸåÀà ğœåD| ÀŸåÀà ğœåøC| ÀŸåÀà ğœåìC| ÀŸåÀà ğœåàC| ÀŸåÀà ğœåÔC| ÀŸåÀà ğœåÈC| ÀŸåÀà ğœå¼C| ÀŸåÀà ğœå°C| ÀŸåÀà ğœå¤C| ÀŸåÀà ğœå˜C| ÀŸåÀà ğœåŒC| ÀŸåÀà ğœå€C| ÀŸåÀà ğœåtC| ÀŸåÀà ğœåhC| ÀŸåÀà ğœå\C| ÀŸåÀà ğœåPC| ÀŸåÀà ğœåDC| ÀŸåÀà ğœå8C| ÀŸåÀà ğœå,C| ÀŸåÀà ğœå C| ÀŸåÀà ğœåC| ÀŸåÀà ğœåC| ÀŸåÀà ğœåüB| ÀŸåÀà ğœåğB| ÀŸåÀà ğœåäB| ÀŸåÀà ğœåØB| ÀŸåÀà ğœåÌB| ÀŸåÀà ğœåÀB| ÀŸåÀà ğœå´B| ÀŸåÀà ğœå¨B| ÀŸåÀà ğœåœB| ÀŸåÀà ğœåB| ÀŸåÀà ğœå„B| ÀŸåÀà ğœåxB| ÀŸåÀà ğœålB| ÀŸåÀà ğœå`B| ÀŸåÀà ğœåTB| ÀŸåÀà ğœåHB| ÀŸåÀà ğœå<B| ÀŸåÀà ğœå0B| ÀŸåÀà ğœå$B| ÀŸåÀà ğœåB| ÀŸåÀà ğœåB| ÀŸåÀà ğœå B| ÀŸåÀà ğœåôA| ÀŸåÀà ğœåèA| ÀŸåÀà ğœåÜA| ÀŸåÀà ğœåĞA| ÀŸåÀà ğœåÄA| ÀŸåÀà ğœå¸A| ÀŸåÀà ğœå¬A| ÀŸåÀà ğœå A| ÀŸåÀà ğœå”A| ÀŸåÀà ğœåˆA| ÀŸåÀà ğœå|A| ÀŸåÀà ğœåpA| ÀŸåÀà ğœådA| ÀŸåÀà ğœåXA| ÀŸåÀà ğœåLA| ÀŸåÀà ğœå@A| ÀŸåÀà ğœå4A| ÀŸåÀà ğœå(A| ÀŸåÀà ğœåA| ÀŸåÀà ğœåA| ÀŸåÀà ğœåA| ÀŸåÀà ğœåø@| ÀŸåÀà ğœåì@| ÀŸåÀà ğœåà@| ÀŸåÀà ğœåÔ@| ÀŸåÀà ğœåÈ@| ÀŸåÀà ğœå¼@| ÀŸåÀà ğœå°@| ÀŸåÀà ğœå¤@| ÀŸåÀà ğœå˜@| ÀŸåÀà ğœåŒ@| ÀŸåÀà ğœå€@| ÀŸåÀà ğœåt@| ÀŸåÀà ğœåh@| ÀŸåÀà ğœå\@| ÀŸåÀà ğœåP@| ÀŸåÀà ğœåD@| ÀŸåÀà ğœå8@| ÀŸåÀà ğœå,@| ÀŸåÀà ğœå @| ÀŸåÀà ğœå@| ÀŸåÀà ğœå@| ÀŸåÀà ğœåü?| ÀŸåÀà ğœåğ?| ÀŸåÀà ğœåä?| ÀŸåÀà ğœåØ?| ÀŸåÀà ğœåÌ?| ÀŸåÀà ğœåÀ?| ÀŸåÀà ğœå´?| ÀŸåÀà ğœå¨?| ÀŸåÀà ğœåœ?| ÀŸåÀà ğœå?| ÀŸåÀà ğœå„?| ÀŸåÀà ğœåx?| ÀŸåÀà ğœål?| ÀŸåÀà ğœå`?| ÀŸåÀà ğœåT?| ÀŸåÀà ğœåH?| ÀŸåÀà ğœå<?| ÀŸåÀà ğœå0?| ÀŸåÀà ğœå$?| ÀŸåÀà ğœå?| ÀŸåÀà ğœå?| ÀŸåÀà ğœå ?| ÀŸåÀà ğœåô>| ÀŸåÀà ğœåè>| ÀŸåÀà ğœåÜ>| ÀŸåÀà ğœåĞ>| ÀŸåÀà ğœåÄ>| ÀŸåÀà ğœå¸>| ÀŸåÀà ğœå¬>| ÀŸåÀà ğœå >| ÀŸåÀà ğœå”>| ÀŸåÀà ğœåˆ>| ÀŸåÀà ğœå|>| ÀŸåÀà ğœåp>| ÀŸåÀà ğœåd>| ÀŸåÀà ğœåX>| ÀŸåÀà ğœåL>| ÀŸåÀà ğœå@>| ÀŸåÀà ğœå4>| ÀŸåÀà ğœå(>| ÀŸåÀà ğœå>| ÀŸåÀà ğœå>| ÀŸåÀà ğœå>| ÀŸåÀà ğœåø=| ÀŸåÀà ğœåì=| ÀŸåÀà ğœåà=| ÀŸåÀà ğœåÔ=| ÀŸåÀà ğœåÈ=| ÀŸåÀà ğœå¼=| ÀŸåÀà ğœå°=| ÀŸåÀà ğœå¤=| ÀŸåÀà ğœå˜=| ÀŸåÀà ğœåŒ=| ÀŸåÀà ğœå€=| ÀŸåÀà ğœåt=| ÀŸåÀà ğœåh=| ÀŸåÀà ğœå\=| ÀŸåÀà ğœåP=| ÀŸåÀà ğœåD=| ÀŸåÀà ğœå8=| ÀŸåÀà ğœå,=| ÀŸåÀà ğœå =| ÀŸåÀà ğœå=| ÀŸåÀà ğœå=| ÀŸåÀà ğœåü<| ÀŸåÀà ğœåğ<| ÀŸåÀà ğœåä<| ÀŸåÀà ğœåØ<| ÀŸåÀà ğœåÌ<| ÀŸåÀà ğœåÀ<| ÀŸåÀà ğœå´<| ÀŸåÀà ğœå¨<| ÀŸåÀà ğœåœ<| ÀŸåÀà ğœå<| ÀŸåÀà ğœå„<| ÀŸåÀà ğœåx<| ÀŸåÀà ğœål<| ÀŸåÀà ğœå`<| ÀŸåÀà ğœåT<| ÀŸåÀà ğœåH<| ÀŸåÀà ğœå<<| ÀŸåÀà ğœå0<| ÀŸåÀà ğœå$<| ÀŸåÀà ğœå<| ÀŸåÀà ğœå<| ÀŸåÀà ğœå <| ÀŸåÀà ğœåô;| ÀŸåÀà ğœåè;| ÀŸåÀà ğœåÜ;| ÀŸåÀà ğœåĞ;| ÀŸåÀà ğœåÄ;| ÀŸåÀà ğœå¸;| ÀŸåÀà ğœå¬;| ÀŸåÀà ğœå ;| ÀŸåÀà ğœå”;| ÀŸåÀà ğœåˆ;| ÀŸåÀà ğœå|;| ÀŸåÀà ğœåp;| ÀŸåÀà ğœåd;| ÀŸåÀà ğœåX;| ÀŸåÀà ğœåL;| ÀŸåÀà ğœå@;| ÀŸåÀà ğœå4;| ÀŸåÀà ğœå(;| ÀŸåÀà ğœå;| ÀŸåÀà ğœå;| ÀŸåÀà ğœå;| ÀŸåÀà ğœåø:| ÀŸåÀà ğœåì:| ÀŸåÀà ğœåà:| ÀŸåÀà ğœåÔ:| ÀŸåÀà ğœåÈ:| ÀŸåÀà ğœå¼:| ÀŸåÀà ğœå°:| ÀŸåÀà ğœå¤:| ÀŸåÀà ğœå˜:| ÀŸåÀà ğœåŒ:| ÀŸåÀà ğœå€:| ÀŸåÀà ğœåt:| ÀŸåÀà ğœåh:| ÀŸåÀà ğœå\:| ÀŸåÀà ğœåP:| ÀŸåÀà ğœåD:| ÀŸåÀà ğœå8:| ÀŸåÀà ğœå,:| ÀŸåÀà ğœå :| ÀŸåÀà ğœå:| ÀŸåÀà ğœå:| ÀŸåÀà ğœåü9| ÀŸåÀà ğœåğ9| ÀŸåÀà ğœåä9| ÀŸåÀà ğœåØ9| ÀŸåÀà ğœåÌ9| ÀŸåÀà ğœåÀ9| ÀŸåÀà ğœå´9| ÀŸåÀà ğœå¨9| ÀŸåÀà ğœåœ9| ÀŸåÀà ğœå9| ÀŸåÀà ğœå„9| ÀŸåÀà ğœåx9| ÀŸåÀà ğœål9| ÀŸåÀà ğœå`9| ÀŸåÀà ğœåT9| ÀŸåÀà ğœåH9| ÀŸåÀà ğœå<9| ÀŸåÀà ğœå09| ÀŸåÀà ğœå$9| ÀŸåÀà ğœå9| ÀŸåÀà ğœå9| ÀŸåÀà ğœå 9| ÀŸåÀà ğœåô8| ÀŸåÀà ğœåè8| ÀŸåÀà ğœåÜ8| ÀŸåÀà ğœåĞ8| ÀŸåÀà ğœåÄ8| ÀŸåÀà ğœå¸8| ÀŸåÀà ğœå¬8| ÀŸåÀà ğœå 8| ÀŸåÀà ğœå”8| ÀŸåÀà ğœåˆ8| ÀŸåÀà ğœå|8| ÀŸåÀà ğœåp8| ÀŸåÀà ğœåd8| ÀŸåÀà ğœåX8| ÀŸåÀà ğœåL8| ÀŸåÀà ğœå@8| ÀŸåÀà ğœå48| ÀŸåÀà ğœå(8| ÀŸåÀà ğœå8| ÀŸåÀà ğœå8| ÀŸåÀà ğœå8| ÀŸåÀà ğœåø7| ÀŸåÀà ğœåì7| ÀŸåÀà ğœåà7| ÀŸåÀà ğœåÔ7| ÀŸåÀà ğœåÈ7| ÀŸåÀà ğœå¼7| ÀŸåÀà ğœå°7| ÀŸåÀà ğœå¤7| ÀŸåÀà ğœå˜7| ÀŸåÀà ğœåŒ7| ÀŸåÀà ğœå€7| ÀŸåÀà ğœåt7| ÀŸåÀà ğœåh7| ÀŸåÀà ğœå\7| ÀŸåÀà ğœåP7| ÀŸåÀà ğœåD7| ÀŸåÀà ğœå87| ÀŸåÀà ğœå,7| ÀŸåÀà ğœå 7| ÀŸåÀà ğœå7| ÀŸåÀà ğœå7| ÀŸåÀà ğœåü6| ÀŸåÀà ğœåğ6| ÀŸåÀà ğœåä6| ÀŸåÀà ğœåØ6| ÀŸåÀà ğœåÌ6| ÀŸåÀà ğœåÀ6| ÀŸåÀà ğœå´6| ÀŸåÀà ğœå¨6| ÀŸåÀà ğœåœ6| ÀŸåÀà ğœå6| ÀŸåÀà ğœå„6| ÀŸåÀà ğœåx6| ÀŸåÀà ğœål6| ÀŸåÀà ğœå`6| ÀŸåÀà ğœåT6| ÀŸåÀà ğœåH6| ÀŸåÀà ğœå<6| ÀŸåÀà ğœå06| ÀŸåÀà ğœå$6| ÀŸåÀà ğœå6| ÀŸåÀà ğœå6| ÀŸåÀà ğœå 6| ÀŸåÀà ğœåô5| ÀŸåÀà ğœåè5| ÀŸåÀà ğœåÜ5| ÀŸåÀà ğœåĞ5| ÀŸåÀà ğœåÄ5| ÀŸåÀà ğœå¸5| ÀŸåÀà ğœå¬5| ÀŸåÀà ğœå 5| ÀŸåÀà ğœå”5| ÀŸåÀà ğœåˆ5| ÀŸåÀà ğœå|5| ÀŸåÀà ğœåp5| ÀŸåÀà ğœåd5| ÀŸåÀà ğœåX5| ÀŸåÀà ğœåL5| ÀŸåÀà ğœå@5| ÀŸåÀà ğœå45| ÀŸåÀà ğœå(5| ÀŸåÀà ğœå5| ÀŸåÀà ğœå5| ÀŸåÀà ğœå5| ÀŸåÀà ğœåø4| ÀŸåÀà ğœåì4| ÀŸåÀà ğœåà4| ÀŸåÀà ğœåÔ4| ÀŸåÀà ğœåÈ4| ÀŸåÀà ğœå¼4| ÀŸåÀà ğœå°4| ÀŸåÀà ğœå¤4| ÀŸåÀà ğœå˜4| ÀŸåÀà ğœåŒ4| ÀŸåÀà ğœå€4| ÀŸåÀà ğœåt4| ÀŸåÀà ğœåh4| ÀŸåÀà ğœå\4| ÀŸåÀà ğœåP4| ÀŸåÀà ğœåD4| ÀŸåÀà ğœå84| ÀŸåÀà ğœå,4| ÀŸåÀà ğœå 4| ÀŸåÀà ğœå4| ÀŸåÀà ğœå4| ÀŸåÀà ğœåü3| ÀŸåÀà ğœåğ3| ÀŸåÀà ğœåä3| ÀŸåÀà ğœåØ3| ÀŸåÀà ğœåÌ3| ÀŸåÀà ğœåÀ3| ÀŸåÀà ğœå´3| ÀŸåÀà ğœå¨3| ÀŸåÀà ğœåœ3| ÀŸåÀà ğœå3| ÀŸåÀà ğœå„3| ÀŸåÀà ğœåx3| ÀŸåÀà ğœål3| ÀŸåÀà ğœå`3| ÀŸåÀà ğœåT3| ÀŸåÀà ğœåH3| ÀŸåÀà ğœå<3| ÀŸåÀà ğœå03| ÀŸåÀà ğœå$3| ÀŸåÀà ğœå3| ÀŸåÀà ğœå3| ÀŸåÀà ğœå 3| ÀŸåÀà ğœåô2| ÀŸåÀà ğœåè2| ÀŸåÀà ğœåÜ2| ÀŸåÀà ğœåĞ2| ÀŸåÀà ğœåÄ2| ÀŸåÀà ğœå¸2| ÀŸåÀà ğœå¬2| ÀŸåÀà ğœå 2| ÀŸåÀà ğœå”2| ÀŸåÀà ğœåˆ2| ÀŸåÀà ğœå|2| ÀŸåÀà ğœåp2| ÀŸåÀà ğœåd2| ÀŸåÀà ğœåX2| ÀŸåÀà ğœåL2| ÀŸåÀà ğœå@2| ÀŸåÀà ğœå42| ÀŸåÀà ğœå(2| ÀŸåÀà ğœå2| ÀŸåÀà ğœå2| ÀŸåÀà ğœå2| ÀŸåÀà ğœåø1| ÀŸåÀà ğœåì1| ÀŸåÀà ğœåà1| ÀŸåÀà ğœåÔ1| ÀŸåÀà ğœåÈ1| ÀŸåÀà ğœå¼1| ÀŸåÀà ğœå°1| ÀŸåÀà ğœå¤1| ÀŸåÀà ğœå˜1| ÀŸåÀà ğœåŒ1| ÀŸåÀà ğœå€1| ÀŸåÀà ğœåt1| ÀŸåÀà ğœåh1| ÀŸåÀà ğœå\1| ÀŸåÀà ğœåP1| ÀŸåÀà ğœåD1| ÀŸåÀà ğœå81| ÀŸåÀà ğœå,1| ÀŸåÀà ğœå 1| ÀŸåÀà ğœå1| ÀŸåÀà ğœå1| ÀŸåÀà ğœåü0| ÀŸåÀà ğœåğ0| ÀŸåÀà ğœåä0| ÀŸåÀà ğœåØ0| ÀŸåÀà ğœåÌ0| ÀŸåÀà ğœåÀ0| ÀŸåÀà ğœå´0| ÀŸåÀà ğœå¨0| ÀŸåÀà ğœåœ0| ÀŸåÀà ğœå0| ÀŸåÀà ğœå„0| ÀŸåÀà ğœåx0| ÀŸåÀà ğœål0| ÀŸåÀà ğœå`0| ÀŸåÀà ğœåT0| ÀŸåÀà ğœåH0| ÀŸåÀà ğœå<0| ÀŸåÀà ğœå00| ÀŸåÀà ğœå$0| ÀŸåÀà ğœå0| ÀŸåÀà ğœå0| ÀŸåÀà ğœå 0| ÀŸåÀà ğœåô/| ÀŸåÀà ğœåè/| ÀŸåÀà ğœåÜ/| ÀŸåÀà ğœåĞ/| ÀŸåÀà ğœåÄ/| ÀŸåÀà ğœå¸/| ÀŸåÀà ğœå¬/| ÀŸåÀà ğœå /| ÀŸåÀà ğœå”/| ÀŸåÀà ğœåˆ/| ÀŸåÀà ğœå|/| ÀŸåÀà ğœåp/| ÀŸåÀà ğœåd/| ÀŸåÀà ğœåX/| ÀŸåÀà ğœåL/| ÀŸåÀà ğœå@/| ÀŸåÀà ğœå4/| ÀŸåÀà ğœå(/| ÀŸåÀà ğœå/| ÀŸåÀà ğœå/| ÀŸåÀà ğœå/| ÀŸåÀà ğœåø.| ÀŸåÀà ğœåì.| ÀŸåÀà ğœåà.| ÀŸåÀà ğœåÔ.| ÀŸåÀà ğœåÈ.| ÀŸåÀà ğœå¼.| ÀŸåÀà ğœå°.| ÀŸåÀà ğœå¤.| ÀŸåÀà ğœå˜.| ÀŸåÀà ğœåŒ.| ÀŸåÀà ğœå€.| ÀŸåÀà ğœåt.| ÀŸåÀà ğœåh.| ÀŸåÀà ğœå\.| ÀŸåÀà ğœåP.| ÀŸåÀà ğœåD.| ÀŸåÀà ğœå8.| ÀŸåÀà ğœå,.| ÀŸåÀà ğœå .| ÀŸåÀà ğœå.| ÀŸåÀà ğœå.| ÀŸåÀà ğœåü-| ÀŸåÀà ğœåğ-| ÀŸåÀà ğœåä-| ÀŸåÀà ğœåØ-| ÀŸåÀà ğœåÌ-| ÀŸåÀà ğœåÀ-| ÀŸåÀà ğœå´-| ÀŸåÀà ğœå¨-| ÀŸåÀà ğœåœ-| ÀŸåÀà ğœå-| ÀŸåÀà ğœå„-| ÀŸåÀà ğœåx-| ÀŸåÀà ğœål-| ÀŸåÀà ğœå`-| ÀŸåÀà ğœåT-| ÀŸåÀà ğœåH-| ÀŸåÀà ğœå<-| ÀŸåÀà ğœå0-| ÀŸåÀà ğœå$-| ÀŸåÀà ğœå-| ÀŸåÀà ğœå-| ÀŸåÀà ğœå -| ÀŸåÀà ğœåô,| ÀŸåÀà ğœåè,| ÀŸåÀà ğœåÜ,| ÀŸåÀà ğœåĞ,| ÀŸåÀà ğœåÄ,| ÀŸåÀà ğœå¸,| ÀŸåÀà ğœå¬,| ÀŸåÀà ğœå ,| ÀŸåÀà ğœå”,| ÀŸåÀà ğœåˆ,| ÀŸåÀà ğœå|,| ÀŸåÀà ğœåp,| ÀŸåÀà ğœåd,| ÀŸåÀà ğœåX,| ÀŸåÀà ğœåL,| ÀŸåÀà ğœå@,| ÀŸåÀà ğœå4,| ÀŸåÀà ğœå(,| ÀŸåÀà ğœå,| ÀŸåÀà ğœå,| ÀŸåÀà ğœå,| ÀŸåÀà ğœåø+| ÀŸåÀà ğœåì+| ÀŸåÀà ğœåà+| ÀŸåÀà ğœåÔ+| ÀŸåÀà ğœåÈ+| ÀŸåÀà ğœå¼+| ÀŸåÀà ğœå°+| ÀŸåÀà ğœå¤+| ÀŸåÀà ğœå˜+| ÀŸåÀà ğœåŒ+| ÀŸåÀà ğœå€+| ÀŸåÀà ğœåt+| ÀŸåÀà ğœåh+| ÀŸåÀà ğœå\+| ÀŸåÀà ğœåP+| ÀŸåÀà ğœåD+| ÀŸåÀà ğœå8+| ÀŸåÀà ğœå,+| ÀŸåÀà ğœå +| ÀŸåÀà ğœå+| ÀŸåÀà ğœå+| ÀŸåÀà ğœåü*| ÀŸåÀà ğœåğ*| ÀŸåÀà ğœåä*| ÀŸåÀà ğœåØ*| ÀŸåÀà ğœåÌ*| ÀŸåÀà ğœåÀ*| ÀŸåÀà ğœå´*| ÀŸåÀà ğœå¨*| ÀŸåÀà ğœåœ*| ÀŸåÀà ğœå*| ÀŸåÀà ğœå„*| ÀŸåÀà ğœåx*| ÀŸåÀà ğœål*| ÀŸåÀà ğœå`*| ÀŸåÀà ğœåT*| ÀŸåÀà ğœåH*| ÀŸåÀà ğœå<*| ÀŸåÀà ğœå0*| ÀŸåÀà ğœå$*| ÀŸåÀà ğœå*| ÀŸåÀà ğœå*| ÀŸåÀà ğœå *| ÀŸåÀà ğœåô)| ÀŸåÀà ğœåè)| ÀŸåÀà ğœåÜ)| ÀŸåÀà ğœåĞ)| ÀŸåÀà ğœåÄ)| ÀŸåÀà ğœå¸)| ÀŸåÀà ğœå¬)| ÀŸåÀà ğœå )| ÀŸåÀà ğœå”)| ÀŸåÀà ğœåˆ)| ÀŸåÀà ğœå|)| ÀŸåÀà ğœåp)| ÀŸåÀà ğœåd)| ÀŸåÀà ğœåX)| ÀŸåÀà ğœåL)| ÀŸåÀà ğœå@)| ÀŸåÀà ğœå4)| ÀŸåÀà ğœå()| ÀŸåÀà ğœå)| ÀŸåÀà ğœå)| ÀŸåÀà ğœå)| ÀŸåÀà ğœåø(| ÀŸåÀà ğœåì(| ÀŸåÀà ğœåà(| ÀŸåÀà ğœåÔ(| ÀŸåÀà ğœåÈ(| ÀŸåÀà ğœå¼(| ÀŸåÀà ğœå°(| ÀŸåÀà ğœå¤(| ÀŸåÀà ğœå˜(| ÀŸåÀà ğœåŒ(| ÀŸåÀà ğœå€(| ÀŸåÀà ğœåt(| ÀŸåÀà ğœåh(| ÀŸåÀà ğœå\(| ÀŸåÀà ğœåP(| ÀŸåÀà ğœåD(| ÀŸåÀà ğœå8(| ÀŸåÀà ğœå,(| ÀŸåÀà ğœå (| ÀŸåÀà ğœå(| ÀŸåÀà ğœå(| ÀŸåÀà ğœåü'| ÀŸåÀà ğœåğ'| ÀŸåÀà ğœåä'| $ÀŸå ° ãä  á -å -å Ÿå0ŸåÀ-åÕûÿë¸ùÿëŒæp Üs 0æp  D-é Ÿå0Ÿå
+ à0šç  Sã „½à áğ á „½èØ| À
+  0@-éLPŸå 0Õå  Sã0€½@@Ÿå 0”å  “å  Rã  
+ 0”å0ƒâ 0„åà áğ á 0”å  “å  Rãöÿÿ0 ã 0Åå0€½èy} øK| à-åğä Ÿå 0å  Sãğ 0Ÿå  Sãğ ú«ÿêDl}     à-åğäÀ á Ø-é0Ÿå°Lâ  “å ¨éL| À á Ø-é0Ÿå°Lâ 0“å  Sâ ¨	 hé'  êL| À ápØ-ép`Ÿå°Lâ P–åh Ÿå  Uã
+  Ùøÿë  Pã @ áP Ÿå áÌıÿH0Ÿå  á “å?©ë @†å40Ÿå 0“å  á 0“åà á„ğ“å –åúÿë 0–å   ã  ã ƒép¨é L|   L| À á Ø-é°Lâ ¨éÀ áØ-é°LâĞMâõÿëYùÿë00Ÿå @å “å(0Ÿå ‘ç$0ŸåÀ‘çt5’åˆ’åŒ%’å Àåà áPğ”å¨éL| Ü*  À” À á Ø-é°Lâ ¨éÀ ápØ-ét0ŸåÿPâpŸå @ á0 °Lâ  á` áİûÿë  Tã áP ŸåÙûÿL0Ÿå  “åæöÿëèÿÿë  Uã  
+îôÿë ã 0åà á(ğ“åp¨éèôÿë á 0åà á ğ“åp¨épçp €çp çp ¼w} À á Ø-é  á°Lâ ã héÓÿÿêÀ áğØ-é°Lâ p áÓôÿëü@Ÿå 0åà áPğ“å²Ëë  ”å 0åà áÌğ“å°3å  Sã  
+  ”å¯ ëQ ë 0 ã   ã ‡é 0”å  Sã   
+	õÿëP á @ áœ`Ÿå  –åN ë  Pã  
+Œ0Ÿå  á0“å  Sã‘ÿÿ| Ÿå –å 0’å  á0ƒâ 0‚å 0‘åà átğ“å À á`Àœå á  á  \ã 0 ãú/ ã  
+÷úÿë  Pãáÿÿ
+$0Ÿå  “å(0Ÿå@ç 0åà átğ“å  á  áğhéõmêL| y} L| À” À ápØ-ép`Ÿå°Lâ P–å4  ã  Uã
+  !øÿë  Pã @ á4  ã áıÿD0Ÿå  á “å[Y ë @†å00Ÿå 0“å  á 0“åà á„ğ“å –åcùÿë 0–å   ã  ã ƒép¨é$L| L| À á0Aâğß-é€ÃãhàaàâÁã p ã	 Wá°Lâ  á ` áğ¯) ˆà  á¤Ÿå.öÿë P ã0‡à
+ Sá  áŸå  * Øç&öÿë  ê  á|Ÿå"öÿëP…â Uãñÿÿš  áhŸåöÿë P ã0‡à
+ SáP…â
+  *@Øç  á|õÿë  Pã.@   á  á4Ÿåöÿë Uãğÿÿš  á$Ÿåp‡âöÿë	 Wáğ¯)Òÿÿê çp ¨çp °çp ´çp ¬z ¸çp À áğİ-é°Lâ°ĞMâD¡Ÿå@šå  Tãğ­8Ÿå8Ÿå0ıÿë  Pã ` á€ ğ­	2  ê¾ÀKâ Àå¿ÀKâÀå½ÀKâÀåhüÿë 0 ár á Sã
+P‡àôŸå  á  Ê½0[å- Sã  ¾0[å- Sã  ¿0[å- Sã  
+Ä0å½ [å¾À[å¿à[åsã @ “@ ƒ
+0‡çÈ0åx Rã     r \ã À À w ^ã à à 0…å Åå	ÀÅå
+àÅå@Ååùÿë  Pâ  €ˆâ Åå¼@Kâ– ã  á  á»øÿë À á  \ã<ŸåÄ KâÈ0Kâ  á  
+c Xã¾ÿÿÚ  áûÿë á Ÿå¹úÿëğ­é{} ¼çp 4§v Ìçp Ôçp øçp À áŸå Ø-éc  ã°Lâ 0 ã Râ0ä ¨Iúÿÿê {} À áØ-é°Lâ @ á’ÿÿëH Ÿå   ã0å Sá  
+ 0å ‚â Tá  :0å Tá¨9c Rã €â  Ê0å  Sãòÿÿ   ã¨é{} À á Ø-é°Lâáÿÿë  Pã 0 ã  
+	0Ğå 0Sâ0   á ¨éÀ á Ø-é°LâÕÿÿë  Pã 0 ã  
+0Ğå 0Sâ0   á ¨éÀ á Ø-é°LâÉÿÿë  Pã 0 ã  
+0Ğå 0Sâ0   á ¨éÀ á Ø-é°Lâ½ÿÿë  Pã 0 ã  
+0Ğå 0Sâ0   á ¨éÀ á0Ø-é°LâĞMâ@@ŸåÀ‘åP‘åà á4 Ÿå 0 á ã  á Àå @é"ûÿë  áŒøÿë á   á  ã0hé¯ôÿêy} èp À á Ø-é$0Ÿå°Lââÿÿë[óÿëõÿë ã 0åà á,ğ“å  ãìûÿë@èp À á Ø-é°Lâ$ÀŸå$ Ÿå œå  Ÿå0‘ç0ƒâ0ç 0œå“ç hé)úÿêL| Àù Hèp À á Ø-é0àŸå°Lâ  å(ÀŸå( Ÿå0’ç  SãCâ ¨Ù‚ç 0å“ç héúÿêL| Àù Hèp À á Ø-é0Ÿå  ã°Lâ  Ãå ¨éL| À á Ø-é0Ÿå°Lâ hé§ÿÿêdèp À ápØ-é°LâĞMâ ` á  á@ áP ámÿÿë À áÿ ã  á  á0 á(Ÿå  
+ À”å Àåáôÿëp¨éŸå  á  á0 áphéÚôÿêpèp ˆèp À áŸå Ø-é  ã°Lâ 0 ã Râ0ä ¨Iúÿÿê`} À áØ-é €à€@Ÿå°LâÀ€à   ã0”ålàŸå  Sã  
+‚ç Pá  : Pá  š \á  : \á  Š‚1ç Pá0”å‚7 PáÀ„5¨é ‚â Rã@„â¨Éæÿÿê Rã‚1ĞÀƒÕ‚×¨é\} À áğØ-é´PŸå°Lâ p á @ ã0•å `Ÿå  Sã#  
+„–çÿÿëÿ ã  „1–çÿ?ƒâ0ƒâÿ?Ãã0Ãã„1†ç •å @âÿÿë 0 áÿ ã  áXŸå  á  0•åÿ?Câ0Câÿ?Ãã0Ãã0…åƒôÿë„1–ç •å á cà  á@„â;şÿë TãP…â×ÿÿÚ  áğhé–ôÿê\} ”èp À á0Ø-é @ á°LâP áŸåmôÿë  •å  áŸåtÿÿë$ •å  áŸåpÿÿë( •å  áøŸålÿÿë, •å  áìŸåhÿÿë0 •å  áàŸådÿÿë4 •å  áÔŸå`ÿÿë8 •å  áÈŸå\ÿÿë< •å  á¼ŸåXÿÿë@ •å  á°ŸåTÿÿëD •å  á¤ŸåPÿÿëH •å  á˜ŸåLÿÿëL •å  áŒŸåHÿÿëP •å  á€ŸåDÿÿëT •å  átŸå@ÿÿëX •å  áhŸå<ÿÿë\ •å  á\Ÿå8ÿÿë  á` •åPŸå4ÿÿë  á0héFôÿê èp ¸èp ¼èp Àèp Äèp Èèp Ìèp Ğèp Ôèp Øèp Üèp àèp äèp 4~r èèp ìèp ğèp ôèp À á0Ø-é@ á°Lâ P á5ÿÿëL ”å¦şÿëÿ ã  L ”å®şÿëÿ ã  
+L ”åàã, ã4ÿÿëP ”åšşÿëÿ ã  P ”å¢şÿëÿ ã  
+P ”åàã, ã(ÿÿëT ”åşÿëÿ ã  T ”å–şÿëÿ ã  
+T ”åàã, ãÿÿë  ”åjşÿëÿ ã  ”  @  ÿÿ$ ”åcşÿëÿ ã$ ”  @  ÿÿ( ”å\şÿëÿ ã( ”  @  ÿÿ, ”åUşÿëÿ ã, ”  @   ÿÿ0 ”åNşÿëÿ ã0 ”  @  ùşÿ4 ”åGşÿëÿ ã4 ”  @  òşÿ8 ”å@şÿëÿ ã8 ”  @  ëşÿ< ”å9şÿëÿ ã< ”  @  äşÿ@ ”å2şÿëÿ ã@ ”  @  İşÿD ”å+şÿëÿ ãD ”  @  ÖşÿH ”å$şÿëÿ ãH ”  @  Ïşÿ  áóşÿë  á0hé¸óÿêÀ ápØ-é°LâP áĞMâ ` á(Kâ  áÿ@â^øÿë À á  \ã  á  á0 álŸå  
+(Àå  \ãp¨	 0Üå  Sãp¨	 àå0 á  ^ãDŸå  
+Àå àåÀlàPåÀåvóÿëp¨é  á  á0 áŸå Påoóÿëp¨émóÿëp¨éüèp ép ép À á Ø-é  å°Lâ  Pã      ¨éÀ áğİ-é@ áp á ` ã°LâèŸå € áXóÿë Vá  áP áğ­©  áìıÿëÿ ã  
+ ”åÜıÿë 0 áÿ ã+  ã  á  
+”å®ÿÿë  áÛÿÿëÿ ãP áğ­ 0”å Vá@Câéÿÿº  Zãğ­ Vá@…²ğ­©  ê ´å Pá  š0”å Sá
+  *Ëıÿëÿ ã  
+ ”å»ıÿë 0 áÿ ã  á!  ã”ÿÿ  á¿ıÿëÿ ãğ­	 Vá`†âğ­©æÿÿê(ép À ápØ-é°LâĞMâ@ á ` á Kâ@Dâ  ãP áÓúÿë  á«ıÿë 0 áÿ ã á  á  á  
+¨ÿÿë  êŸå  áóÿë  á$óÿëp¨é`ép À á Ø-éL‘å°Lâ héÿÿÿêÀ ápØ-éd  ã°Lâ @ áH`ŸåÖÿÿëDŸå  áòòÿë  áóÿëd ã  ái÷ÿë P á  ánòÿë á   á  á&ùÿë  áphéóÿê„} „ép À á Ø-é0Ÿå°Lâ  “å á héÜÿÿê¼w} À áØ-é@Ÿå 0 ã°LâŸå  á 0Äå£÷ÿë  á¨é(L| ép À áØ-é°LâĞMâ0Ÿå0 Ÿå úÿë @àã  Pã$Ÿå Kâ@å  
+™ôÿë Pã@ å¨é4§v ˜ép ¨ép À á  Qã  PpØ-é ` á°Lâ@ á  àp¨	  áËòÿë  ê-òÿë  á0Ÿåòÿë( Ÿå ãÿ  ã0 á‘ôÿë P á  Uã  áòÿÿÊ¼òÿë   ãp¨éƒ} À áğİ-é¤0Ÿå°LâĞMâ  “å @ ã” Ÿå Pá @Êå  
+ 0åà átğ“å Pá  
+uàë 0åà átğ“å`‡å` á Tám~€â  ªP á …à0’å
+ †à 0å0’åfâ0åÀ•ç0 á( ŸåÀåWøÿë@„â Tá `†àP…âîÿÿº Ÿåğ­éL| ƒ} ¸ép À á0Ø-é°LâĞMâ P ácñÿë @ á Kâ4õÿë  á0å<Ÿå  á[òÿë  áyòÿëÿÿë(ÀŸå à á$Ÿå$0Ÿå  á	  ã PèPòÿë  ánòÿë0¨éÈép ßş/ äép   À áğß-é°LâVßMâHPKâ @ ã  á  á  ã  áşøÿëhAåhğÿë áZ/Kâ 0åà áDğ“åbğÿë 0åà áHğ“å|Ÿå   á0 á	  á.òÿë	  áLòÿëWğÿëÖöÿë 0åà áğ“åP4Ÿå  PãL$ŸåLŸå  	  á òÿë	  á>òÿëIğÿë,öÿë 0åà á$ğ“å$4Ÿå  Pã DŸå@ @ğÿë#öÿë 0åà áğ“å p á:ğÿëöÿë 0åà áğ“å ` á4ğÿëöÿë 0åà áğ“å P á.ğÿëöÿë 0åà á ğ“å  á À á0 á´Ÿå	  áÀå `åPåõñÿë ğÿëÿòÿë 0åà áğ“å  Pã  
+ğÿëøòÿë 0å SãñŸ—  ê@e He Pe Xe \Ÿå  êXŸå  êTŸå  êPŸå   êLŸå	  áÙñÿëD3Ÿå P“å  Uã°  
+ 0•å  áà áğ“å 0•å @ á  áà átğ“å 0•å ` á  áà áğ“å  Pã  
+Ÿ„âx €â¦ğÿëìŸåì2ŸåÀ”ç   á0”ç	  áÜŸå Àå¹ñÿëÄF–åÿÿëÌŸå   á0 á	  á²ñÿë 0•å  áà áğğ“å  Pã	  ¤Ÿ‡  
+ˆ2Ÿå  “å 0åà áğğ“åt2Ÿå   á  “å 0åà áôğ“ålå 0šå
+  áà áğ“å  Pã  
+  áèŠë  PãD  
+YOKâ.Kâ ãAâ 0 ã qã0‚å 0‚å0‚å0‚å0‚å ‚âõÿÿ0 á ã   ãQâ ƒå ƒå ƒå ƒå ƒå0ƒâöÿÿZ  „å 0šå
+  áà á(ğ“åG/ ã  á  á£öÿë 0šå
+  áà áğ“å ` á
+  áğ]šå4šå‰ë p á
+  ádˆë @ á
+  á¶ŠëdÁå à á0 á  á	  átŸå €åpå@åÀåàåXñÿëğ=šå  Sã  
+  áqëHŸå   á	  áOñÿë 0šå
+  áà áğ“å  Pã  
+  áùpëŸå   á	  áCñÿëì0Ÿå  “å 0åà á0ğ“å € álåB/ë ` álåX/ë p álå†/ë P á
+  áõ¦ë @ á
+  áªë  á À á0 á	  á°Ÿå påPå@åÀå%ñÿë  ê˜Ÿå	  á!ñÿëğòÿë 0 ãú/ ã ÛëP á @ áNşÿëtŸå   á0 á	  áñÿë	  á3ñÿëğ¯é êp Ìãx êp  êp 0êp ¼¶q 4êp „êp ˜êp ¬êp Àêp Ôêp L| ì6  è6  èêp üêp $ëp 4ëp |ëp ˜ëp ¸ëp ìp Tìp À ápØ-é°Lâ˜ĞMâTŸå P áóğÿëLŸåLŸåˆòÿë  Pã @ á  
+ á4şÿë  áñÿë,Ÿå  áæğÿë$ŸåŸå{òÿë  Pã @ á  
+ á'şÿë  áñÿë Ÿå  áÙğÿëø ŸåäŸåøÿë  Pã @ á  
+ áşÿë  á'öÿëÔŸå  áÌğÿëÌ Ÿå°Ÿåøÿë  Pã @ á  
+ áşÿë  áöÿë¨Ÿå  á¿ğÿë Ÿå  á¼ğÿë˜ ŸåpŸåõ÷ÿë  Pã @ áp¨	  êtïÿë 0 á  Sã  á á  
+âóÿë  áÌğÿë°`Kâ– ã  á  á«óÿë 0 á  Sãx ã  áìÿÿ  áøõÿëp¨é„ìp °r 4§v ”ìp  ìp ´ìp Àìp Ğìp üìp íp  íp ¼çp À áğß-é°Lâ…ßMâ¨‘Ÿå p™å € á  WãP á` á42å Ûå  
+ˆ1ŸåˆŸå  “å‚ğÿëğ¯é0 ãxŸå4å 0‰å¸÷ÿë  Pã @ á
+   ã\!Ÿå\ŸåYöÿëTŸåÃóÿëLŸå   á  ãçïÿëğ¯é<Ÿålğÿë  áŠğÿë  áşıÿë  á†ğÿë Ÿå  ácğÿëP•éŸå  á  á Pè]ğÿë  á{ğÿë  á áUıÿë  Zã  
+=== sound
+ls: /dev/snd: No such file or directory
+crw-rw----    1 root     root      14,   3 Jan  1  1970 /dev/dsp
+crw-r--r--    1 root     root     244,   0 Jan  1  1970 /dev/sound
+=== env
+hw_bluetooth=0
+hw_bootdevice=150000414b4730304d365811c110cd5b
+hw_btclass=0
+hw_a2dp=0
+hw_handsfree=0
+hw_btchip=0
+hw_modelname=TomTom XXL IQ Routes Edition
+hw_rebootonsdremoval=1
+HOME=/
+OLDPWD=/proc/barcelona
+hw_loquendo=0
+hw_fmtransmitter=0
+hw_headsetgw=0
+hw_sixbuttonui=1
+hw_internalflash=1
+hw_pnp=1
+hw_harddisk=0
+hw_codectype=1
+TERM=linux
+hw_gpsdev=ttySAC1
+hw_dockstate=0
+hw_remote=0
+hw_hsmmc=0
+hw_onoff=192
+hw_rdstmc=0
+hw_codecmaster=0
+hw_gldetected=1
+hw_lowbutton=0
+hw_tomtomwork=0
+hw_canrecordaudio=0
+hw_deadreckoning=0
+hw_lightsensor=0
+hw_modelid=42
+hw_usbslavetype=0
+hw_docking=0
+hw_dockdev=ttySAC0
+hw_alg=1
+hw_usbhost=0
+hw_btclock=0
+hw_btusb=0
+hw_cputype=4
+hw_gprsmodem=0
+hw_gpstype=130
+hw_headphoneconnector=0
+hw_resetstate=0
+PWD=/
+hw_sdcard=1
+hw_btspeed=0
+hw_sdslot=0
+hw_tsfets=0
+hw_hs_sdcard=0
+hw_acctype=0
+hw_batterytype=2
+hw_tfttype=22
+hw_gpsephemeris=1
+hw_familyname=TomTom ONE
+hw_usbname=ONE XXL IQ Routes
+tthello exit=0
