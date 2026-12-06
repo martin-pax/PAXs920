@@ -1,0 +1,25 @@
+How to compile:
+
+1) change dir to new build environment
+ikon@ikon-l390:~$ cd work/pax/pax-s920/
+
+2) activate xcb commands
+ikon@ikon-l390:~/work/pax/pax-s920$ source env.sh
+(xcb) ikon@ikon-l390:~/work/pax/pax-s920$ 
+
+3) clean up old mess
+(xcb) ikon@ikon-l390:~/work/pax/npgd$ make clean
+rm -f cpu/core.o cpu/operations.o device/graphic.o device/rom.o device/system.o linux_main.o gw_fb
+
+4) build the project
+(xcb) ikon@ikon-l390:~/work/pax/npgd$ make all
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o cpu/core.o cpu/core.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o cpu/operations.o cpu/operations.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o device/graphic.o device/graphic.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o device/rom.o device/rom.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o device/system.o device/system.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared   -c -o linux_main.o linux_main.c
+arm-none-linux-gnueabi-gcc -Os -O2 -std=c99 -Wall -Wextra -Wno-unused-parameter -nostartfiles -shared -o gw_fb cpu/core.o cpu/operations.o device/graphic.o device/rom.o device/system.o linux_main.o
+
+5) push to desired *.so position
+(xcb) ikon@ikon-l390:~/work/pax/npgd$ paxpush gw_fb /data/app/MAINAPP/lib/PMI80.so

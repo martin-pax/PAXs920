@@ -11,8 +11,29 @@ and historical versions of each application.
 
 ## Projects
 
-| Project | Description |
-|---------|-------------|
-| [ZX-PAX](ZX-PAX/) | ZX Spectrum 48K/128K emulator (two generations: a custom `z80emu` build and a port of UnrealSpeccy Portable). |
+### Emulators
 
-_More projects will be added as they are documented and uploaded._
+| Project | System | Status |
+|---------|--------|--------|
+| [ZX-PAX](ZX-PAX/) | ZX Spectrum 48K/128K | working (UnrealSpeccy Portable port; older `z80emu` build kept) |
+| [GameBoy-PAX](GameBoy-PAX/) | Game Boy / Color / Advance | working (libretro frontend: gpSP + gnuboy + Gambatte) |
+| [C64-PAX](C64-PAX/) | Commodore 64 | in progress (floooh/chips + Frodo; picture on host) |
+| [SEGA-PAX](SEGA-PAX/) | Mega Drive / Genesis | picture works (PicoDrive); sound pending |
+| [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | in progress (Faux86, tiny386, 8086tiny) |
+| [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
+| [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |
+
+_More projects (clock front-end, media players, printing, networking, …) will be
+added as they are documented and uploaded._
+
+## Conventions
+
+* Native code is cross-compiled with `arm-linux-gnueabi-` for ARMv6 soft-float
+  (glibc ≤ 2.15), delivered as a shared library with `_init()` as the entry point.
+* Each emulator draws to `/dev/fb` (320×240 RGB565), plays sound via OSS
+  (`/dev/snd/dsp`) and reads the PIN pad / touch screen / USB-OTG keyboard.
+* Large upstream emulator cores are referenced by URL + commit (and a patch where
+  locally modified) rather than vendored; small single-file cores are vendored.
+* **No game ROMs, disk images or copyrighted system files** are included — only
+  source, build scripts and the ROM/system data required to boot where
+  redistribution is permitted.
