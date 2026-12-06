@@ -1,0 +1,178 @@
+diff --git a/adlib.c b/adlib.c
+index 5b43ed4..ea85557 100644
+--- a/adlib.c
++++ b/adlib.c
+@@ -161,7 +161,8 @@ AdlibState *adlib_new()
+ {
+     AdlibState *s = malloc(sizeof(AdlibState));
+     memset(s, 0, sizeof(AdlibState));
+-    s->freq = 44100;
++    extern int pc_audio_rate;
++    s->freq = pc_audio_rate;
+     s->opl = OPLCreate (3579545, s->freq);
+     if (!s->opl) {
+         free(s);
+diff --git a/pc.c b/pc.c
+index f4142bd..c6f58da 100644
+--- a/pc.c
++++ b/pc.c
+@@ -147,6 +147,14 @@ void pcmalloc_init(void *ptr, long len);
+ #define pcmalloc_init(ptr, len)
+ #endif
+ 
++/* PAX: vzorkovaci frekvence zvukovych zarizeni (adlib, sb16, pcspk) - frontend ji
++   nastavi pred pc_new(); mensi = mene prace pro FM syntezu */
++int pc_audio_rate = 44100;
++
++/* PAX: LPT1 (0x378-0x37a) - kazdy bajt pri STROBE jde frontendu (tiskarna PAXu) */
++void (*pc_lpt_putc)(uint8_t c) = NULL;
++static u8 lpt_data, lpt_ctrl = 0x0c, lpt_ack;
++
+ static u8 pc_io_read(void *o, int addr)
+ {
+ 	PC *pc = o;
+@@ -156,6 +164,16 @@ static u8 pc_io_read(void *o, int addr)
+ 	case 0x20: case 0x21: case 0xa0: case 0xa1:
+ 		val = i8259_ioport_read(pc->pic, addr);
+ 		return val;
++	case 0x378:
++		return lpt_data;
++	case 0x379:			/* /BUSY=1 /ACK=1 PE=0 SLCT=1 /ERR=1: pripravena */
++		if (lpt_ack) {		/* po STROBE jeden ACK pulz (/ACK=0) - na nej BIOS ceka */
++			lpt_ack--;
++			return 0x98;
++		}
++		return 0xd8;
++	case 0x37a:
++		return lpt_ctrl | 0xe0;
+ 	case 0x3f8: case 0x3f9: case 0x3fa: case 0x3fb:
+ 	case 0x3fc: case 0x3fd: case 0x3fe: case 0x3ff:
+ 		val = 0xff;
+@@ -423,6 +441,14 @@ static void pc_io_write(void *o, int addr, u8 val)
+ 	case 0x61:
+ 		pcspk_ioport_write(pc->pcspk, val);
+ 		return;
++	case 0x378:
++		lpt_data = val;
++		return;
++	case 0x37a:
++		if ((val & 1) && !(lpt_ctrl & 1) && pc_lpt_putc)	/* nabezna hrana STROBE */
++			pc_lpt_putc(lpt_data), lpt_ack = 1;
++		lpt_ctrl = val & 0x3f;
++		return;
+ 	case 0x220: case 0x221: case 0x222: case 0x223:
+ 	case 0x228: case 0x229:
+ 	case 0x388: case 0x389: case 0x38a: case 0x38b:
+diff --git a/pcspk.c b/pcspk.c
+index 51e5cf9..5b54680 100644
+--- a/pcspk.c
++++ b/pcspk.c
+@@ -34,7 +34,8 @@ void *pcmalloc(long size);
+ 
+ #define PCSPK_BUF_LEN 1792
+ //#define PCSPK_SAMPLE_RATE 32000
+-#define PCSPK_SAMPLE_RATE 44100
++extern int pc_audio_rate;
++#define PCSPK_SAMPLE_RATE pc_audio_rate
+ #define PCSPK_MAX_FREQ (PCSPK_SAMPLE_RATE >> 1)
+ #define PCSPK_MIN_COUNT ((PIT_FREQ + PCSPK_MAX_FREQ - 1) / PCSPK_MAX_FREQ)
+ 
+diff --git a/sb16.c b/sb16.c
+index 99ce993..8e8cb1f 100644
+--- a/sb16.c
++++ b/sb16.c
+@@ -23,6 +23,7 @@
+  */
+ 
+ #include "sb16.h"
++extern int pc_audio_rate;
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <stdint.h>
+@@ -1505,11 +1506,11 @@ void sb16_audio_callback (void *opaque, uint8_t *stream, int free)
+     switch (s->fmt) {
+     case AUDIO_FORMAT_S16:
+         if (s->fmt_stereo) {
+-            i = resample_s16s((int16_t *) stream, free / 2, 44100,
++            i = resample_s16s((int16_t *) stream, free / 2, pc_audio_rate,
+                               (int16_t *) s->audio_buf, p / 2, len / 2,
+                               AUDIO_BUF_LEN / 2, s->freq);
+         } else {
+-            i = resample_s16m((int16_t *) stream, free / 2, 44100,
++            i = resample_s16m((int16_t *) stream, free / 2, pc_audio_rate,
+                               (int16_t *) s->audio_buf, p / 2, len / 2,
+                               AUDIO_BUF_LEN / 2, s->freq);
+         }
+@@ -1517,11 +1518,11 @@ void sb16_audio_callback (void *opaque, uint8_t *stream, int free)
+         break;
+     case AUDIO_FORMAT_U16:
+         if (s->fmt_stereo) {
+-            i = resample_u16s((int16_t *) stream, free / 2, 44100,
++            i = resample_u16s((int16_t *) stream, free / 2, pc_audio_rate,
+                               (int16_t *) s->audio_buf, p / 2, len / 2,
+                               AUDIO_BUF_LEN / 2, s->freq);
+         } else {
+-            i = resample_u16m((int16_t *) stream, free / 2, 44100,
++            i = resample_u16m((int16_t *) stream, free / 2, pc_audio_rate,
+                               (int16_t *) s->audio_buf, p / 2, len / 2,
+                               AUDIO_BUF_LEN / 2, s->freq);
+         }
+@@ -1529,10 +1530,10 @@ void sb16_audio_callback (void *opaque, uint8_t *stream, int free)
+         break;
+     case AUDIO_FORMAT_U8:
+         if (s->fmt_stereo) {
+-            i = resample_u8s((int16_t *) stream, free / 2, 44100,
++            i = resample_u8s((int16_t *) stream, free / 2, pc_audio_rate,
+                              s->audio_buf, p, len, AUDIO_BUF_LEN, s->freq);
+         } else {
+-            i = resample_u8m((int16_t *) stream, free / 2, 44100,
++            i = resample_u8m((int16_t *) stream, free / 2, pc_audio_rate,
+                              s->audio_buf, p, len, AUDIO_BUF_LEN, s->freq);
+         }
+         s->audio_p += i;
+diff --git a/vga.c b/vga.c
+index f00e392..581eae8 100644
+--- a/vga.c
++++ b/vga.c
+@@ -1350,6 +1350,28 @@ int vga_step(VGAState *s)
+     return ret;
+ }
+ 
++/* PAX: stav textoveho rezimu, frontend si text kresli sam (font 4x8 -> 80 sloupcu na 320 px).
++   Vraci 0, kdyz neni textovy rezim. Znak i: *(uint16_t *)(ram + ((start + i) * 4 & 0x1fffe)),
++   radky po line_offset bajtech; pal = RGB565 barvy atributu. */
++int vga_text_state(VGAState *s, const uint8_t **ram, int *w, int *h, int *line_offset,
++                   int *start, int *cursor, int *cursor_on, const uint32_t **pal, int *cheight_out)
++{
++    if (s->graphic_mode != 1)
++        return 0;
++    int cheight = (s->cr[9] & 0x1f) + 1;
++    int height = s->cr[0x12] | ((s->cr[0x07] & 0x02) << 7) | ((s->cr[0x07] & 0x40) << 3);
++    *w = s->cr[0x01] + 1;
++    *h = (height + 1) / cheight;
++    *line_offset = s->cr[0x13] << 3;
++    *start = s->cr[0x0d] | (s->cr[0x0c] << 8);
++    *cursor = ((s->cr[0x0e] << 8) | s->cr[0x0f]) - *start;
++    *cursor_on = !(s->cr[0x0a] & 0x20) && s->cursor_visible_phase;
++    *ram = s->vga_ram;
++    *pal = s->last_palette;
++    *cheight_out = cheight;
++    return 1;
++}
++
+ void vga_refresh(VGAState *s,
+                  SimpleFBDrawFunc *redraw_func, void *opaque, int full_update)
+ {
+diff --git a/vga.h b/vga.h
+index e66f3f8..efa19f7 100644
+--- a/vga.h
++++ b/vga.h
+@@ -10,6 +10,8 @@ typedef void SimpleFBDrawFunc(void *opaque,
+                               int x, int y, int w, int h);
+ 
+ typedef struct VGAState VGAState;
++int vga_text_state(VGAState *s, const uint8_t **ram, int *w, int *h, int *line_offset,
++                   int *start, int *cursor, int *cursor_on, const uint32_t **pal, int *cheight_out);
+ VGAState *vga_init(char *vga_ram, int vga_ram_size,
+                    uint8_t *fb, int width, int height);
+ void vga_set_force_8dm(VGAState *s, int v);
