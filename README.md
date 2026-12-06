@@ -23,8 +23,23 @@ and historical versions of each application.
 | [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |
 
-_More projects (clock front-end, media players, printing, networking, …) will be
-added as they are documented and uploaded._
+### Apps & tools
+
+| Project | What it does |
+|---------|--------------|
+| [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) |
+| [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio (minimp3), skinned display |
+| [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio |
+| [Rockbox-PAX](Rockbox-PAX/) | Rockbox (SDL build) port experiment — launch script + notes |
+| [Teletext-PAX](Teletext-PAX/) | Czech TV teletext viewer (stb_image) |
+| [textCZ-RSS-PAX](textCZ-RSS-PAX/) | Czech RSS reader + ham DX‑cluster viewer |
+| [FotoFrame-PAX](FotoFrame-PAX/) | Photo frame + image/SVG→framebuffer tools + ZX `.scr` viewer + tiny terminal |
+| [SDR-PAX](SDR-PAX/) | SDR receiver remote display front‑end |
+| [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
+| [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
+
+_More projects (navigation, networking, root/jailbreak tooling, …) will be added
+as they are documented and uploaded._
 
 ## Acknowledgements
 
