@@ -1,0 +1,5 @@
+# build artifacts
+obj/
+hobj/
+*.o
+# (gen1 historical binaries are committed on purpose)
