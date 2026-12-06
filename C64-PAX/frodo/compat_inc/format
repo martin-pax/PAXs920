@@ -1,0 +1,9 @@
+#ifndef PAX_FORMAT_SHIM
+#define PAX_FORMAT_SHIM
+#include <string>
+namespace std {
+template<class... Args>
+inline std::string format(const char *fmt, Args&&...){ return std::string(fmt); }
+inline std::string format(const std::string &fmt){ return fmt; }
+}
+#endif
