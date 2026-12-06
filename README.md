@@ -26,6 +26,20 @@ and historical versions of each application.
 _More projects (clock front-end, media players, printing, networking, …) will be
 added as they are documented and uploaded._
 
+## Acknowledgements
+
+Huge thanks to all the friends and fellow tinkerers who hack on the PAX
+terminals in their spare time — for the shared dumps, the late‑night debugging,
+the "try this" ideas, and above all for being willing to share what they figure
+out so the rest of us can build on it. None of this would exist without that
+open, generous spirit.
+
+Thanks also to the authors of the upstream emulator cores this project builds on
+(UnrealSpeccy Portable, gpSP, gnuboy, Gambatte, floooh/chips, Frodo, Faux86,
+tiny386, 8086tiny, PicoDrive, and others) — credited in each project's README.
+
+_(Want your name or handle here? Send it and it goes in.)_
+
 ## Conventions
 
 * Native code is cross-compiled with `arm-linux-gnueabi-` for ARMv6 soft-float
