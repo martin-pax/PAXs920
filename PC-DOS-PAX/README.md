@@ -28,8 +28,18 @@ commit, apply the patch, then `make` with the PAX frontend. Upload via
 
 PAX frontend `pc386.c` targeting DOS and Windows 3.1. Core is upstream **tiny386**
 (https://github.com/hchunhui/tiny386, commit `1a8f1e0`), not vendored; PAX changes
-to `adlib.c`, `pc.c`, `pcspk.c`, `sb16.c`, `vga.c`, `vga.h` are in
-[`tiny386-pax.patch`](tiny386/tiny386-pax.patch). `mkwinimg.sh` builds a bootable
+to `adlib.c`, `i386.c/.h`, `i8042.c/.h`, `pc.c`, `pcspk.c`, `sb16.c`, `vga.c`, `vga.h` are in
+[`tiny386-pax.patch`](tiny386/tiny386-pax.patch). Notable changes (2026‑12):
+
+* **absolute mouse for Windows 3.1**: VMware "vmmouse" backdoor (port 0x5658) in the
+  CPU core + `pc386.c`, used with the **VBADOS** driver (VBMOUSE.EXE + VBMOUSE.DRV by
+  Javier S. Pedro, https://git.javispedro.com/cgit/vbados.git) — the frontend computes
+  the cursor position and Windows only receives coordinates (no acceleration, no lost
+  packets on the slow ARM); queue keeps only the latest position;
+* hardware IRQ whose delivery raised an exception (#PF in Win386) is now delivered to
+  the OS like a real CPU instead of aborting the emulator;
+* USB OTG and **Bluetooth** keyboard / mouse / gamepad input (`btinput.h`);
+* missing disk images are looked up on the SD card. `mkwinimg.sh` builds a bootable
 DOS 6.22 + Windows 3.1 disk image from a local directory — **the DOS/Windows
 system files and the resulting `.img` images are not included** (Microsoft
 copyright); supply your own.

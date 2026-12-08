@@ -111,3 +111,11 @@ maintained build.
 ZX Spectrum system ROMs included here (needed to boot the machine) remain the
 property of their respective copyright holders and are present only for personal
 use on original hardware. **Game snapshots/tapes are intentionally not included.**
+
+## 2026‑12 update
+
+* **Bluetooth keyboard and gamepad** (via `btinput.h` from [BTstack-PAX](../BTstack-PAX/)):
+  keyboard behaves like the USB keyboard; gamepad = joystick, buttons = fire,
+  Start = ENTER, Select = quick menu.
+* In BASIC without a loaded game (including the **128K menu**) the directions send
+  cursor keys (CAPS SHIFT + 5/6/7/8) so the 128K menu can be navigated.

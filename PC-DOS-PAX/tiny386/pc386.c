@@ -63,7 +63,7 @@ typedef uint16_t color_t;
 #define PRINTER_PATH  "/dev/printer"
 #endif
 #define SND_RATE      32000            // PAX DSP
-#define FRAME_US      66000            // vga_refresh max ~15x/s (retrace bezi dal kazdy krok)
+#define FRAME_US      125000           // vga_refresh max ~8x/s: stoji ~64 ms, jinak emulaci zbyde jen 17 % CPU
 
 // ---- soubory na PAXu ----
 #ifndef DIR_APP
@@ -578,7 +578,7 @@ static void otg_scan(void){
         if (n < 4 && !g_skip_dev[0][0]) skip = 1;
         if (skip) continue;
         int fd = open(p, O_RDONLY | O_NONBLOCK);
-        if (fd < 0){ if (errno == EACCES) noperm = n; continue; }
+        if (fd < 0){ if (errno == EACCES){ noperm = n; static int w[16]; if (!w[n]){ w[n] = 1; printf("[OTG] %s: bez prav (patch 5)\n", p); FL(); } } continue; }
         char name[64] = "?";
         ioctl(fd, EVIOCGNAME(sizeof(name)), name);
         printf("[OTG] pripojeno %s \"%s\"\n", p, name); FL();
@@ -643,22 +643,78 @@ static uint64_t g_pc_rep_at[256];    // dalsi typematic opakovani
 static int g_ms_buttons = 0;         // bit0 = leve, bit1 = prave, bit2 = prostredni
 static uint64_t g_ms_move_since = 0;
 
+// ---- vmmouse: absolutni mys VMware (port 0x5658) pro ovladac VBADOS (VBMOUSE.EXE + VBMOUSE.DRV) ----
+// Polohu kurzoru pocita pc386 (g_mx/g_my), do Windows jdou jen souradnice 0..65535 -> zadne
+// zrychleni ani ztracene pakety. Bez ovladace (DOS hry) zustava klasicka PS/2 mys.
+#define VMM_QSIZE 1024
+static uint32_t g_vmq[VMM_QSIZE];
+static int g_vmq_n, g_vm_abs, g_vm_status;
+static void vmm_reset(void){ g_vmq_n = 0; g_vm_abs = 0; g_vm_status = 0; }
+static void vmm_event(void){
+    if (!g_pc) return;
+    uint32_t b = ((g_ms_buttons & 1) ? 0x20 : 0) | ((g_ms_buttons & 2) ? 0x10 : 0) | ((g_ms_buttons & 4) ? 0x08 : 0);
+    uint32_t x = (uint32_t)(g_mx * 65535 / (VGA_W - 1)), y = (uint32_t)(g_my * 65535 / (VGA_H - 1));
+    // absolutni mys: zalezi jen na posledni poloze -> cekajici udalost se stejnymi tlacitky prepsat,
+    // fronta tak nikdy nepreteka a cilova poloha se nikdy neztrati (Windows na PAXu odebiraji pomalu)
+    if (g_vmq_n >= 4 && g_vmq[g_vmq_n - 4] == b){ g_vmq[g_vmq_n - 3] = x; g_vmq[g_vmq_n - 2] = y; }
+    else if (g_vmq_n <= VMM_QSIZE - 4){ g_vmq[g_vmq_n++] = b; g_vmq[g_vmq_n++] = x; g_vmq[g_vmq_n++] = y; g_vmq[g_vmq_n++] = 0; }
+    ps2_mouse_fake_event(g_pc->mouse);            // IRQ12 -> ovladac si data precte
+}
+// volat z hlavni smycky: dokud ve fronte neco ceka, znovu vyvolat preruseni (kdyby se ztratilo)
+static uint64_t g_vmm_kick;
+static void vmm_pump(void){
+    if (!g_vm_abs || !g_vmq_n || !g_pc) return;
+    uint64_t t = now_ms();
+    if (t - g_vmm_kick < 30) return;
+    g_vmm_kick = t;
+    ps2_mouse_fake_event(g_pc->mouse);
+}
+static void vmport_cb(uint32_t *r){              // r: EAX ECX EDX EBX ESP EBP ESI EDI
+    switch (r[1] & 0xffff){
+        case 10:                                  // GETVERSION
+            r[3] = 0x564D5868; r[0] = 6; break;
+        case 41: {                                // VMMOUSE_COMMAND
+            uint32_t c = r[3];
+            if (c == 0x45414552){ g_vm_status = 0; if (g_vmq_n < VMM_QSIZE) g_vmq[g_vmq_n++] = 0x3442554a; }   // READ_ID
+            else if (c == 0x000000f5){ g_vm_status = 0xffff; g_vm_abs = 0; g_vmq_n = 0; }                     // DISABLE
+            else if (c == 0x4c455252){ g_vm_abs = 0; }                                                       // RELATIVE
+            else if (c == 0x53424152){ if (!g_vm_abs){ printf("[MOUSE] vmmouse: absolutni rezim (VBMOUSE)\n"); FL(); } g_vm_abs = 1; }
+            break;
+        }
+        case 40:                                  // VMMOUSE_STATUS
+            r[0] = ((uint32_t)g_vm_status << 16) | (uint32_t)g_vmq_n; break;
+        case 39: {                                // VMMOUSE_DATA
+            int n = (int)r[3];
+            if (n < 1 || n > 4 || n > g_vmq_n){ g_vm_status = 0xffff; break; }
+            uint32_t d[4] = { 0, 0, 0, 0 };
+            for (int i = 0; i < n; i++) d[i] = g_vmq[i];
+            memmove(g_vmq, g_vmq + n, (g_vmq_n - n) * sizeof(uint32_t)); g_vmq_n -= n;
+            r[0] = d[0]; r[3] = d[1]; r[1] = d[2]; r[2] = d[3];
+            break;
+        }
+    }
+}
+
 static void mouse_move(int dx, int dy){
     if (!g_pc || (!dx && !dy)) return;
     g_mouse_t = now_ms();
-    ps2_mouse_event(g_pc->mouse, dx, dy, 0, g_ms_buttons);
     g_mx += dx; g_my += dy;
     if (g_mx < 0) g_mx = 0;
     if (g_my < 0) g_my = 0;
     if (g_mx > VGA_W - 1) g_mx = VGA_W - 1;
     if (g_my > VGA_H - 1) g_my = VGA_H - 1;
+    if (g_vm_abs) vmm_event();                    // Windows s VBMOUSE: jen souradnice
+    else ps2_mouse_event(g_pc->mouse, dx, dy, 0, g_ms_buttons);
 }
 static void mouse_buttons(int b){
     g_ms_buttons = b;
-    if (g_pc) ps2_mouse_event(g_pc->mouse, 0, 0, 0, b);
+    if (!g_pc) return;
+    if (g_vm_abs) vmm_event();
+    else ps2_mouse_event(g_pc->mouse, 0, 0, 0, b);
 }
 // kurzor do leveho horniho rohu (srovnani odhadu s hostem)
 static void mouse_sync(void){
+    if (g_vm_abs){ g_mx = 0; g_my = 0; vmm_event(); return; }
     for (int i = 0; i < 8; i++) if (g_pc) ps2_mouse_event(g_pc->mouse, -127, -127, 0, g_ms_buttons);
     g_mx = 0; g_my = 0;
 }
@@ -839,7 +895,7 @@ static void touch_mouse_down(int vx, int vy){
     g_t.lx = g_t.sx = vx; g_t.ly = g_t.sy = vy;
     g_t.t0 = t; g_t.moved = 0; g_t.rclick = 0;
     g_t.drag = (t - g_t.last_tap < 300);              // tuk + hned tah = tazeni s levym
-    if (g_cfg.touch == TOUCH_ABS){
+    if (g_cfg.touch == TOUCH_ABS || (g_vm_abs && !PORTRAIT)){   // s VBMOUSE: kam tuknes, tam je kurzor
         int gx, gy; virt_to_vga(vx, vy, &gx, &gy);
         mouse_move(gx - g_mx, gy - g_my);
     }
@@ -850,7 +906,7 @@ static void touch_mouse_move(int vx, int vy){
     if (abs(vx - g_t.sx) > 6 || abs(vy - g_t.sy) > 6) g_t.moved = 1;
     if (!dx && !dy) return;
     g_t.lx = vx; g_t.ly = vy;
-    if (g_cfg.touch == TOUCH_ABS){
+    if (g_cfg.touch == TOUCH_ABS || (g_vm_abs && !PORTRAIT)){
         int gx, gy; virt_to_vga(vx, vy, &gx, &gy);
         if (g_t.moved && !(g_ms_buttons & 1)) mouse_buttons(g_ms_buttons | 1);   // tah = drzene leve
         mouse_move(gx - g_mx, gy - g_my);
@@ -944,6 +1000,8 @@ static void pad_game(int code, int val){
         pc_up(g_pk_sc[k]);
     }
 }
+// pohyb mysi (OTG i BT) se sbira sem a posila po malych krocich v bt_pump()
+static int g_bt_mdx, g_bt_mdy;
 // OTG: klavesnice + mys
 static void otg_event(const struct input_event *ev){
     if (g_menu_mode){
@@ -962,8 +1020,10 @@ static void otg_event(const struct input_event *ev){
         return;
     }
     if (ev->type == EV_REL){
-        if (ev->code == REL_X) mouse_move(ev->value, 0);
-        else if (ev->code == REL_Y) mouse_move(0, ev->value);
+        static long nrel = 0;
+        if ((nrel++ % 100) == 0){ printf("[OTG] mys REL #%ld code %d val %d (menu %d)\n", nrel, ev->code, ev->value, g_menu_mode); FL(); }
+        if (ev->code == REL_X) g_bt_mdx += ev->value;          // jako BT: slouceni X+Y, male kroky
+        else if (ev->code == REL_Y) g_bt_mdy += ev->value;
         else if (ev->code == REL_WHEEL && g_pc) ps2_mouse_event(g_pc->mouse, 0, 0, -ev->value, g_ms_buttons);
         return;
     }
@@ -980,7 +1040,100 @@ static void otg_event(const struct input_event *ev){
     else { g_otg_down[c] = 1; ps2_put_keycode(g_pc->kbd, 1, c); }   // 2 = autorepeat z klavesnice
 }
 
+// ================= Bluetooth (BTstack pax_hid_host, patch.so menu 6) =================
+// Klavesnice / mys / gamepad z /tmp/btinput.state (btinput.h) -> stejne udalosti jako OTG.
+#include "btinput.h"
+static const uint8_t g_hid2linux[0x68] = {          // HID usage (page 7) -> Linux keycode
+      0,  0,  0,  0, 30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38,
+     50, 49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44,  2,  3,
+      4,  5,  6,  7,  8,  9, 10, 11, 28,  1, 14, 15, 57, 12, 13, 26,
+     27, 43, 43, 39, 40, 41, 51, 52, 53, 58, 59, 60, 61, 62, 63, 64,
+     65, 66, 67, 68, 87, 88, 99, 70,119,110,102,104,111,107,109,106,
+    105,108,103, 69, 98, 55, 74, 78, 96, 79, 80, 81, 75, 76, 77, 71,
+     72, 73, 82, 83, 86,127,116,117 };
+static const uint8_t g_hidmod2linux[8] = { 29, 42, 56, 125, 97, 54, 100, 126 };   // E0..E7
+static btin_reader_t g_bt;
+static char g_bt_info[32] = "not running";
+static void bt_ev(int type, int code, int val){
+    struct input_event ev; memset(&ev, 0, sizeof ev);
+    ev.type = type; ev.code = code; ev.value = val;
+    otg_event(&ev);
+}
+static void bt_on_key(int usage, int pressed, void *u){
+    (void)u;
+    int kc = usage < 0x68 ? g_hid2linux[usage] : (usage >= 0xE0 && usage <= 0xE7) ? g_hidmod2linux[usage - 0xE0] : 0;
+    if (kc) bt_ev(EV_KEY, kc, pressed);
+}
+// pohyb se sbira a posila jednim PS/2 paketem (X+Y spolu), velke skoky po castech (g_bt_mdx/y vyse)
+static void bt_on_mouse(int dx, int dy, int w, unsigned b, void *u){
+    (void)u;
+    static unsigned last_b = 0;
+    g_bt_mdx += dx; g_bt_mdy += dy;
+    if (w) bt_ev(EV_REL, REL_WHEEL, w);
+    unsigned ch = b ^ last_b;
+    if (ch & 1) bt_ev(EV_KEY, BTN_LEFT, b & 1);
+    if (ch & 2) bt_ev(EV_KEY, BTN_RIGHT, (b >> 1) & 1);
+    if (ch & 4) bt_ev(EV_KEY, BTN_MIDDLE, (b >> 2) & 1);
+    last_b = b;
+}
+// gamepad -> klavesy: smery = sipky, tlacitka 1..4 = Ctrl, Alt, mezernik, Enter,
+// 5/6 (L/R) = Shift / Z, select = Esc, start = Enter
+static void bt_joy(void){
+    static uint16_t last = 0;
+    static const uint16_t keys[12] = { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFTCTRL, KEY_LEFTALT,
+                                       KEY_SPACE, KEY_ENTER, KEY_LEFTSHIFT, KEY_Z, KEY_ESC, KEY_ENTER };
+    const btin_state_t *s = g_bt.s;
+    if (!s) return;
+    uint16_t m = 0;
+    if (s->connected & BTIN_CONN_JOYSTICK){
+        int h = s->joy_hat, x = s->joy_axis[0], y = s->joy_axis[1];
+        if (h == 7 || h == 0 || h == 1 || y < -16000) m |= 1;
+        if (h == 3 || h == 4 || h == 5 || y >  16000) m |= 2;
+        if (h == 5 || h == 6 || h == 7 || x < -16000) m |= 4;
+        if (h == 1 || h == 2 || h == 3 || x >  16000) m |= 8;
+        uint32_t b = s->joy_buttons;
+        for (int i = 0; i < 6; i++) if (b & (1u << i)) m |= 16 << i;
+        if (b & ((1u << 6) | (1u << 8) | (1u << 10))) m |= 1 << 10;    // select (podle modelu 7/9/11)
+        if (b & ((1u << 7) | (1u << 9) | (1u << 11))) m |= 1 << 11;    // start
+    }
+    uint16_t ch = m ^ last;
+    for (int i = 0; i < 12; i++) if (ch & (1 << i)) bt_ev(EV_KEY, keys[i], (m >> i) & 1);
+    last = m;
+}
+static void bt_mouse_flush(void){
+    // cely nasbirany pohyb (nic se nezahazuje), rozdeleny na kroky max 24 bodu;
+    // emulace PS/2 si zbytek sama posle dalsimi pakety, jak je Windows odebiraji
+    if (g_menu_mode){ g_bt_mdx = g_bt_mdy = 0; return; }
+    while (g_bt_mdx || g_bt_mdy){
+        int sx = g_bt_mdx > 120 ? 120 : g_bt_mdx < -120 ? -120 : g_bt_mdx;   // malo paketu = malo preruseni
+        int sy = g_bt_mdy > 120 ? 120 : g_bt_mdy < -120 ? -120 : g_bt_mdy;
+        mouse_move(sx, sy);
+        g_bt_mdx -= sx; g_bt_mdy -= sy;
+    }
+}
+static void bt_pump(void){
+    static uint64_t next_try = 0;
+    bt_mouse_flush();
+    if (!g_bt.s){
+        uint64_t t = now_ms();
+        if (t < next_try) return;
+        next_try = t + 2000;                       // BT se muze spustit az pozdeji
+        if (!btin_open(&g_bt)){
+            static int logged = 0;
+            if (!logged){ logged = 1; printf("[BT] %s: %s\n", BTIN_PATH, access(BTIN_PATH, R_OK) ? strerror(errno) : "bad magic / mmap"); FL(); }
+            return;
+        }
+        printf("[BT] pripojeno k %s\n", BTIN_PATH); FL();
+    }
+    btin_poll(&g_bt, bt_on_key, bt_on_mouse, 0);
+    bt_joy();
+    uint32_t c = g_bt.s->connected;
+    snprintf(g_bt_info, sizeof g_bt_info, "%s%s%s%s", c ? "" : "no device",
+             (c & BTIN_CONN_KEYBOARD) ? "kbd " : "", (c & BTIN_CONN_MOUSE) ? "mouse " : "", (c & BTIN_CONN_JOYSTICK) ? "pad" : "");
+}
+
 static void input_pump(void){
+    bt_pump();
     struct input_event ev[16];
     int n;
     if (g_kfd >= 0)
@@ -1760,7 +1913,8 @@ static int main_menu(void){
         snprintf(l[R_MEM], 64, "RAM: < %d MB >", MEM_MB[g_cfg.mem]);
         snprintf(l[R_QUIT], 64, "Quit");
         for (int i = 0; i < NROWS; i++) rows[i] = l[i];
-        snprintf(h1, sizeof(h1), "OTG: %s", g_otg_info);
+        bt_pump();                                  // aktualni stav BT do radku menu
+        snprintf(h1, sizeof(h1), "OTG: %s  BT: %s", g_otg_info, g_bt_info);
         snprintf(h2, sizeof(h2), "Free /data: %d MB", g_free_mb);
         int lr, r = menu_list("PC 386 (tiny386) " PC_VERSION, rows, NROWS, &cur, &lr, help, 2, 0);
         int d = lr < 0 ? -1 : 1;
@@ -1938,6 +2092,31 @@ static int hosttest_tick(uint64_t t){
 
 // ================= emulace =================
 static void mem_info(int *rss, int *mfree);
+// Obraz z konfigurace neexistuje (napr. presunut z /data na SD): najdi stejne jmeno
+// (bez ohledu na velikost pismen) v SD_PC a v DIR_APP, jinak disk vypust (emulator nesmi skoncit).
+static void fix_image_path(const char *drv, char *p){
+    if (!p[0] || access(p, R_OK) == 0) return;
+    const char *b = strrchr(p, '/'); b = b ? b + 1 : p;
+    char base[PATHLEN]; snprintf(base, sizeof base, "%s", b);
+    const char *dirs[2] = { SD_PC, DIR_APP };
+    for (int d = 0; d < 2; d++){
+        DIR *dp = opendir(dirs[d]); if (!dp) continue;
+        struct dirent *e;
+        while ((e = readdir(dp))){
+            if (strcasecmp(e->d_name, base)) continue;
+            char np[PATHLEN]; int l = strlen(dirs[d]);
+            snprintf(np, sizeof np, "%s%s%s", dirs[d], (l && dirs[d][l-1] == '/') ? "" : "/", e->d_name);
+            if (access(np, R_OK) == 0){
+                printf("[IMG] %s %s nenalezen -> %s\n", drv, p, np); FL();
+                snprintf(p, PATHLEN, "%s", np);
+                closedir(dp); return;
+            }
+        }
+        closedir(dp);
+    }
+    printf("[IMG] %s %s nenalezen -> vypusten\n", drv, p); FL();
+    p[0] = 0;
+}
 static void run_pc(void){
     PCConfig conf;
     memset(&conf, 0, sizeof(conf));
@@ -1951,10 +2130,15 @@ static void run_pc(void){
     conf.fpu = 0;                        // PAX nema FPU; Win 3.1 ji nepotrebuje
     conf.fill_cmos = 1;
     conf.vga_force_8dm = 1;              // text 640 px siroky
+    fix_image_path("C:", g_cfg.imgC);
+    fix_image_path("CD:", g_cfg.imgD);
+    fix_image_path("A:", g_cfg.imgA);
     if (g_cfg.imgC[0]) conf.disks[0] = g_cfg.imgC;
     if (g_cfg.imgD[0]){ conf.disks[1] = g_cfg.imgD; conf.iscd[1] = 1; }
     if (g_cfg.imgA[0]) conf.fdd[0] = g_cfg.imgA;
     pc_audio_rate = g_cfg.rate;
+    vmm_reset(); cpui386_vmport = vmport_cb;     // absolutni mys pro VBADOS (VBMOUSE)
+    ps2_mouse_maxstep = 0;               // puvodni PS/2 (velke pakety); zrychleni vypnute ve WIN.INI (MouseSpeed=0)
     g_vclock_on = !g_cfg.realtime;
     pc_lpt_putc = lpt_putc;
     printf("[PC] RAM %d MB, CPU %d86, C:=%s A:=%s CD=%s, zvuk %s %d Hz\n", MEM_MB[g_cfg.mem], g_cfg.cpu_gen,
@@ -1987,9 +2171,15 @@ static void run_pc(void){
     while (running && pc->shutdown_state != 8){
         uint64_t q0 = now_us();
         pc_step(pc);
+        ps2_mouse_pump(pc->mouse);              // dalsi maly paket mysi, az Windows precte predchozi
+        vmm_pump();                             // absolutni mys: poslední poloha se musi dorucit
         uint64_t q1 = now_us();
 #ifdef PC_HOSTTEST_SLOW_US
-        usleep(PC_HOSTTEST_SLOW_US);                  // test: pomaly CPU jako PAX
+        { static uint64_t t_start = 0; if (!t_start) t_start = now_ms();
+#ifdef PC_HOSTTEST_SLOW_AFTER
+          if (now_ms() - t_start > PC_HOSTTEST_SLOW_AFTER)
+#endif
+          usleep(PC_HOSTTEST_SLOW_US); }              // test: pomaly CPU jako PAX
 #endif
         if (g_vclock_on) vclock_step();
         // jako pc_vga_step(), ale kresli nejvys jednou za FRAME_US (vga_refresh je na PAXu drahy)

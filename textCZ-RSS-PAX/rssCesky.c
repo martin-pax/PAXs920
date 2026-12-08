@@ -1,11 +1,12 @@
-// rssCesky.c – RSS ctecka pres HTTP proxy, cesky font, displej na vysku (ROT270)
+// rssCesky.c – RSS ctecka v2: prime HTTPS (proxy jen zaloha), fonty DejaVu s diakritikou,
+// plynule rolovani, dotyk, nastaveni, Matrix screensaver. Displej na vysku (ROT270).
 //
 // Ovladani:
-//   menu zdroju : 2/8 (sipky) vyber, 4/6 o stranku, 5/ENTER otevrit, 0/X konec
-//                 polozka "Help" = navod v anglictine
-//   cteni       : 2/8 radek, 4/6 stranka, 5/ENTER pauza, 0/Backspace menu, X konec
-//
-// Build: prelozit.sh  (arm-none-eabi-gcc -shared -fPIC -nostartfiles ...)
+//   menu zdroju : 2/8 vyber, 1/7 (4/6) o stranku, 5/ENTER otevrit, 0/X konec; dotyk: tuk = otevrit, tah = posun
+//   cteni       : 2/8 radek, 1/7 (4/6) stranka, 3/9 mensi/vetsi pismo, 5 pauza, 0 menu, X konec
+//                 dotyk: tah = rolovani, tuk = pauza, svih doleva/doprava = pismo
+// Zobrazeni a ovladani: rss_ui.inc, fonty: rssfonts.h (gen_rssfonts.py), HTTPS: https_get.c
+// Build: prelozit.sh
 
 #define FB_DEV "/dev/fb"
 #define PROXY_IP "90.181.7.141"
@@ -15,7 +16,10 @@
 #define MAX_LEN 512
 #define MAX_XML (512 * 1024)
 
+#define _GNU_SOURCE
 #include <stdio.h>
+#include <ctype.h>
+#include <strings.h>
 #include <sys/mman.h>
 #include <iconv.h>
 #include <stdlib.h>
@@ -33,8 +37,11 @@
 #include <linux/fb.h>
 #include <linux/input.h>
 #include <poll.h>
+#include <netdb.h>
 
-#include "fontCZ.h"
+#define SCREEN_WIDTH 320          // framebuffer PAXu (na sirku)
+#define SCREEN_HEIGHT 240
+int web_get(const char *url, const char *outfile, char *err, int errlen);   // https_get.c
 
 #define COLOR_YELLOW 0xFFE0
 #define COLOR_WHITE  0xFFFF
@@ -52,8 +59,10 @@
 // url == NULL -> nadpis sekce; url == FEED_HELP -> obrazovka s navodem
 typedef struct { const char *name; const char *url; } feed_t;
 #define FEED_HELP "help"
+#define FEED_SETTINGS "settings"
 static const feed_t FEEDS[] = {
     { "Help - how to use (English)", FEED_HELP },
+    { "Nastaveni / Settings", FEED_SETTINGS },
     { "--- Cesky ---",     NULL },
     { "Spectristi (ZX)",   "https://spectristi.i-logout.cz/rss.php" },
     { "Novinky.cz",        "https://api-web.novinky.cz/v1/timelines/62baab43a1bac57b7436dc07?xml=rss" },
@@ -89,6 +98,7 @@ static const feed_t FEEDS[] = {
 
 typedef struct {
     char title[MAX_LEN];
+    char link[400];                 // odkaz na cely clanek (<link>)
     char description[MAX_LEN];
 } rss_item_t;
 
@@ -106,6 +116,9 @@ static inline void FL(void){ fflush(stdout); }
 // Framebuffer
 // ------------------------------------------------------------
 int fb_init(void) {
+#ifdef RSS_HOSTTEST
+    static unsigned short hostfb[320 * 240]; fb_ptr = hostfb; return 0;
+#endif
     fbfd = open(FB_DEV, O_RDWR);
     if (fbfd < 0) { perror("open fb"); return -1; }
     if (ioctl(fbfd, FBIOGET_FSCREENINFO, &finfo) < 0) { perror("FBIOGET_FSCREENINFO"); return -1; }
@@ -187,6 +200,18 @@ static void decode_entities(const char *in, char *out, size_t out_size)
         {"amp",'&'}, {"quot",'"'}, {"apos",'\''}, {"lt",'<'}, {"gt",'>'}, {"nbsp",' '},
         {"hellip",0x2026}, {"ndash",'-'}, {"mdash",'-'}, {"bdquo",'"'}, {"ldquo",'"'},
         {"rdquo",'"'}, {"lsquo",'\''}, {"rsquo",'\''}, {"sbquo",'\''}, {"laquo",'"'}, {"raquo",'"'},
+        // pismena s diakritikou (HTML nazvy) - stranky je casto pisou jako entity
+        {"aacute",0xE1},{"Aacute",0xC1},{"eacute",0xE9},{"Eacute",0xC9},{"iacute",0xED},{"Iacute",0xCD},
+        {"oacute",0xF3},{"Oacute",0xD3},{"uacute",0xFA},{"Uacute",0xDA},{"yacute",0xFD},{"Yacute",0xDD},
+        {"ccaron",0x10D},{"Ccaron",0x10C},{"dcaron",0x10F},{"Dcaron",0x10E},{"ecaron",0x11B},{"Ecaron",0x11A},
+        {"ncaron",0x148},{"Ncaron",0x147},{"rcaron",0x159},{"Rcaron",0x158},{"scaron",0x161},{"Scaron",0x160},
+        {"tcaron",0x165},{"Tcaron",0x164},{"zcaron",0x17E},{"Zcaron",0x17D},{"uring",0x16F},{"Uring",0x16E},
+        {"auml",0xE4},{"Auml",0xC4},{"ouml",0xF6},{"Ouml",0xD6},{"uuml",0xFC},{"Uuml",0xDC},{"szlig",0xDF},
+        {"lacute",0x13A},{"racute",0x155},{"ocirc",0xF4},{"lcaron",0x13E},{"Lcaron",0x13D},
+        {"aogon",0x105},{"eogon",0x119},{"lstrok",0x142},{"Lstrok",0x141},{"nacute",0x144},{"sacute",0x15B},
+        {"zacute",0x17A},{"zdot",0x17C},{"cacute",0x107},{"Sacute",0x15A},{"Zdot",0x17B},
+        {"copy",0xA9},{"deg",0xB0},{"times",0xD7},{"middot",'.'},{"bull",'-'},{"euro",0x20AC},{"shy",0},
+        {"thinsp",' '},{"ensp",' '},{"emsp",' '},{"zwj",0},{"zwnj",0},
     };
     size_t o = 0;
     while (*in && o + 5 < out_size) {
@@ -203,7 +228,7 @@ static void decode_entities(const char *in, char *out, size_t out_size)
                     for (unsigned k = 0; k < sizeof(N)/sizeof(N[0]); k++)
                         if ((size_t)(semi - in - 1) == strlen(N[k].e) && !strncmp(in + 1, N[k].e, semi - in - 1)) { cp = N[k].cp; ok = 1; break; }
                 }
-                if (ok) { o += put_utf8(out + o, cp); in = semi + 1; continue; }
+                if (ok) { if (cp) o += put_utf8(out + o, cp); in = semi + 1; continue; }
             }
         }
         out[o++] = *in++;
@@ -338,6 +363,18 @@ void parse_rss_titles(const char *file)
         if (!end) end = xml + n;
         tag_text(it, end, "title", t, sizeof(t));
         tag_text(it, end, "description", d, sizeof(d));
+        {   // <link>URL</link> (RSS 2.0); CDATA a mezery pryc
+            char lk[800]; g_items[g_item_count].link[0] = 0;
+            if (tag_text(it, end, "link", lk, sizeof(lk)) || tag_text(it, end, "guid", lk, sizeof(lk))) {
+                char *a = lk; if (!strncmp(a, "<![CDATA[", 9)) a += 9;
+                while (*a == ' ' || *a == '\n' || *a == '\r' || *a == '\t') a++;
+                char *e = strstr(a, "]]>"); if (e) *e = 0;
+                int n = strlen(a); while (n > 0 && (a[n-1] == ' ' || a[n-1] == '\n' || a[n-1] == '\r' || a[n-1] == '\t')) a[--n] = 0;
+                // &amp; v URL
+                char *q; while ((q = strstr(a, "&amp;"))) memmove(q + 1, q + 5, strlen(q + 5) + 1);
+                if (!strncmp(a, "http", 4)) snprintf(g_items[g_item_count].link, sizeof g_items[0].link, "%s", a);
+            }
+        }
         if (t[0] || d[0]) {
             utf8_to_iso8859_2(t, g_items[g_item_count].title, MAX_LEN);
             utf8_to_iso8859_2(d, g_items[g_item_count].description, MAX_LEN);
@@ -349,394 +386,5 @@ void parse_rss_titles(const char *file)
     printf("[INFO] Naparsovano polozek: %d\n", g_item_count); FL();
 }
 
-// ------------------------------------------------------------
-// Kresleni: logicky displej na vysku 240x320 -> zalozni buffer -> FB
-// ------------------------------------------------------------
-#define SCR_W 240
-#define SCR_H 320
-#define ROW_H 9                        // vyska radku (font 7 + mezera)
-#define COL_W (FONT_WIDTH + 1)         // 6 px na znak
-#define MARGIN_X 3
-#define TXT_COLS ((SCR_W - 2 * MARGIN_X) / COL_W)   // 39 znaku
-#define TOP_Y 4
-#define STATUS_H 12
-#define VIS_ROWS ((SCR_H - TOP_Y - STATUS_H) / ROW_H)
-#define MAX_ROWS 1500
 
-static unsigned short g_back[SCREEN_WIDTH * SCREEN_HEIGHT];
-
-static inline void back_pixel(int x, int y, unsigned short c) {
-    if (x < 0 || x >= SCR_W || y < 0 || y >= SCR_H) return;
-    g_back[x * SCREEN_WIDTH + (SCREEN_WIDTH - 1 - y)] = c;
-}
-static void back_fill(int x0, int y0, int w, int h, unsigned short c) {
-    for (int y = y0; y < y0 + h; y++) for (int x = x0; x < x0 + w; x++) back_pixel(x, y, c);
-}
-static void back_text(const char *t, int x, int y, unsigned short color) {
-    for (; *t; t++, x += COL_W) {
-        const unsigned char *glyph = font + ((unsigned char)*t * FONT_WIDTH);
-        for (int i = 0; i < FONT_WIDTH; i++)
-            for (int j = 0; j < FONT_HEIGHT; j++)
-                if (glyph[i] & (1 << j)) back_pixel(x + i, y + j, color);
-    }
-}
-static void back_flush(void) {
-    if (fb_ptr) memcpy(fb_ptr, g_back, sizeof(g_back));
-}
-
-// stavovy radek: vlevo hodiny, vpravo text
-static void draw_status(const char *right, unsigned short rcolor) {
-    int sy = SCR_H - STATUS_H;
-    back_fill(0, sy, SCR_W, STATUS_H, 0);
-    back_fill(0, sy, SCR_W, 1, COLOR_DGRAY);
-    time_t now = time(NULL);
-    struct tm tmv;
-    localtime_r(&now, &tmv);
-    char clk[8];
-    snprintf(clk, sizeof(clk), "%02d:%02d", tmv.tm_hour, tmv.tm_min);
-    back_text(clk, MARGIN_X, sy + 3, COLOR_CYAN);
-    int x = SCR_W - MARGIN_X - (int)strlen(right) * COL_W;
-    back_text(right, x, sy + 3, rcolor);
-}
-
-// jednoducha zprava pres celou obrazovku
-static void show_message(const char *l1, const char *l2, unsigned short color) {
-    memset(g_back, 0, sizeof(g_back));
-    back_text(l1, MARGIN_X, 140, COLOR_YELLOW);
-    if (l2) back_text(l2, MARGIN_X, 155, color);
-    draw_status("", 0);
-    back_flush();
-}
-
-// ------------------------------------------------------------
-// Vstupy: keypad (vlastni scancody) + USB klavesnice (linux KEY_*)
-// ------------------------------------------------------------
-#define PAD_SC_2 3
-#define PAD_SC_4 5
-#define PAD_SC_5 6
-#define PAD_SC_6 7
-#define PAD_SC_8 9
-#define PAD_SC_0 11
-#define PAD_SC_ENTER 28
-#define PAD_SC_ESC 223
-
-enum { IN_NONE, IN_UP, IN_DOWN, IN_PGUP, IN_PGDN, IN_OK, IN_MENU, IN_EXIT };
-
-static int map_key(int code) {
-    switch (code) {
-        case PAD_SC_2: case KEY_UP:       return IN_UP;
-        case PAD_SC_8: case KEY_DOWN:     return IN_DOWN;
-        case PAD_SC_4: case KEY_PAGEUP:   case KEY_LEFT:  return IN_PGUP;
-        case PAD_SC_6: case KEY_PAGEDOWN: case KEY_RIGHT: return IN_PGDN;
-        case PAD_SC_5: case PAD_SC_ENTER: case KEY_SPACE: case KEY_KPENTER: return IN_OK;
-        case PAD_SC_0: case KEY_BACKSPACE: case KEY_M:    return IN_MENU;
-        case PAD_SC_ESC: case KEY_Q: case KEY_ESC:        return IN_EXIT;
-    }
-    return IN_NONE;
-}
-
-#define MAX_IN 10
-static int g_infd[MAX_IN], g_nin = 0;
-
-// /dev/keypad je symlink na nektery /dev/input/eventN -> ten uz podruhe neotvirat,
-// jinak by se kazdy stisk precetl dvakrat
-static void dev_resolve(const char *link, char *out, size_t out_size) {
-    char t[64]; int n = readlink(link, t, sizeof(t) - 1);
-    if (n <= 0) { out[0] = 0; return; }
-    t[n] = 0;
-    if (t[0] == '/') snprintf(out, out_size, "%s", t);
-    else snprintf(out, out_size, "/dev/%s", t);
-}
-
-static void input_open_all(void) {
-    char kp[64];
-    dev_resolve("/dev/keypad", kp, sizeof(kp));
-    int k = open("/dev/keypad", O_RDONLY | O_NONBLOCK);
-    if (k >= 0) g_infd[g_nin++] = k;
-    for (int n = 0; n < 8 && g_nin < MAX_IN; n++) {
-        char p[32]; snprintf(p, sizeof(p), "/dev/input/event%d", n);
-        if (!strcmp(p, kp)) continue;
-        if (k >= 0 && !kp[0] && n < 4) continue;      // bez symlinku: event0-3 = keypad/tp
-        int fd = open(p, O_RDONLY | O_NONBLOCK);
-        if (fd >= 0) g_infd[g_nin++] = fd;
-    }
-    printf("[INFO] vstupnich zarizeni: %d\n", g_nin); FL();
-}
-static void input_close_all(void) {
-    for (int i = 0; i < g_nin; i++) close(g_infd[i]);
-    g_nin = 0;
-}
-static void input_drain(void) {
-    struct input_event ev;
-    for (int i = 0; i < g_nin; i++) while (read(g_infd[i], &ev, sizeof(ev)) == sizeof(ev)) ;
-}
-
-// ceka max timeout_ms na klavesu; vraci IN_*
-static int input_wait(int timeout_ms) {
-    struct pollfd pfd[MAX_IN];
-    for (int i = 0; i < g_nin; i++) { pfd[i].fd = g_infd[i]; pfd[i].events = POLLIN; pfd[i].revents = 0; }
-    if (g_nin == 0) { usleep(timeout_ms * 1000); return IN_NONE; }
-    if (poll(pfd, g_nin, timeout_ms) <= 0) return IN_NONE;
-    int res = IN_NONE;
-    for (int i = 0; i < g_nin; i++) {
-        if (!(pfd[i].revents & POLLIN)) continue;
-        struct input_event ev;
-        while (read(pfd[i].fd, &ev, sizeof(ev)) == sizeof(ev)) {
-            if (ev.type != EV_KEY || ev.value == 0) continue;     // 1 = stisk, 2 = autorepeat
-            int m = map_key(ev.code);
-            if (ev.value == 2 && m != IN_UP && m != IN_DOWN && m != IN_PGUP && m != IN_PGDN) continue;
-            if (m != IN_NONE && res == IN_NONE) {
-                res = m;
-                printf("[KEY] code %d -> %d\n", ev.code, m); FL();
-            }
-        }
-    }
-    return res;
-}
-
-static long now_ms(void) {
-    struct timeval tv; gettimeofday(&tv, NULL);      // clock_gettime je na stare glibc v librt
-    return tv.tv_sec * 1000L + tv.tv_usec / 1000;
-}
-
-// ------------------------------------------------------------
-// Menu zdroju
-// ------------------------------------------------------------
-#ifndef INPUT_MENU
-#define INPUT_MENU input_wait
-#endif
-#define MENU_Y0 26
-#define MENU_RH 14
-#define MENU_ROWS ((SCR_H - MENU_Y0 - STATUS_H - 2) / MENU_RH)
-
-static int menu_step(int sel, int dir) {            // dalsi vybiratelna polozka
-    for (int k = 0; k < NFEEDS; k++) {
-        sel = (sel + dir + NFEEDS) % NFEEDS;
-        if (FEEDS[sel].url) return sel;
-    }
-    return sel;
-}
-
-static int source_menu(int sel)
-{
-    static int first = 0;                           // prvni zobrazeny radek
-    input_drain();
-    for (;;) {
-        if (sel < first) first = sel;
-        if (sel >= first + MENU_ROWS) first = sel - MENU_ROWS + 1;
-        if (first > 0 && !FEEDS[first - 1].url && sel == first) first--;   // ukaz i nadpis sekce
-
-        memset(g_back, 0, sizeof(g_back));
-        back_text("RSS ctecka / RSS reader", MARGIN_X, 8, COLOR_RED);
-        back_fill(0, 20, SCR_W, 1, COLOR_DGRAY);
-        for (int r = 0; r < MENU_ROWS && first + r < NFEEDS; r++) {
-            int i = first + r, y = MENU_Y0 + r * MENU_RH + 3;
-            if (!FEEDS[i].url) { back_text(FEEDS[i].name, MARGIN_X, y, COLOR_CYAN); continue; }
-            if (i == sel) back_fill(0, y - 3, SCR_W, MENU_RH - 1, COLOR_SEL_BG);
-            char line[48];
-            snprintf(line, sizeof(line), "%c %s", i == sel ? '>' : ' ', FEEDS[i].name);
-            back_text(line, MARGIN_X + 4, y, i == sel ? COLOR_YELLOW : COLOR_WHITE);
-        }
-        // posuvnik vpravo
-        if (NFEEDS > MENU_ROWS) {
-            int h = SCR_H - MENU_Y0 - STATUS_H - 4;
-            int bh = h * MENU_ROWS / NFEEDS, by = MENU_Y0 + h * first / NFEEDS;
-            back_fill(SCR_W - 2, by, 2, bh, COLOR_GRAY);
-        }
-        draw_status("2/8 5=OK 0=konec", COLOR_GREEN);
-        back_flush();
-
-        switch (INPUT_MENU(1000)) {                     // 1 s = obcas prekreslit hodiny
-            case IN_UP:   sel = menu_step(sel, -1); break;
-            case IN_DOWN: sel = menu_step(sel, +1); break;
-            case IN_PGUP: for (int k = 0; k < MENU_ROWS - 2; k++) { int n = menu_step(sel, -1); if (n > sel) break; sel = n; } break;
-            case IN_PGDN: for (int k = 0; k < MENU_ROWS - 2; k++) { int n = menu_step(sel, +1); if (n < sel) break; sel = n; } break;
-            case IN_OK:   return sel;
-            case IN_EXIT: case IN_MENU: return -1;      // 0 v menu = zpet do hodin
-        }
-    }
-}
-
-// ------------------------------------------------------------
-// Navod (anglicky) - zobrazi se stejnym prohlizecem jako zpravy
-// ------------------------------------------------------------
-static void load_help(void) {
-    static const char *H[][2] = {
-        { "RSS READER - HOW TO USE",
-          "Reads news headlines from the internet (RSS feeds) and shows them on the PAX screen. "
-          "The feed is downloaded via an HTTP proxy, so Wi-Fi must be connected." },
-        { "SOURCE MENU",
-          "Keys 2 / 8 (or arrow up / down) move the cursor. Keys 4 / 6 (PgUp / PgDn) jump by a page. "
-          "Key 5 or the green ENTER key opens the selected source. "
-          "Key 0 or the red X key returns to the clock. "
-          "Sources are grouped by language: Czech, English and Polish." },
-        { "READING NEWS",
-          "Headlines are yellow, the article summary is white. The text scrolls slowly by itself; "
-          "at the end it waits a moment and starts again from the top." },
-        { "KEYS WHILE READING",
-          "2 / 8 (arrows): one line up / down. 4 / 6 (PgUp / PgDn): one page up / down. "
-          "After manual scrolling the automatic scrolling pauses for 8 seconds. "
-          "5 or green ENTER (space): pause / continue. "
-          "0 (Backspace): back to the source menu. "
-          "Red X (Q, Esc): exit to the clock." },
-        { "STATUS BAR",
-          "Bottom left: current time. Bottom right: key hints and how far you have read in percent. "
-          "PAUSE is shown in red while auto-scrolling is stopped." },
-        { "USB KEYBOARD",
-          "An external USB keyboard works as well: arrows, PgUp / PgDn, Enter or Space, Backspace, Esc or Q." },
-        { "TROUBLESHOOTING",
-          "\"CHYBA proxy\" means the feed could not be downloaded - check Wi-Fi and try again or pick another source. "
-          "\"zadne RSS polozky\" means the feed was empty or in an unsupported format." },
-    };
-    g_item_count = 0;
-    for (unsigned i = 0; i < sizeof(H)/sizeof(H[0]) && g_item_count < MAX_ITEMS; i++) {
-        snprintf(g_items[g_item_count].title, MAX_LEN, "%s", H[i][0]);
-        snprintf(g_items[g_item_count].description, MAX_LEN, "%s", H[i][1]);
-        g_item_count++;
-    }
-}
-
-// ------------------------------------------------------------
-// Cteni: zalomene radky, auto-rolovani, rucni rolovani
-// ------------------------------------------------------------
-#define AUTO_STEP_MS 700               // auto-rolovani: 1 radek za 0.7 s
-#define MANUAL_HOLD_MS 8000            // po rucnim rolovani pauza auto-rolovani
-#define END_HOLD_MS 4000               // na zacatku/konci seznamu chvili pockat
-
-typedef struct { char txt[TXT_COLS + 1]; unsigned short color; } row_t;
-static row_t g_rows[MAX_ROWS];
-static int g_nrows = 0;
-
-static void rows_add(const char *s, int len, unsigned short color) {
-    if (g_nrows >= MAX_ROWS) return;
-    if (len > TXT_COLS) len = TXT_COLS;
-    memcpy(g_rows[g_nrows].txt, s, len);
-    g_rows[g_nrows].txt[len] = 0;
-    g_rows[g_nrows].color = color;
-    g_nrows++;
-}
-
-// zalomeni po slovech na TXT_COLS znaku
-static void rows_wrap(const char *s, unsigned short color) {
-    while (*s == ' ') s++;
-    while (*s) {
-        int n = strlen(s);
-        if (n <= TXT_COLS) { rows_add(s, n, color); return; }
-        int cut = TXT_COLS;
-        while (cut > 0 && s[cut] != ' ') cut--;
-        if (cut == 0) cut = TXT_COLS;           // dlouhe slovo - natvrdo
-        rows_add(s, cut, color);
-        s += cut;
-        while (*s == ' ') s++;
-    }
-}
-
-static void build_rows(void) {
-    g_nrows = 0;
-    for (int i = 0; i < g_item_count; i++) {
-        rows_wrap(g_items[i].title, COLOR_YELLOW);
-        rows_wrap(g_items[i].description, COLOR_WHITE);
-        rows_add("", 0, COLOR_WHITE);           // mezera mezi zpravami
-    }
-}
-
-static void render_view(int top, int paused) {
-    memset(g_back, 0, sizeof(g_back));
-    for (int r = 0; r < VIS_ROWS && top + r < g_nrows; r++)
-        back_text(g_rows[top + r].txt, MARGIN_X, TOP_Y + r * ROW_H, g_rows[top + r].color);
-    char st[40];
-    int maxtop = g_nrows > VIS_ROWS ? g_nrows - VIS_ROWS : 0;
-    int pct = maxtop ? top * 100 / maxtop : 100;
-    snprintf(st, sizeof(st), "%s0 menu X konec %3d%%", paused ? "PAUZA " : "", pct);
-    draw_status(st, paused ? COLOR_RED : COLOR_GREEN);
-    back_flush();
-}
-
-// vraci IN_MENU nebo IN_EXIT
-int start_scrolling(void)
-{
-    build_rows();
-    printf("[INFO] radku: %d, viditelnych: %d\n", g_nrows, VIS_ROWS); FL();
-    input_drain();
-
-    int maxtop = g_nrows > VIS_ROWS ? g_nrows - VIS_ROWS : 0;
-    int top = 0, paused = 0;
-    long next_auto = now_ms() + END_HOLD_MS;      // nejdriv chvili nechat prvni stranku
-
-    for (;;) {
-        render_view(top, paused);
-        long t = now_ms();
-        int wait = paused ? 1000 : (int)(next_auto - t);
-        if (wait < 0) wait = 0;
-        if (wait > 1000) wait = 1000;             // hodiny ve stavovem radku
-        int in = input_wait(wait);
-        t = now_ms();
-
-        switch (in) {
-            case IN_EXIT: case IN_MENU: return in;
-            case IN_UP:   if (top > 0) top--;                  next_auto = t + MANUAL_HOLD_MS; break;
-            case IN_DOWN: if (top < maxtop) top++;             next_auto = t + MANUAL_HOLD_MS; break;
-            case IN_PGUP: top -= VIS_ROWS - 1; if (top < 0) top = 0;          next_auto = t + MANUAL_HOLD_MS; break;
-            case IN_PGDN: top += VIS_ROWS - 1; if (top > maxtop) top = maxtop; next_auto = t + MANUAL_HOLD_MS; break;
-            case IN_OK:   paused = !paused; next_auto = t + AUTO_STEP_MS; break;
-            default:
-                if (!paused && t >= next_auto) {
-                    if (top < maxtop) { top++; next_auto = t + (top == maxtop ? END_HOLD_MS : AUTO_STEP_MS); }
-                    else { top = 0; next_auto = t + END_HOLD_MS; }   // znovu od zacatku
-                }
-        }
-    }
-}
-
-// ------------------------------------------------------------
-void _init(void)
-{
-    printf("[START] RSS ctecka (menu zdroju, ROT270)\n"); FL();
-
-    // stejne jako HODINy: jadro drzi MISTNI cas (jako firmware PAX) -> bez prepoctu
-    setenv("TZ", "UTC0", 1);
-    tzset();
-
-    if (fb_init() != 0) return;
-    input_open_all();
-
-    int sel = 2;                                    // Spectristi
-    for (;;) {
-        int r = source_menu(sel);
-        if (r < 0) break;
-        sel = r;
-
-        if (!strcmp(FEEDS[sel].url, FEED_HELP)) {
-            load_help();
-            if (start_scrolling() == IN_EXIT) break;
-            continue;
-        }
-
-        char msg[48];
-        snprintf(msg, sizeof(msg), "%s", FEEDS[sel].name);
-        show_message("Stahuji RSS pres proxy...", msg, COLOR_WHITE);
-        if (download_rss_via_proxy(FEEDS[sel].url, RSS_FILE) != 0) {
-            show_message("CHYBA proxy nebo stahovani!", msg, COLOR_RED);
-            sleep(3);
-            continue;
-        }
-        show_message("RSS OK - parsuje se...", msg, COLOR_GREEN);
-        parse_rss_titles(RSS_FILE);
-        if (g_item_count == 0) {
-            show_message("CHYBA: zadne RSS polozky.", msg, COLOR_RED);
-            sleep(3);
-            continue;
-        }
-        if (start_scrolling() == IN_EXIT) break;
-    }
-
-    input_close_all();
-    printf("[OK] Ukoncuji program.\n"); FL();
-}
-
-int main() {
-    _init();
-    if (fb_ptr) munmap(fb_ptr, finfo.line_length * vinfo.yres);
-    if (fbfd >= 0) close(fbfd);
-    return 0;
-}
+#include "rss_ui.inc"

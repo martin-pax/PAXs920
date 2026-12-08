@@ -19,7 +19,7 @@ and historical versions of each application.
 | [GameBoy-PAX](GameBoy-PAX/) | Game Boy / Color / Advance | working (libretro frontend: gpSP + gnuboy + Gambatte) |
 | [C64-PAX](C64-PAX/) | Commodore 64 | in progress (floooh/chips + Frodo; picture on host) |
 | [SEGA-PAX](SEGA-PAX/) | Mega Drive / Genesis | picture works (PicoDrive); sound pending |
-| [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | in progress (Faux86, tiny386, 8086tiny) |
+| [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | tiny386 runs Win 3.1 with absolute mouse (VBADOS); Faux86, 8086tiny |
 | [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |
 
@@ -31,14 +31,15 @@ and historical versions of each application.
 | [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio (minimp3), skinned display |
 | [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio |
 | [Rockbox-PAX](Rockbox-PAX/) | Rockbox (SDL build) port experiment — launch script + notes |
-| [Teletext-PAX](Teletext-PAX/) | Czech TV teletext viewer (stb_image) |
-| [textCZ-RSS-PAX](textCZ-RSS-PAX/) | Czech RSS reader + ham DX‑cluster viewer |
+| [Teletext-PAX](Teletext-PAX/) | Czech TV teletext viewer — direct HTTPS + on‑device WebP, touch links, swipes |
+| [textCZ-RSS-PAX](textCZ-RSS-PAX/) | RSS reader (HTTPS, diacritic fonts, touch, text browser) + ham DX‑cluster viewer |
 | [FotoFrame-PAX](FotoFrame-PAX/) | Photo frame + image/SVG→framebuffer tools + ZX `.scr` viewer + tiny terminal |
 | [SDR-PAX](SDR-PAX/) | SDR receiver remote display front‑end |
 | [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
 | [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
 
-| [AirRadar-PAX](AirRadar-PAX/) | Live flight radar over HTTPS on the terminal |
+| [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay |
+| [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) |
 | [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) |
 | [DOOM-PAX](DOOM-PAX/) | DOOM (fbdoom) on PAX + the "Hrdzavý zajac" game launchers |
 
@@ -55,7 +56,8 @@ open, generous spirit.
 
 Thanks also to the authors of the upstream emulator cores this project builds on
 (UnrealSpeccy Portable, gpSP, gnuboy, Gambatte, floooh/chips, Frodo, Faux86,
-tiny386, 8086tiny, PicoDrive, and others) — credited in each project's README.
+tiny386, 8086tiny, PicoDrive, and others), BTstack, Mbed‑TLS, simplewebp, stb_image,
+VBADOS, and the open data of adsb.fi, CHMU and Czech Television — credited in each project's README.
 
 _(Want your name or handle here? Send it and it goes in.)_
 

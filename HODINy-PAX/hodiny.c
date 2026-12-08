@@ -1261,7 +1261,7 @@ void draw_menu_screen(color_t *buffer,color_t text_color,int page) {
         draw_text(buffer,10,140," (4) SSH server",    red);
         draw_text(buffer,10,150," (5) telnet ROOT",  red);
         draw_text(buffer,10,160," (6) C64 emulator",  text_color);
-        draw_text(buffer,10,170," (7) free slot",    text_color);
+        draw_text(buffer,10,170," (7) RADAR plane/meteo", text_color);
         draw_text(buffer,10,180," (8) free slot",    text_color);
         draw_text(buffer,10,190," (9) free slot",    text_color);
         draw_text(buffer,10,200," (0) The End",      text_color);
@@ -1346,6 +1346,39 @@ int _init(void) {
             execl("/data/app/MAINAPP/su/loader", "loader", (char *)0);
             _exit(127);
         }
+    }
+
+    // Automaticky test (bez obsluhy): kdyz existuje /data/app/MAINAPP/autobt.flag,
+    // spusti JEDNOU za boot patch.so v rezimu bez obrazovky (BT test). Pojistky
+    // proti smycce: flag se smaze a /tmp/.autobt_done zajisti max. 1 beh na boot.
+    if (access("/data/app/MAINAPP/autobt.flag", F_OK) == 0 &&
+        access("/tmp/.autobt_done", F_OK) != 0) {
+        int t1 = open("/tmp/.autobt_done", O_WRONLY | O_CREAT, 0644); if (t1 >= 0) close(t1);
+        unlink("/data/app/MAINAPP/autobt.flag");
+        int t2 = open("/tmp/.autobt_run", O_WRONLY | O_CREAT, 0666); if (t2 >= 0) close(t2);
+        launch_single_module("patch.so");   // po skonceni Loader znovu spusti hodiny
+    }
+
+    // Obecny automaticky test: autorun.flag obsahuje jmeno modulu (napr. "so/rss.so"),
+    // spusti se JEDNOU za boot (flag se smaze), modul si pozna svuj testovaci rezim sam.
+    if (access("/data/app/MAINAPP/autorun.flag", F_OK) == 0 &&
+        access("/tmp/.autorun_done", F_OK) != 0) {
+        char mod[64] = "";
+        FILE *af = fopen("/data/app/MAINAPP/autorun.flag", "r");
+        if (af) { if (fgets(mod, sizeof(mod), af)) { char *e = strpbrk(mod, "\r\n "); if (e) *e = 0; } fclose(af); }
+        int t1 = open("/tmp/.autorun_done", O_WRONLY | O_CREAT, 0644); if (t1 >= 0) close(t1);
+        unlink("/data/app/MAINAPP/autorun.flag");
+        if (mod[0] && !strstr(mod, "..")) launch_single_module(mod);
+    }
+
+    // Bluetooth autostart (patch.so menu 6 -> 9): kdyz existuje btauto.flag,
+    // spusti JEDNOU za boot patch.so, ten bez obrazovky nastartuje BTstack
+    // (sparovana klavesnice/mys/joystick) a vrati se zpet do hodin.
+    if (access("/data/app/MAINAPP/btauto.flag", F_OK) == 0 &&
+        access("/tmp/.btauto_done", F_OK) != 0) {
+        int t1 = open("/tmp/.btauto_done", O_WRONLY | O_CREAT, 0644); if (t1 >= 0) close(t1);
+        int t2 = open("/tmp/.btauto_run", O_WRONLY | O_CREAT, 0666); if (t2 >= 0) close(t2);
+        launch_single_module("patch.so");   // po skonceni Loader znovu spusti hodiny
     }
 
     int fb_fd = -1;
@@ -1473,7 +1506,7 @@ int _init(void) {
                     launch_single_module("so/wifiprinter.so");
                 }
                         if (menu_page == 4) {
-                    launch_single_module("so/free7.so");
+                    launch_single_module("so/radar.so");     // radar letadel + meteo CHMU (AI/radar)
                 }
             }
       

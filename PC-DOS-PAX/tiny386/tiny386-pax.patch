@@ -12,6 +12,213 @@ index 5b43ed4..ea85557 100644
      s->opl = OPLCreate (3579545, s->freq);
      if (!s->opl) {
          free(s);
+diff --git a/i386.c b/i386.c
+index 5c66097..c7ca4bd 100644
+--- a/i386.c
++++ b/i386.c
+@@ -3404,10 +3404,20 @@ static bool check_ioperm(CPUI386 *cpu, int port, int bit)
+ 	TRY(check_ioperm(cpu, port, 16)); \
+ 	sa(a, cpu->cb.io_read16(cpu->cb.io, port));
+ 
++/* PAX: VMware "backdoor" (port 0x5658, EAX = 'VMXh') - vmmouse s absolutnimi souradnicemi
++   pro ovladac VBADOS (VBMOUSE). Funguje z libovolne urovne opravneni, jako u VMware. */
++void (*cpui386_vmport)(uint32_t *regs);
+ #define INd(a, b, la, sa, lb, sb) \
+ 	int port = lb(b); \
++	if (port == 0x5658 && lreg32(0) == 0x564D5868 && cpui386_vmport) { \
++		uint32_t vr[8]; \
++		for (int vi = 0; vi < 8; vi++) vr[vi] = lreg32(vi); \
++		cpui386_vmport(vr); \
++		for (int vi = 0; vi < 8; vi++) sreg32(vi, vr[vi]); \
++	} else { \
+ 	TRY(check_ioperm(cpu, port, 32)); \
+-	sa(a, cpu->cb.io_read32(cpu->cb.io, port));
++	sa(a, cpu->cb.io_read32(cpu->cb.io, port)); \
++	}
+ 
+ #define OUTb(a, b, la, sa, lb, sb) \
+ 	int port = la(a); \
+@@ -5121,14 +5131,39 @@ static bool pmret(CPUI386 *cpu, bool opsz16, int off, bool isiret)
+ 	return true;
+ }
+ 
++// PAX: preruseni, jehoz doruceni skoncilo vyjimkou (napr. #PF na zasobniku ve Windows 386 enhanced).
++// Puvodne cpu_abort; ted se vyjimka doruci OS jako na skutecnem CPU a preruseni se doruci pozdeji.
++static int pend_irq = -1;
++static int deliver_hw_irq(CPUI386 *cpu, int no)
++{
++	cpu->ip = cpu->next_ip;
++	if (call_isr(cpu, no, false, 1))
++		return 1;
++	pend_irq = no;                          /* PIC uz ho potvrdil -> zopakovat po obsluze vyjimky */
++	bool pusherr = false;
++	switch (cpu->excno) {
++	case EX_DF: case EX_TS: case EX_NP: case EX_SS: case EX_GP: case EX_PF:
++		pusherr = true;
++	}
++	cpu->next_ip = cpu->ip;
++	if (!call_isr(cpu, cpu->excno, pusherr, 1)) {
++		dolog("@ irq %d: vyjimka %d pri doruceni a jeji obsluha selhala\n", no, cpu->excno);
++		cpu_abort(cpu, -1);
++	}
++	return 0;
++}
++
+ void cpui386_step(CPUI386 *cpu, int stepcount)
+ {
+-	if ((cpu->flags & IF) && cpu->intr) {
++	if ((cpu->flags & IF) && pend_irq >= 0) {
++		int no = pend_irq; pend_irq = -1;
++		cpu->halt = false;
++		if (!deliver_hw_irq(cpu, no)) return;
++	} else if ((cpu->flags & IF) && cpu->intr) {
+ 		cpu->intr = false;
+ 		cpu->halt = false;
+ 		int no = cpu->cb.pic_read_irq(cpu->cb.pic);
+-		cpu->ip = cpu->next_ip;
+-		TRY1(call_isr(cpu, no, false, 1));
++		if (!deliver_hw_irq(cpu, no)) return;
+ 	}
+ 
+ 	if (cpu->halt) {
+diff --git a/i386.h b/i386.h
+index 859773b..77560ed 100644
+--- a/i386.h
++++ b/i386.h
+@@ -91,4 +91,6 @@ void cpu_abort(CPUI386 *cpu, int code);
+ #undef sword
+ #endif
+ 
++/* PAX: VMware backdoor (port 0x5658), regs = EAX ECX EDX EBX ESP EBP ESI EDI */
++extern void (*cpui386_vmport)(uint32_t *regs);
+ #endif /* I386_H */
+diff --git a/i8042.c b/i8042.c
+index de5b136..93f977d 100644
+--- a/i8042.c
++++ b/i8042.c
+@@ -471,6 +471,7 @@ struct PS2MouseState {
+     int mouse_dy;
+     int mouse_dz;
+     uint8_t mouse_buttons;
++    uint8_t btn_dirty;          /* PAX: zmena tlacitek ceka na odeslani (male pakety) */
+ };
+ 
+ void ps2_queue(void *opaque, int b)
+@@ -695,6 +696,10 @@ void ps2_keyboard_set_translation(void *opaque, int mode)
+     s->translate = mode;
+ }
+ 
++/* PAX: male pakety (|d| <= ps2_mouse_maxstep), dalsi az po precteni predchoziho
++   -> Windows 3.x nezrychluje (prah MouseThreshold1 = 2) a pohyb je linearni. 0 = puvodni chovani. */
++int ps2_mouse_maxstep = 0;
++
+ static void ps2_mouse_send_packet(PS2MouseState *s)
+ {
+     unsigned int b;
+@@ -703,6 +708,21 @@ static void ps2_mouse_send_packet(PS2MouseState *s)
+     dx1 = s->mouse_dx;
+     dy1 = s->mouse_dy;
+     dz1 = s->mouse_dz;
++    int cx = 0, cy = 0;                     /* kolik pohybu paket skutecne "spotrebuje" */
++    if (ps2_mouse_maxstep > 0) {
++        int m = ps2_mouse_maxstep;
++        if (dx1 > m) dx1 = m; else if (dx1 < -m) dx1 = -m;
++        if (dy1 > m) dy1 = m; else if (dy1 < -m) dy1 = -m;
++    } else if (ps2_mouse_maxstep < 0) {
++        /* kompenzace zrychleni Windows 3.x (MouseSpeed=1, prah 2): slozka > 2 se zdvojnasobi.
++           Velky pohyb poslat poloviny (>= 3 -> Windows zdvojnasobi zpet), zbytek <= 2 primo. */
++        int a = dx1 < 0 ? -dx1 : dx1, sg = dx1 < 0 ? -1 : 1;
++        if (a >= 6){ int h = a / 2; if (h > 127) h = 127; dx1 = sg * h; cx = sg * 2 * h; }
++        else { int r = a > 2 ? 2 : a; dx1 = sg * r; cx = dx1; }
++        a = dy1 < 0 ? -dy1 : dy1; sg = dy1 < 0 ? -1 : 1;
++        if (a >= 6){ int h = a / 2; if (h > 127) h = 127; dy1 = sg * h; cy = sg * 2 * h; }
++        else { int r = a > 2 ? 2 : a; dy1 = sg * r; cy = dy1; }
++    }
+     /* XXX: increase range to 8 bits ? */
+     if (dx1 > 127)
+         dx1 = 127;
+@@ -738,11 +758,40 @@ static void ps2_mouse_send_packet(PS2MouseState *s)
+     }
+ 
+     /* update deltas */
++    if (ps2_mouse_maxstep < 0){ s->mouse_dx -= cx; s->mouse_dy -= cy; }
++    else {
+     s->mouse_dx -= dx1;
+     s->mouse_dy -= dy1;
++    }
+     s->mouse_dz -= dz1;
+ }
+ 
++/* poslat dalsi maly paket, kdyz je fronta prazdna (volat casto z hlavni smycky) */
++void ps2_mouse_pump(PS2MouseState *s)
++{
++    if (!s || !(s->mouse_status & MOUSE_STATUS_ENABLED) || (s->mouse_status & MOUSE_STATUS_REMOTE))
++        return;
++    if (ps2_mouse_maxstep >= 0 ? s->common.queue.count != 0 : s->common.queue.count >= (PS2_QUEUE_SIZE - 16))
++        return;
++    if (s->mouse_dx == 0 && s->mouse_dy == 0 && s->mouse_dz == 0 && !s->btn_dirty)
++        return;
++    s->btn_dirty = 0;
++    ps2_mouse_send_packet(s);
++}
++
++/* PAX: prazdny paket = preruseni IRQ12, aby ovladac VBMOUSE precetl data vmmouse (jako QEMU) */
++void ps2_mouse_fake_event(PS2MouseState *s)
++{
++    if (!s || !(s->mouse_status & MOUSE_STATUS_ENABLED) || (s->mouse_status & MOUSE_STATUS_REMOTE))
++        return;
++    if (s->common.queue.count >= (PS2_QUEUE_SIZE - 16))
++        return;
++    int dx = s->mouse_dx, dy = s->mouse_dy, dz = s->mouse_dz;
++    s->mouse_dx = s->mouse_dy = s->mouse_dz = 0;
++    ps2_mouse_send_packet(s);
++    s->mouse_dx = dx; s->mouse_dy = dy; s->mouse_dz = dz;
++}
++
+ void ps2_mouse_event(PS2MouseState *s,
+                      int dx, int dy, int dz, int buttons_state)
+ {
+@@ -759,6 +808,26 @@ void ps2_mouse_event(PS2MouseState *s,
+         return;
+     s->mouse_buttons = buttons_state;
+ 
++    if (ps2_mouse_maxstep < 0) {
++        /* pakety hned (pocet je diky polovinam maly); zbytek kdyz je plna fronta posle ps2_mouse_pump */
++        s->btn_dirty = 1;
++        int guard = 64;
++        while ((s->mouse_dx || s->mouse_dy || s->mouse_dz || s->btn_dirty) && guard-- &&
++               s->common.queue.count < (PS2_QUEUE_SIZE - 16)){
++            s->btn_dirty = 0;
++            ps2_mouse_send_packet(s);
++        }
++        return;
++    }
++    if (ps2_mouse_maxstep > 0) {
++        s->btn_dirty = 1;       /* sem se dostane jen pri pohybu nebo zmene tlacitek */
++        /* nejvys par set bodu zpozdeni, at se kurzor nevlece za mysi */
++        int lim = 400;
++        if (s->mouse_dx > lim) s->mouse_dx = lim; else if (s->mouse_dx < -lim) s->mouse_dx = -lim;
++        if (s->mouse_dy > lim) s->mouse_dy = lim; else if (s->mouse_dy < -lim) s->mouse_dy = -lim;
++        ps2_mouse_pump(s);
++        return;
++    }
+     if (!(s->mouse_status & MOUSE_STATUS_REMOTE) &&
+         (s->common.queue.count < (PS2_QUEUE_SIZE - 16))) {
+         for(;;) {
+diff --git a/i8042.h b/i8042.h
+index 7282d45..170e04a 100644
+--- a/i8042.h
++++ b/i8042.h
+@@ -13,6 +13,9 @@ void ps2_queue(void *, int b);
+ void ps2_keyboard_set_translation(void *opaque, int mode);
+ 
+ void ps2_put_keycode(PS2KbdState *s, int is_down, int keycode);
++void ps2_mouse_pump(PS2MouseState *s);
++void ps2_mouse_fake_event(PS2MouseState *s);
++extern int ps2_mouse_maxstep;
+ void ps2_mouse_event(PS2MouseState *s,
+                      int dx, int dy, int dz, int buttons_state);
+ 
 diff --git a/pc.c b/pc.c
 index f4142bd..c6f58da 100644
 --- a/pc.c

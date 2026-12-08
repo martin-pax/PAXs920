@@ -9,6 +9,9 @@
 //   - OTG USB klavesnice    : /dev/input/eventN (krome keypadu a dotyku), hotplug kazde 2 s;
 //                             pismena/cisla = ZX klavesy, Shift = CS, Ctrl/Alt = SS, sipky + PravyCtrl = joystick,
 //                             Backspace = DELETE, Esc = rychle menu. Prava k nodu: AI/root-ssh/fixinput.so.
+//   - Bluetooth klavesnice / gamepad (patch.so menu 6, /tmp/btinput.state): klavesnice jako OTG,
+//                             gamepad = joystick, tlacitka = fire, Start = ENTER, Select = rychle menu
+//   - BASIC bez hry (i menu 128K) s joystickem Kempston: smery = kurzorove klavesy (CS+5..8)
 //
 // Obraz: na vysku (vychozi) = ZX papir 256x192 zmenseny na 240x180 + pruhy borderu, pod nim klavesnice;
 //        na sirku = cely obraz 320x240 1:1, klavesnice se vysune pres spodni polovinu.
@@ -544,9 +547,66 @@ static void touch_event(const struct input_event *ev){
     }
 }
 
+// ---- Bluetooth (BTstack pax_hid_host, /tmp/btinput.state) ----
+#include "../btstack/port/pax-h4/btinput.h"
+static const uint8_t BT_HID2LINUX[0x68] = {
+      0,  0,  0,  0, 30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38,
+     50, 49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44,  2,  3,
+      4,  5,  6,  7,  8,  9, 10, 11, 28,  1, 14, 15, 57, 12, 13, 26,
+     27, 43, 43, 39, 40, 41, 51, 52, 53, 58, 59, 60, 61, 62, 63, 64,
+     65, 66, 67, 68, 87, 88, 99, 70,119,110,102,104,111,107,109,106,
+    105,108,103, 69, 98, 55, 74, 78, 96, 79, 80, 81, 75, 76, 77, 71,
+     72, 73, 82, 83, 86,127,116,117 };
+static const uint8_t BT_MOD2LINUX[8] = { 29, 42, 56, 125, 97, 54, 100, 126 };
+static btin_reader_t g_bt;
+static void otg_event(int code, int val);
+static void bt_key(int u, int down, void *x){
+    (void)x;
+    int kc = u < 0x68 ? BT_HID2LINUX[u] : (u >= 0xE0 && u <= 0xE7) ? BT_MOD2LINUX[u - 0xE0] : 0;
+    if (kc) otg_event(kc, down);
+}
+// gamepad: smery = sipky (joystick / navigace v menu), tlacitka 1-4 = fire, start = ENTER, select = menu
+static void bt_pad(void){
+    static unsigned last = 0;
+    const btin_state_t *s = g_bt.s;
+    unsigned m = 0;
+    if (s && (s->connected & BTIN_CONN_JOYSTICK)){
+        int h = s->joy_hat, x = s->joy_axis[0], y = s->joy_axis[1];
+        if (h == 7 || h == 0 || h == 1 || y < -16000) m |= 1;
+        if (h == 3 || h == 4 || h == 5 || y >  16000) m |= 2;
+        if (h == 5 || h == 6 || h == 7 || x < -16000) m |= 4;
+        if (h == 1 || h == 2 || h == 3 || x >  16000) m |= 8;
+        uint32_t b = s->joy_buttons;
+        if (b & 0x3F) m |= 16;                                          // fire
+        if (b & ((1u << 7) | (1u << 9) | (1u << 11))) m |= 32;          // start
+        if (b & ((1u << 6) | (1u << 8) | (1u << 10))) m |= 64;          // select
+    }
+    unsigned ch = m ^ last; last = m;
+    static const int K[7] = { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_RIGHTCTRL, KEY_ENTER, KEY_ESC };
+    for (int i = 0; i < 7; i++) if (ch & (1u << i)){
+        int code = K[i], v = (m >> i) & 1;
+        if (g_menu_mode && code == KEY_RIGHTCTRL) code = KEY_ENTER;      // v menu fire = potvrdit
+        otg_event(code, v);
+    }
+}
+static void bt_pump(void){
+    static long next = 0;
+    if (!g_bt.s){
+        struct timeval tv; gettimeofday(&tv, NULL);
+        long t = tv.tv_sec * 1000L + tv.tv_usec / 1000;
+        if (t < next) return;
+        next = t + 2000;
+        if (!btin_open(&g_bt)) return;
+        printf("[BT] pripojeno k %s\n", BTIN_PATH); FL();
+    }
+    btin_poll(&g_bt, bt_key, NULL, NULL);
+    bt_pad();
+}
+
 static void input_pump(void){
     struct input_event ev[16];
     int n;
+    bt_pump();
     if (g_kfd >= 0)
         while ((n = read(g_kfd, ev, sizeof(ev))) >= (int)sizeof(ev[0]))
             for (int i = 0; i < n / (int)sizeof(ev[0]); i++)
@@ -585,6 +645,7 @@ static int nav_next(void){
     return n;
 }
 
+static char g_game[512];        // prave nahrana hra ("" = jen BASIC)
 // Stav klaves pro jadro: vsechny zdroje + prilepene CS/SS + joystick podle typu
 static void input_apply(void){
     char keys[48]; int n = 0;
@@ -600,7 +661,14 @@ static void input_apply(void){
         if (g_jdown[b] || g_jhold[b] > 0) j |= 1 << b;
         if (g_jhold[b] > 0) g_jhold[b]--;
     }
-    if (g_joy == J_KEMPSTON) zxc_kempston(j);
+    if (g_joy == J_KEMPSTON && !g_game[0] && (j & 15)){
+        // BASIC bez hry (vc. menu 128K): smery = kurzorove klavesy CAPS SHIFT + 8/5/6/7, fire zustava Kempston
+        static const char CUR[4] = { '8', '5', '6', '7' };          // vpravo, vlevo, dolu, nahoru
+        keys[n++] = ZX_LAYOUT[K_CS]; vis[K_CS] = 1;
+        for (int b = 0; b < 4; b++) if (j & (1 << b)){ keys[n++] = CUR[b]; int i = zx_index(CUR[b]); if (i >= 0) vis[i] = 1; }
+        zxc_kempston(j & 16);
+    }
+    else if (g_joy == J_KEMPSTON) zxc_kempston(j);
     else {
         zxc_kempston(0);
         static const char *JK[J_COUNT] = {   // klavesy pro: vpravo, vlevo, dolu, nahoru, fire
@@ -999,7 +1067,7 @@ static void print_screen(void){
 }
 
 // ================= HRA =================
-static char g_game[512];        // prave nahrana hra ("" = jen BASIC)
+
 
 // Rychle menu ve hre. Vraci 1 = pokracovat, 0 = zpet do hlavniho menu.
 static int quick_menu(void){
@@ -1284,7 +1352,9 @@ int main(int argc, char **argv){
     g_kbd_show = !PORTRAIT;
     short snd[4096]; long total = 0;
     for (int f = 0; f < nf; f++){
-        if (argc > 5 && f >= nf / 2 && f < nf / 2 + 10)
+        if (argc > 5 && argv[5][0] == 'J'){                 // "Jd" = joystick dolu (test kurzoru v menu 128K)
+            if (f >= nf / 2 && f < nf / 2 + 10) joy_press(2, S_PAD); else { memset(g_jdown, 0, sizeof g_jdown); memset(g_jhold, 0, sizeof g_jhold); }
+        } else if (argc > 5 && f >= nf / 2 && f < nf / 2 + 10)
             for (const char *k = argv[5]; *k; k++) key_press(zx_index(*k), S_OTG);
         else memset(g_kdown, 0, sizeof(g_kdown));
         input_apply();
