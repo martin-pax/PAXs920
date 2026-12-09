@@ -4,10 +4,11 @@ The original 1980 Namco **Pac-Man** arcade board emulated on the **PAX S920**
 terminal: Z80 CPU, video and WSG sound, drawn straight to the framebuffer and
 played on the PIN pad.
 
-This is **PaxMan**, a port of the *PacBox* Pac-Man emulator made by
-[370network](https://github.com/370network) (the binary greets you with
-`welcome to paxman | pacbox port by 370network`). Only the ready-made binary
-exists here, no source code — this folder is a user guide.
+This is **PaxMan**, a port of the *PacBox* Pac-Man emulator made by our
+friends at [370network](https://github.com/370network) — a friendly
+collaboration between two teams hacking the same PAX hardware. Big thanks to
+them! (The game greets you with `welcome to paxman | pacbox port by 370network`.)
+This folder is the user guide for it.
 
 ## What you need
 
