@@ -29,6 +29,7 @@ and historical versions of each application.
 | Project | What it does |
 |---------|--------------|
 | [BadApple-PAX](BadApple-PAX/) | "Bad Apple!!" video + Opus sound — demo/test of display, speaker, touch screen and printer (paxdemo by our friends at paxdevs) |
+| [Telnet-PAX](Telnet-PAX/) | Network shell on port 2323 (BusyBox) — user guide; end each command with ` ;` |
 | [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) |
 | [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio (minimp3), skinned display |
 | [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio |

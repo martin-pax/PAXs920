@@ -4,6 +4,59 @@ An emulator of the **Tesla PMI-80** — a Czechoslovak single‑board training
 microcomputer from 1982 (Intel 8080A, hex keypad, 9‑digit LED display) — running
 on the **PAX S920** terminal.
 
+## What is the PMI-80?
+
+The **PMI-80** (*Personální Mikropočítač*) was a single-board training computer
+made by **Tesla Piešťany** in Czechoslovakia from 1982 — the first
+Czechoslovak microcomputer. It has an **MHB 8080A** CPU (a Tesla clone of the
+Intel 8080) at 1.111 MHz, 1 KB ROM with the monitor program, 1 KB RAM, a
+**9-digit red 7-segment LED display** and a **25-key keypad** (hex digits
+0–F plus RE, I, EX, R, BR, M, L, S and `=`). Programs were typed in as hex
+codes, or loaded from a cassette recorder.
+
+More about the machine and how to program it:
+
+* Wikipedia: <https://en.wikipedia.org/wiki/PMI-80>
+* Czech guides with programs by George Blackhead (PDF):
+  * *PMI-80 jako informační panel* — basics of the keypad and monitor and a
+    "running text" program: <https://sapi.cz/pdf/pmi-80_3.pdf>
+  * *Program „Světla" pro mikropočítač PMI-80* — a lights program with an
+    explanation: <https://sapi.cz/pdf/pmi-80_1.pdf>
+* A hardware replica built from original Tesla parts (Tomáš Pavlovič):
+  <https://github.com/TomasPavlovicPavlo/PMI-80>
+
+## User guide
+
+### Start
+
+Clock menu ([HODINy-PAX](../HODINy-PAX/)) → **page 1** → **6 — emulator PMI-80**.
+The screen shows the PMI-80 board with its LED display; the monitor program
+starts as on the real machine after a reset.
+
+### Running the built-in demo
+
+A demo program (an LED light effect showing "PMI-80") is already loaded at
+address **0400**. Start it the original way — **EX**, address, **=**:
+
+1. **yellow** — `EX` (execute)
+2. **0**, **4**, **0**, **0** — the start address `0400`
+3. **green** — `=` (run)
+
+### Keys
+
+This is a demo build: only the keys needed for the sequence above are wired.
+
+| PIN pad | PMI-80 key |
+|---------|-----------|
+| **yellow** | `EX` (execute a program) |
+| **green** | `=` (confirm) |
+| **0** | `0` |
+| **4** | `4` |
+
+The other PMI-80 keys (the rest of the hex digits, `M` to edit memory, `R`,
+`BR`, …) are not mapped yet, so you cannot type your own programs. There is
+no exit key either — restart the terminal to get back to the clock.
+
 ## How it works
 
 The frontend (`PMI.c`, with `ePMI.c`) uses the same PAX device model as the other

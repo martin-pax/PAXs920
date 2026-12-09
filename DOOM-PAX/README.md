@@ -2,6 +2,31 @@
 
 DOOM running on the **PAX S920** terminal.
 
+## User guide
+
+### Start
+
+Clock menu ([HODINy-PAX](../HODINy-PAX/)) → **page 1** → **8 — classic DOOM**.
+The game needs the WAD file `/data/app/MAINAPP/doom.wad` (see the note at the
+bottom). DOOM is drawn in landscape, so hold the terminal sideways.
+
+### Controls (PIN pad)
+
+| Key | Action |
+|-----|--------|
+| **4** | walk forward / menu up |
+| **6** | walk backward / menu down |
+| **8** | turn left |
+| **2** | turn right |
+| **yellow** | **fire** |
+| **green** or **1** | **use** — open doors, press switches |
+| **5** | Enter — confirm in the menu |
+| **3**, **7** | choose weapon 3 / 7 |
+| **F** (FUNC) | open the DOOM menu (Esc) — new game, options, load/save |
+
+There is no strafe or run key on the PIN pad. To leave DOOM, restart the
+terminal (the game has no quit key on the PIN pad).
+
 ## `paxDOOM/`
 
 A port of **fbdoom** (a framebuffer DOOM that renders straight to `/dev/fb`, no
