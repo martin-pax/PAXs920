@@ -40,7 +40,7 @@ address **0400**. Start it the original way — **EX**, address, **=**:
 
 1. **yellow** — `EX` (execute)
 2. **0**, **4**, **0**, **0** — the start address `0400`
-3. **green** — `=` (run)
+3. **green** — `=` — confirms and runs the program from address `0x0400`
 
 ### Keys
 
