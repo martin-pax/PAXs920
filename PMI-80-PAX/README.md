@@ -52,10 +52,12 @@ This is a demo build: only the keys needed for the sequence above are wired.
 | **green** | `=` (confirm) |
 | **0** | `0` |
 | **4** | `4` |
+| **red X** | quit |
 
 The other PMI-80 keys (the rest of the hex digits, `M` to edit memory, `R`,
-`BR`, …) are not mapped yet, so you cannot type your own programs. There is
-no exit key either — restart the terminal to get back to the clock.
+`BR`, …) are not mapped yet, so you cannot type your own programs.
+
+**Red X** quits the emulator.
 
 ## How it works
 

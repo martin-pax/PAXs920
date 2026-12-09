@@ -23,9 +23,9 @@ bottom). DOOM is drawn in landscape, so hold the terminal sideways.
 | **5** | Enter — confirm in the menu |
 | **3**, **7** | choose weapon 3 / 7 |
 | **F** (FUNC) | open the DOOM menu (Esc) — new game, options, load/save |
+| **red X** | quit DOOM |
 
-There is no strafe or run key on the PIN pad. To leave DOOM, restart the
-terminal (the game has no quit key on the PIN pad).
+There is no strafe or run key on the PIN pad. **Red X** quits DOOM.
 
 ## `paxDOOM/`
 
