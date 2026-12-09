@@ -22,6 +22,7 @@ and historical versions of each application.
 | [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | tiny386 runs Win 3.1 with absolute mouse (VBADOS); Faux86, 8086tiny |
 | [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |
+| [Pacman-PAX](Pacman-PAX/) | Namco Pac-Man arcade (Z80) | working — PaxMan (PacBox port by 370network); user guide, binary only |
 
 ### Apps & tools
 
