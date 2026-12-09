@@ -14,6 +14,122 @@ second one is the one in use today; the first is kept as a historical snapshot.
 
 ---
 
+## User guide
+
+### Start
+
+On the clock home screen ([HODINy-PAX](../HODINy-PAX/)) open the menu, stay on
+**page 1** and press **3 — ZX Spectrum**. The emulator opens its main menu.
+
+The on-device menus are in Czech; the English meaning is given below.
+
+### Moving around the menus
+
+| Key | Action |
+|-----|--------|
+| **2 / 8** | move up / down |
+| **4 / 6** | change the value of a `< … >` item (previous / next) |
+| **5** or **green** | select / open (on a `< … >` item: next value) |
+| **0** or **yellow** | back (one folder up in the game list) |
+| **red X** | leave the menu |
+| touch | tap a row to choose it |
+
+With an external keyboard: arrows, Enter/Space = select, Backspace = back, Esc = leave.
+
+### Main menu — `ZX SPECTRUM v0.03`
+
+| Item on screen | Meaning |
+|----------------|---------|
+| **Vybrat hru** | *Choose a game.* File list of `/data/app/MAINAPP/zx/`. Folders are shown as `[name]`; `[SD karta]` opens the folder `ZX/` on the SD card. Supported files: `.sna .z80 .szx .tap .tzx .csw .trd .scl .fdi .td0 .udi .rzx .zip`. Choose a file with **5/green** to load it. |
+| **ZX Basic (bez hry)** | *ZX BASIC (no game).* Starts the bare machine: the 128K start menu, or the `© 1982 Sinclair Research` BASIC screen in 48K mode. |
+| **Obraz: < … >** | *Screen orientation:* `vyska+klavesnice` = portrait with the on-screen ZX keyboard under the picture (default), `vyska obracene` = portrait upside down, `sirka` = landscape (full picture, keyboard on demand), `sirka obracene` = landscape upside down. The joystick directions on the PIN pad turn together with the picture. |
+| **Model: < 48K / 128K >** | Spectrum model. **128K** (default) has the AY music chip; switch to **48K** for old games that don't like the 128K. |
+| **Joystick: < … >** | What the PIN pad directions + fire send to the game: `Kempston` (default), `Sinclair 1` (keys 1–5), `Sinclair 2` (6–0), `Cursor` (5/6/7/8 + 0), `QAOP+mezera` (Q A O P + Space), `QAOP+M` (Q A O P + M). Pick the one the game asks for in its control menu. |
+| **Zvuk: < ZAP / VYP >** | Sound on / off. |
+| **Hlasitost: < 0–200 % >** | Volume, in steps of 20 %. |
+| **Konec** | Quit back to the clock. |
+
+All settings are remembered (`/data/app/MAINAPP/zx/zx.cfg`). The help lines at
+the bottom show the keys and `OTG:` — whether an external keyboard is connected.
+
+### Playing
+
+| PIN pad key | ZX Spectrum |
+|-------------|-------------|
+| **2 / 8 / 4 / 6** | joystick up / down / left / right (type chosen in the menu) |
+| **5** or **0** | fire |
+| **green** | ENTER |
+| **yellow** | SPACE |
+| **red X** | pause menu (below) |
+| **F** | show / hide the on-screen keyboard (landscape only) |
+| **alpha** | print the screen on the thermal printer |
+
+**On-screen keyboard (touch):** all 40 Spectrum keys. CAPS SHIFT and SYMBOL
+SHIFT are "sticky": tap one, then the key you want it combined with.
+
+**In BASIC with no game loaded** the directions act as cursor keys
+(CAPS SHIFT + 5/6/7/8), so you can move through the 128K start menu and
+edit BASIC lines with the PIN pad.
+
+### Pause menu — `PAUZA` (red X during a game)
+
+| Item on screen | Meaning |
+|----------------|---------|
+| **Pokracovat** | *Continue* the game. |
+| **Obraz: < … >** | Screen orientation (as in the main menu). |
+| **Klavesnice: ukazat / schovat** | *Keyboard: show / hide* the on-screen keyboard (landscape; in portrait it is always shown). |
+| **Kazeta: PLAY / STOP / (neni)** | *Tape:* start / stop the loaded tape (`(neni)` = no tape). Use it for multi-load games that wait for the next part. |
+| **Ulozit stav** | *Save state* — a snapshot of the running game to `zx/save/<game>.sna`. |
+| **Nahrat stav** | *Load state* — go back to the saved snapshot of this game. |
+| **Joystick: < … >** | Joystick type (as in the main menu). |
+| **Reset** | Reset the Spectrum. |
+| **Tisk obrazovky: < 1:1 / 1,5x / 2x otoceny >** | *Print the screen* on the thermal printer; **4/6** choose the size (1:1, 1.5×, 2× rotated), **5/green** prints. |
+| **Konec hry** | *Quit the game* back to the main menu (red X does the same). |
+
+### External keyboard (USB or Bluetooth)
+
+A real keyboard makes BASIC and text adventures much easier. **It has to be
+enabled first in the `patch` menu**, otherwise the emulator does not see it:
+
+1. Clock menu → **page 4**, key **3 — ROOT patch/status**.
+2. If the status screen does not show the terminal as patched yet: **(1) Patch terminal (root)**.
+3. **USB keyboard** (OTG cable): **(5) Connect OTG keyboard** — the `OTG keyb:`
+   line turns green.
+   **Bluetooth keyboard:** **(6) Bluetooth / Dock** → **(1) Pair new kbd / mouse**
+   the first time, later just **(2) Connect / test devices**.
+4. Go back (red X) and start the ZX Spectrum. The `OTG:` line in its main menu
+   shows the keyboard; it is also picked up when plugged in later.
+
+| PC keyboard | ZX Spectrum |
+|-------------|-------------|
+| letters, digits, Enter, Space | the same keys |
+| Shift | CAPS SHIFT |
+| Ctrl / Alt | SYMBOL SHIFT |
+| Backspace | DELETE (CAPS SHIFT + 0) |
+| arrows + Right Ctrl (or Insert) | joystick + fire |
+| Esc / F1 | pause menu |
+| PrtSc / F12 | print the screen |
+
+A Bluetooth **gamepad** works too: stick/d-pad = joystick, buttons = fire,
+Start = ENTER, Select = pause menu.
+
+### Games
+
+Copy games to `/data/app/MAINAPP/zx/` (see *Install* below), or to the folder
+`ZX/` on the SD card and open them via `[SD karta]`. Games are not included in
+this repository.
+
+### Learning the ZX Spectrum
+
+The original Sinclair manuals are online at World of Spectrum:
+
+* **ZX Spectrum 48K** — *Sinclair ZX Spectrum BASIC Programming* (Steven Vickers):
+  <https://worldofspectrum.org/ZXBasicManual/>
+* **ZX Spectrum 128K** — *ZX Spectrum 128 Introductory Manual*:
+  <https://worldofspectrum.org/ZXSpectrum128Manual/>
+
+---
+
 ## Generations
 
 | Gen | Folder | Date | Z80 core | Sound | Status |
