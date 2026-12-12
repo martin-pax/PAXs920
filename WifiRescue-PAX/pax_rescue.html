@@ -18,7 +18,7 @@
  #bar>div{height:100%;width:0;background:var(--accent);transition:width .15s}
  #log{white-space:pre-wrap;font:12px/1.45 ui-monospace,Consolas,monospace;background:#0b0f18;border-radius:8px;padding:12px;height:220px;overflow:auto;color:#c7d3e6}
  .st{font-weight:600} .st.ok{color:var(--ok)} .st.err{color:var(--err)} .st.run{color:var(--accent)}
- .warn{color:#f1c40f}
+ .warn{color:#f1c40f} .mut{color:#6b7a94}
  code{background:#0b0f18;padding:1px 6px;border-radius:5px}
 </style>
 </head>
@@ -92,6 +92,7 @@ async function rdExact(n, timeoutMs=9000){
 function wireId(s){return (s.charCodeAt(0))|(s.charCodeAt(1)<<8)|(s.charCodeAt(2)<<16)|(s.charCodeAt(3)<<24);}
 const ID={CNXN:wireId("CNXN"),AUTH:wireId("AUTH"),OPEN:wireId("OPEN"),OKAY:wireId("OKAY"),CLSE:wireId("CLSE"),WRTE:wireId("WRTE")};
 const IDNAME={}; for(const k in ID) IDNAME[ID[k]>>>0]=k;
+function cmdName(c){return IDNAME[c>>>0]||('0x'+(c>>>0).toString(16));}
 function u32(v){v=v>>>0;return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255]);}
 function checksum(data){let s=0;for(let i=0;i<data.length;i++)s=(s+data[i])>>>0;return s;}
 async function sendMsg(cmd,arg0,arg1,data){
@@ -100,6 +101,7 @@ async function sendMsg(cmd,arg0,arg1,data){
  const hdr=new Uint8Array(24);
  hdr.set(u32(cc),0); hdr.set(u32(arg0),4); hdr.set(u32(arg1),8);
  hdr.set(u32(data.length),12); hdr.set(u32(checksum(data)),16); hdr.set(u32((cc^0xFFFFFFFF)>>>0),20);
+ if(DEBUG) log("  TX "+cmdName(cc)+" a0="+(arg0>>>0)+" a1="+(arg1>>>0)+" len="+data.length+(data.length?" ["+hexs(data,12)+(data.length>12?" …":"")+"]":""),"mut");
  await wr(hdr); if(data.length) await wr(data);
 }
 async function readMsg(){
@@ -107,29 +109,36 @@ async function readMsg(){
  const dv=new DataView(h.buffer,h.byteOffset,24);
  const cmd=dv.getUint32(0,true),arg0=dv.getUint32(4,true),arg1=dv.getUint32(8,true),dlen=dv.getUint32(12,true);
  let data=new Uint8Array(0); if(dlen>0) data=await rdExact(dlen);
+ if(DEBUG) log("  RX "+cmdName(cmd>>>0)+" a0="+(arg0>>>0)+" a1="+(arg1>>>0)+" len="+dlen+(dlen?" ["+hexs(data,12)+(dlen>12?" …":"")+"]":""),"mut");
  return {cmd:cmd>>>0,arg0,arg1,data};
 }
 
 let localId=1, remoteId=0, maxData=4096;
+let DEBUG=true;
+function hexs(u8,n){let s='';for(let i=0;i<Math.min(n,u8.length);i++)s+=(u8[i]<16?'0':'')+u8[i].toString(16)+' ';return s.trim();}
 async function adbConnect(){
  await sendMsg(ID.CNXN,0x01000000,4096,new TextEncoder().encode("host::\0"));
  for(;;){
    const m=await readMsg();
-   if(m.cmd===ID.CNXN){ maxData=Math.min(m.arg1||4096,4096)||4096; log("připojeno: "+new TextDecoder().decode(m.data).replace(/\0.*$/,""),"st ok"); return; }
+   if(m.cmd===ID.CNXN){ maxData=Math.min(m.arg1||4096,4096)||4096; log("připojeno: "+new TextDecoder().decode(m.data).replace(/\0.*$/,"")+"  (maxdata zariz.="+m.arg1+")","st ok"); return; }
    if(m.cmd===ID.AUTH){ throw new Error("zařízení vyžaduje ADB autentizaci (čekal jsem CNXN) – tento PAX by neměl"); }
  }
 }
 async function adbOpen(service){
- localId++; const lid=localId;
+ const lid=1;                                  // jako client.py: local_id=1
  await sendMsg(ID.OPEN,lid,0,new TextEncoder().encode(service+"\0"));
- for(;;){
+ let clse=0;
+ for(let i=0;i<8;i++){
    const m=await readMsg();
-   if(m.cmd===ID.OKAY && m.arg1===lid){ remoteId=m.arg0; return lid; }
-   if(m.cmd===ID.CLSE){ throw new Error("služba '"+service+"' odmítnuta zařízením"); }
+   if(m.cmd===ID.OKAY){ remoteId=m.arg0; return lid; }     // mirnejsi: beru kazdy OKAY
+   if(m.cmd===ID.CLSE){ if(++clse>=2) throw new Error("služba '"+service+"' odmítnuta (2x CLSE)"); continue; }
+   if(m.cmd===ID.WRTE){ await sendMsg(ID.OKAY,lid,m.arg0); continue; }
  }
+ throw new Error("služba '"+service+"': bez OKAY odpovedi");
 }
 // pošle WRTE a počká na OKAY (mezitím odpovídá OKAY na příchozí WRTE)
 async function streamWrite(lid, data){
+ if(DEBUG) log('  WRTE blok '+data.length+' B -> remote='+remoteId);
  await sendMsg(ID.WRTE,lid,remoteId,data);
  for(;;){
    const m=await readMsg();
