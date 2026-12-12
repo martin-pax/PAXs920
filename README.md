@@ -40,6 +40,7 @@ and historical versions of each application.
 | [SDR-PAX](SDR-PAX/) | SDR receiver remote display front‑end |
 | [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
 | [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
+| [WifiRescue-PAX](WifiRescue-PAX/) | Browser flasher (Web Serial): re-flash a bricked PAX over USB, no install |
 
 | [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay |
 | [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) |
