@@ -6,9 +6,11 @@ receipt printout.
 
 ## User guide
 
-Clock → menu page 3 → **5 ATM print**. Nothing to press: on start it generates
-an ATM‑style receipt replica (bank logo, Czech text) and prints it on the
-thermal printer, then returns. Logos are C arrays made from images with
+Clock → menu page 3 → **5 ATM print**. Nothing to press: on start it renders a
+long demo printout (logo, Czech text in proportional fonts, right‑aligned
+columns, separator lines – a joke "receipt" with obviously fictional data) and
+sends it to the thermal printer. It is a test of the printer path and the
+Czech fonts, not a real receipt. Logos are C arrays made from images with
 `logo_pythonCOLOR.py` / `logo2bwPRINT.py`.
 
 ## Sources
