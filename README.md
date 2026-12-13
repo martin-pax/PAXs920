@@ -41,6 +41,7 @@ and historical versions of each application.
 | [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
 | [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
 | [WifiRescue-PAX](WifiRescue-PAX/) | Browser flasher (Web Serial): re-flash a bricked PAX over USB, no install |
+| [VideoTEST-PAX](VideoTEST-PAX/) | MPEG‑1 video player: local files + live TV / films streamed over HTTPS (user guide) |
 
 | [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay |
 | [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) |
@@ -60,7 +61,7 @@ open, generous spirit.
 
 Thanks also to the authors of the upstream emulator cores this project builds on
 (UnrealSpeccy Portable, gpSP, gnuboy, Gambatte, floooh/chips, Frodo, Faux86,
-tiny386, 8086tiny, PicoDrive, and others), BTstack, Mbed‑TLS, simplewebp, stb_image,
+tiny386, 8086tiny, PicoDrive, and others), pl_mpeg, libmad, ESPflix, BTstack, Mbed‑TLS, simplewebp, stb_image,
 VBADOS, and the open data of adsb.fi, CHMU and Czech Television — credited in each project's README.
 
 _(Want your name or handle here? Send it and it goes in.)_

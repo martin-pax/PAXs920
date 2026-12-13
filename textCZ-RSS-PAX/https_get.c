@@ -95,16 +95,29 @@ static int wg_dns_query(struct in_addr srv, const char *host, struct in_addr *re
     close(s);
     return got;
 }
+// zalozni adresy (napr. z konfigurace aplikace), pouziji se az kdyz DNS selze
+static struct { char h[64]; struct in_addr a; } wg_fb_hosts[8]; static int wg_fb_n;
+void web_dns_fallback(const char *host, const char *ip){
+    if (wg_fb_n >= 8) return;
+    if (inet_pton(AF_INET, ip, &wg_fb_hosts[wg_fb_n].a) != 1) return;
+    snprintf(wg_fb_hosts[wg_fb_n].h, sizeof wg_fb_hosts[0].h, "%s", host); wg_fb_n++;
+}
+char web_dns_log[160];             // posledni prubeh DNS (pro ladeni)
 static int wg_resolve_host(const char *host, struct in_addr *out){
     static struct { char h[128]; struct in_addr a; } cache[16]; static int cn = 0;
     if (inet_pton(AF_INET, host, out) == 1) return 0;
     for (int i = 0; i < cn; i++) if (!strcmp(cache[i].h, host)){ *out = cache[i].a; return 0; }
-    struct in_addr srv;
-    for (int i = 0; wg_dns_server(i, &srv); i++)
-        if (wg_dns_query(srv, host, out) == 0){
+    struct in_addr srv; int lo = 0;
+    web_dns_log[0] = 0;
+    for (int i = 0; wg_dns_server(i, &srv); i++){
+        int q = wg_dns_query(srv, host, out);
+        if (lo < (int)sizeof web_dns_log - 24) lo += snprintf(web_dns_log + lo, sizeof web_dns_log - lo, "%s:%s ", inet_ntoa(srv), q ? "x" : "ok");
+        if (q == 0){
             int k = cn < 16 ? cn++ : 0; snprintf(cache[k].h, sizeof cache[k].h, "%s", host); cache[k].a = *out;
             return 0;
         }
+    }
+    for (int i = 0; i < wg_fb_n; i++) if (!strcmp(wg_fb_hosts[i].h, host)){ *out = wg_fb_hosts[i].a; return 0; }
     struct hostent *h = gethostbyname(host);                           // posledni pokus
     if (h){ memcpy(out, h->h_addr, 4); return 0; }
     return -1;
@@ -131,14 +144,19 @@ static void wg_close(wg_conn_t *c){
     c->fd = -1; c->tls = 0;
 }
 
+void (*web_trace)(const char *step) = 0;     // ladeni: volano v jednotlivych krocich spojeni
+#define WT(x) do { if (web_trace) web_trace(x); } while (0)
 static int wg_open(wg_conn_t *c, const char *host, int port, int tls, char *err, int errlen){
     memset(c, 0, sizeof *c); c->fd = -1;
+    WT("tcp");
     c->fd = wg_tcp(host, port);
+    WT("tcp done");
     if (c->fd == -2){ snprintf(err, errlen, "DNS %s", host); c->fd = -1; return -1; }
     if (c->fd < 0){ snprintf(err, errlen, "connect %s:%d errno %d", host, port, errno); return -1; }
     if (!tls) return 0;
     static int psa_ok = 0;
     if (!psa_ok){
+        WT("psa init");
         if (psa_crypto_init() != PSA_SUCCESS){ snprintf(err, errlen, "TLS init"); wg_close(c); return -1; }
         psa_ok = 1;
     }
@@ -154,11 +172,13 @@ static int wg_open(wg_conn_t *c, const char *host, int port, int tls, char *err,
         snprintf(err, errlen, "TLS setup -0x%04x", -r); wg_close(c); return -1;
     }
     mbedtls_ssl_set_bio(&c->ssl, &c->fd, wg_send_cb, wg_recv_cb, NULL);
+    WT("handshake");
     while ((r = mbedtls_ssl_handshake(&c->ssl)) != 0){
         if (r != MBEDTLS_ERR_SSL_WANT_READ && r != MBEDTLS_ERR_SSL_WANT_WRITE){
             snprintf(err, errlen, "TLS handshake -0x%04x", -r); wg_close(c); return -1;
         }
     }
+    WT("handshake done");
     return 0;
 }
 
@@ -290,6 +310,15 @@ static int wg_gunzip_file(const char *path){
     return 0;
 }
 
+// volitelne (pro WIFI update): prubeh stahovani a vypnuti automatickeho gunzipu
+void (*web_progress)(long got, long total) = 0;
+int web_no_gunzip = 0;
+int web_strict_len = 0;          // 1 = chyba, kdyz telo nesedi s Content-Length
+const char *web_extra_hdr = 0;   // pridane hlavicky, kazda zakoncena \r\n (napr. "Range: bytes=0-99\r\n")
+int web_status = 0;               // posledni HTTP status
+long web_range_total = -1;        // celkova velikost z Content-Range (odpoved 206)
+volatile int web_abort = 0;      // 1 = prerusit probihajici stahovani (napr. cervene X ve WIFI updatu)
+
 int web_get(const char *url0, const char *outfile, char *err, int errlen)
 {
     char url[1024]; snprintf(url, sizeof url, "%s", url0);
@@ -302,19 +331,21 @@ int web_get(const char *url0, const char *outfile, char *err, int errlen)
         char req[1600];
         int rl = snprintf(req, sizeof req,
             "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: " WG_UA "\r\n"
-            "Accept: */*\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n", path, host);
+            "Accept: */*\r\nAccept-Encoding: identity\r\n%sConnection: close\r\n\r\n", path, host, web_extra_hdr ? web_extra_hdr : "");
         if (wg_write(&c, req, rl) < 0){ snprintf(err, errlen, "send"); wg_close(&c); return -1; }
 
+        WT("request sent");
         static wg_rd_t rd; memset(&rd, 0, sizeof rd); rd.c = &c;
         char line[1024];
         if (wg_line(&rd, line, sizeof line) < 0){ snprintf(err, errlen, "no response"); wg_close(&c); return -1; }
-        int status = 0; sscanf(line, "HTTP/%*s %d", &status);
+        int status = 0; sscanf(line, "HTTP/%*s %d", &status); web_status = status; web_range_total = -1;
         long clen = -1; int chunked = 0, gz = 0; char loc[1024] = "";
         while (wg_line(&rd, line, sizeof line) > 0){
             if (!strncasecmp(line, "Content-Length:", 15)) clen = atol(line + 15);
             else if (!strncasecmp(line, "Content-Encoding:", 17) && (strcasestr(line, "gzip") || strcasestr(line, "deflate"))) gz = 1;
             else if (!strncasecmp(line, "Content-Type:", 13)) snprintf(web_content_type, sizeof web_content_type, "%s", line + 13);
             else if (!strncasecmp(line, "Transfer-Encoding:", 18) && strcasestr(line, "chunked")) chunked = 1;
+            else if (!strncasecmp(line, "Content-Range:", 14)){ char *sl = strrchr(line, '/'); if (sl && sl[1] != '*') web_range_total = atol(sl + 1); }
             else if (!strncasecmp(line, "Location:", 9)){ char *v = line + 9; while (*v == ' ') v++; snprintf(loc, sizeof loc, "%s", v); }
         }
         if (status >= 300 && status < 400 && loc[0]){
@@ -324,7 +355,7 @@ int web_get(const char *url0, const char *outfile, char *err, int errlen)
             snprintf(url, sizeof url, "%s", nu);
             continue;
         }
-        if (status != 200){ snprintf(err, errlen, "HTTP %d", status); wg_close(&c); return -1; }
+        if (status != 200 && status != 206){ snprintf(err, errlen, "HTTP %d", status); wg_close(&c); return -1; }
 
         FILE *f = fopen(outfile, "wb");
         if (!f){ snprintf(err, errlen, "fopen"); wg_close(&c); return -1; }
@@ -340,11 +371,15 @@ int web_get(const char *url0, const char *outfile, char *err, int errlen)
         } else {
             if (rd.pos < rd.len){ fwrite(rd.buf + rd.pos, 1, rd.len - rd.pos, f); total += rd.len - rd.pos; rd.pos = rd.len; }
             char b[4096]; int n;
-            while ((clen < 0 || total < clen) && (n = wg_read(&c, b, sizeof b)) > 0){ fwrite(b, 1, n, f); total += n; }
+            while (!web_abort && (clen < 0 || total < clen) && (n = wg_read(&c, b, sizeof b)) > 0){ fwrite(b, 1, n, f); total += n; if (web_progress) web_progress(total, clen); }
+            if (web_abort){ fclose(f); wg_close(&c); snprintf(err, errlen, "preruseno"); return -1; }
         }
+        int werr = ferror(f);
         fclose(f);
         wg_close(&c);
-        if (total > 2){                                         // gzip / zlib i bez hlavicky Content-Encoding
+        if (werr){ snprintf(err, errlen, "zapis"); return -1; }
+        if (web_strict_len && !chunked && clen >= 0 && total != clen){ snprintf(err, errlen, "neuplne %ld/%ld", total, clen); return -1; }
+        if (total > 2 && !web_no_gunzip){                                         // gzip / zlib i bez hlavicky Content-Encoding
             FILE *g = fopen(outfile, "rb"); unsigned char m[2] = {0, 0};
             if (g){ if (fread(m, 1, 2, g) != 2) m[0] = 0; fclose(g); }
             if ((m[0] == 0x1f && m[1] == 0x8b) || gz){
@@ -353,7 +388,7 @@ int web_get(const char *url0, const char *outfile, char *err, int errlen)
         }
         printf("[HTTP] %s: %ld B (%s)\n", url, total, tls ? "https" : "http"); fflush(stdout);
         snprintf(web_final_url, sizeof web_final_url, "%s", url);
-        if (total <= 0){ snprintf(err, errlen, "empty"); return -1; }
+        if (total <= 0 && !(web_strict_len && clen == 0)){ snprintf(err, errlen, "empty"); return -1; }   // prazdny soubor (Content-Length: 0) je v poradku pro WIFI update
         return 0;
     }
     snprintf(err, errlen, "too many redirects");
