@@ -11,6 +11,9 @@ and historical versions of each application.
 
 ## Projects
 
+Almost every project has an English **user guide** in its README (how to start it
+from the clock menu, keys, touch gestures, where to put files).
+
 ### Emulators
 
 | Project | System | Status |
@@ -19,9 +22,9 @@ and historical versions of each application.
 | [GameBoy-PAX](GameBoy-PAX/) | Game Boy / Color / Advance | working (libretro frontend: gpSP + gnuboy + Gambatte) |
 | [C64-PAX](C64-PAX/) | Commodore 64 | working — Frodo Lite at full speed, games playable (no sound yet); user guide |
 | [SEGA-PAX](SEGA-PAX/) | Mega Drive / Genesis | working with sound (PicoDrive); user guide |
-| [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | tiny386 runs Win 3.1 with absolute mouse (VBADOS); Faux86, 8086tiny |
-| [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
-| [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |
+| [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | tiny386 runs Win 3.1 with absolute mouse (VBADOS); Faux86, 8086tiny — user guide |
+| [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working — user guide |
+| [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) — user guide |
 | [Pacman-PAX](Pacman-PAX/) | Namco Pac-Man arcade (Z80) | working — PaxMan, PacBox port by our friends at 370network (user guide) |
 
 ### Apps & tools
@@ -30,22 +33,21 @@ and historical versions of each application.
 |---------|--------------|
 | [BadApple-PAX](BadApple-PAX/) | "Bad Apple!!" video + Opus sound — demo/test of display, speaker, touch screen and printer (paxdemo by our friends at paxdevs) |
 | [Telnet-PAX](Telnet-PAX/) | Network shell on port 2323 (BusyBox) — user guide; end each command with ` ;` |
-| [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) |
+| [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) — user guide |
 | [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio + **Winamp 2** player with real .wsz skins (libmad) — user guides |
-| [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio |
+| [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio — user guide |
 | [Rockbox-PAX](Rockbox-PAX/) | Rockbox (SDL build) port experiment — launch script + notes |
-| [Teletext-PAX](Teletext-PAX/) | Czech TV teletext viewer — direct HTTPS + on‑device WebP, touch links, swipes |
-| [textCZ-RSS-PAX](textCZ-RSS-PAX/) | RSS reader (HTTPS, diacritic fonts, touch, text browser) + ham DX‑cluster viewer |
+| [Teletext-PAX](Teletext-PAX/) | Czech TV teletext viewer — direct HTTPS + on‑device WebP, touch links, swipes — user guide |
+| [textCZ-RSS-PAX](textCZ-RSS-PAX/) | RSS reader (HTTPS, diacritic fonts, touch, text browser) + ham DX‑cluster viewer — user guide |
 | [FotoFrame-PAX](FotoFrame-PAX/) | Photo frame + image/SVG→framebuffer tools + ZX `.scr` viewer + tiny terminal |
 | [SDR-PAX](SDR-PAX/) | SDR receiver remote display front‑end |
-| [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments |
-| [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) |
+| [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments — user guide |
+| [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) — user guide |
 | [WifiRescue-PAX](WifiRescue-PAX/) | Browser flasher (Web Serial): re-flash a bricked PAX over USB, no install |
 | [VideoTEST-PAX](VideoTEST-PAX/) | MPEG‑1 video player: local files + live TV / films streamed over HTTPS (user guide) |
-
-| [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay |
-| [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) |
-| [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) |
+| [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay — user guide |
+| [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) — user guide |
+| [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) — user guide |
 | [DOOM-PAX](DOOM-PAX/) | DOOM (fbdoom) on PAX + the "Hrdzavý zajac" game launchers |
 
 _More projects (networking, root/jailbreak tooling, …) will be added as they are
