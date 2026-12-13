@@ -25,43 +25,78 @@ More about the machine and how to program it:
 * A hardware replica built from original Tesla parts (Tomáš Pavlovič):
   <https://github.com/TomasPavlovicPavlo/PMI-80>
 
-## User guide
+## User guide (new emulator `pmi80.c`, December 2026)
 
 ### Start
 
 Clock menu ([HODINy-PAX](../HODINy-PAX/)) → **page 1** → **6 — emulator PMI-80**.
-The screen shows the PMI-80 board with its LED display; the monitor program
-starts as on the real machine after a reset.
+The screen (portrait) shows the whole PMI-80 board: the 9‑digit LED display and
+the original 5×5 keypad. The monitor starts as after a reset and shows
+`uPri1-80`.
 
-### Running the built-in demo
+### Touch keypad
 
-A demo program (an LED light effect showing "PMI-80") is already loaded at
-address **0400**. Start it the original way — **EX**, address, **=**:
+Simply **tap the keys on the screen** – it works exactly like the real
+membrane keypad (RE = reset, I = interrupt, EX, R, BR, M, L, S, `=`, 0–F).
 
-1. **yellow** — `EX` (execute)
-2. **0**, **4**, **0**, **0** — the start address `0400`
-3. **green** — `=` — confirms and runs the program from address `0x0400`
+### PIN pad keys
 
-### Keys
-
-This is a demo build: only the keys needed for the sequence above are wired.
-
-| PIN pad | PMI-80 key |
-|---------|-----------|
-| **yellow** | `EX` (execute a program) |
-| **green** | `=` (confirm) |
-| **0** | `0` |
-| **4** | `4` |
+| PIN pad | PMI-80 |
+|---------|--------|
+| **0 … 9** | hex digits 0–9 |
+| **yellow** | `EX` (execute) |
+| **green** | `=` |
+| **FUNC + 0 … 5** | `A` `B` `C` `D` `E` `F` |
+| **FUNC + 6 / 7 / 8 / 9** | `R` / `M` / `RE` / `L` |
+| **FUNC + yellow** | `I` (interrupt) |
+| **FUNC + green** | `S` |
 | **red X** | quit |
 
-The other PMI-80 keys (the rest of the hex digits, `M` to edit memory, `R`,
-`BR`, …) are not mapped yet, so you cannot type your own programs.
+### Running a program
 
-**Red X** quits the emulator.
+Programs live in the EPROM socket at address **0400** (a few at **1C00** in RAM):
+
+1. **EX** (yellow)
+2. **0 4 0 0** – the start address
+3. **=** (green)
+
+`EX 1C00 =` always runs the "running text" demo in RAM (restored on every
+reset and program switch).
+
+### Gestures
+
+| Gesture | Action |
+|---------|--------|
+| **swipe up / down** | next / previous program in the socket (its name is shown big for 1.5 s) |
+| **swipe left / right** | next / previous skin |
+| tap the header (TESLA PMI‑80) | next skin |
+| **tap the TESLA logo** | help screen (short history of the PMI‑80 + controls) |
+
+### Your own programs and skins
+
+* **Programs**: binary files up to 1 KB in `/data/app/MAINAPP/pmi80/roms/` or
+  `/mnt/sdcard/pmi80/`. They load at 0400; a file name containing `1C00` or
+  `RAM` loads at 1C00. The file name is the program name.
+* **Skins**: 24‑bit BMP, 240×320, in `/data/app/MAINAPP/pmi80/skins/` or
+  `/mnt/sdcard/pmi80/`. `gen_pmi.py` draws the built‑in olive skin and can make
+  others: `python3 gen_pmi.py ferat out.bmp` (red "vampire") or `blue`.
+
+The author's build has eight classic programs built in (COSMOS, TETRIS,
+INTENSION, SPOOL, STOPKY, WHOLE EN/SK, MAZE). They are **not** redistributed
+here – `pmi_progs.h` in this repository is an empty stub.
 
 ## How it works
 
-The frontend (`PMI.c`, with `ePMI.c`) uses the same PAX device model as the other
+**New version (`pmi80.c`)**: the old frontend redrew the LED segments into the
+framebuffer on every `OUT` of the display multiplex (kHz) and was slow. Now the
+`OUT` only stores segments, lit segments are accumulated over a frame (so the
+multiplex never shows a blank digit), and the whole screen is drawn from a back
+buffer ~50×/s. The keypad matrix (column = display position 0x07–0x0F, rows
+0x10/0x20/0x40 active low) is answered on `IN 0xFA`. The skin is pre‑rendered
+by `gen_pmi.py` into `pmi_skin.h` (RGB565); the TESLA logo comes from
+`tesla_logo.png`. `PMI (puvodni pomaly).c` is the old slow version.
+
+**Old version** – the frontend (`PMI.c`, with `ePMI.c`) uses the same PAX device model as the other
 emulators here: a shared library with `_init()` as the entry point, drawing to
 `/dev/fb` and reading the PIN pad. The original PMI-80 had a membrane hex keyboard
 and LED display; here the keypad maps to the PMI-80 keys and the display/keyboard
@@ -78,6 +113,8 @@ early ZX build — the 8080 is covered by its instruction set. Built with
 * `megaROM2.h`, `megaROM_Andy.h` — bundled PMI-80 programs compiled into the build
 * `img.h`, `screens.h` — on‑screen keyboard / display bitmaps
 * `z80emu.*`, `z80*.h`, `zxem.*` — Z80/8080 CPU core and shared helpers
+* `pmi80.c`, `pmi_skin.h`, `gen_pmi.py`, `pmi_skin_preview.png`, `tesla_logo.png`,
+  `font8x8_basic.h`, `pmi_progs.h` (stub) — the new emulator
 * `runPMI80.sh` — build + upload (via `client.py`)
 
 ---
