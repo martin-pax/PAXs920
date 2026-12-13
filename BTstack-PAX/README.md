@@ -25,4 +25,24 @@ the Bluetooth chip's UART instead.
 * Started/stopped and paired from the PAX status tool (menu "Bluetooth / Dock",
   not part of this repository); autostart at boot via the clock.
 
+## User guide
+
+1. **Pair a device** (once): in the PAX status tool open *Bluetooth / Dock* and
+   start pairing (this runs `pax_hid_host` with `PAIR=1`). Put the keyboard,
+   mouse or gamepad into pairing mode. The PAX scans, lists the devices with
+   numbers and names – pick yours. A **classic keyboard** shows a PIN: type it
+   on the Bluetooth keyboard and press Enter. Mice and gamepads pair without a PIN.
+2. **Everyday use**: `pax_hid_host` starts at boot (from the clock) and connects
+   every paired device; devices that wake up later reconnect by themselves.
+   Several devices can be connected at the same time.
+3. **In the applications**: the **ZX Spectrum**, **PC / Windows 3.1**,
+   **Teletext** and **Apple (Basilisk II)** front‑ends read the keyboard /
+   mouse / gamepad directly (keys, mouse moves and buttons, joystick axes).
+4. **Forget a device**: remove its line from
+   `/data/app/MAINAPP/btstack/paired` (link keys and HID descriptors are in the
+   same folder).
+
+Connected devices are listed in `/tmp/bthid_devs`. Audio devices (headphones)
+are not supported – that would need an A2DP source with SBC encoding.
+
 `pax_hid_host.c.bak*` — development versions kept as stored.
