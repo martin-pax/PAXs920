@@ -1,5 +1,5 @@
 // Nativni test uvodni obrazovky: gcc -O2 hosttest_home.c -lm && ./a.out [epoch] [cifernik] [vystup.ppm]
-// vystup v logicke orientaci 240x320 (cifernik 0..3, viz FACE_COUNT)
+// vystup v logicke orientaci 240x320 (cifernik 0..5, viz FACE_COUNT)
 #define _init hodiny_entry
 #include "hodiny.c"
 

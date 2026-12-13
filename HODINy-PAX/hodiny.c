@@ -707,6 +707,7 @@ typedef struct {
 static hand_prof_t hp_hour, hp_min, hp_sec, hp_sub, hp_fan;
 static hand_prof_t pp_hour, pp_min, pp_hour_l, pp_min_l, pp_sec, pp_sec_tip, pp_sub;   // pilot
 static hand_prof_t gp_hour, gp_min, gp_hour_l, gp_min_l, gp_sec, gp_gmt, gp_gmt_l;    // GMT
+static hand_prof_t np_hour, np_min, np_sec;                                             // nocni
 static int hp_ready = 0;
 
 // listova (feuille) rucicka s kratkym zaoblenym koncem
@@ -817,6 +818,10 @@ static void hands_init(void) {
     prof_sec   (&gp_sec,  56, 15, 0.80f, 0.35f);
     prof_gmt   (&gp_gmt,  69,  0, 0.65f, 3.6f, 11);
     prof_inset (&gp_gmt_l, &gp_gmt, 0.9f, 59, 69);
+    // nocni: tenke tyce, tenka cervena vterinovka
+    prof_baton (&np_hour, 58, 10, 1.7f, 1.2f);
+    prof_baton (&np_min,  90, 12, 1.2f, 1.0f);
+    prof_sec   (&np_sec,  98, 20, 0.55f, 0.30f);
     prof_leaf  (&hp_sub,  19,  4, 1.8f, 0.9f);
     prof_leaf  (&hp_fan,  18,  3, 1.6f, 0.9f);
     hp_ready = 1;
@@ -1003,6 +1008,8 @@ static void draw_home_screen(color_t *buf,const struct tm *t,time_t now,const Ba
 #include "dial_pilot.h"
 #include "dial_pilotb.h"
 #include "dial_gmt.h"
+#include "dial_night.h"
+#include "dial_nightr.h"
 
 static void blit_bg(color_t *buf,const uint16_t *bg,int y0,int h) {
     for (int y = 0; y < h; y++) {
@@ -1152,12 +1159,57 @@ static void draw_gmt(color_t *buf,const struct tm *t,time_t now) {
     draw_disc(buf, cx, cy, 280, au_d, 256);
 }
 
+// nocni hodiny: cerne pozadi, tlumene svetle ruciky, cervena vterinovka
+// round = 0 obdelnikovy (dial_night.h), 1 kulaty (dial_nightr.h); geometrie oken je stejna
+static void draw_night(color_t *buf,const struct tm *t,const BatteryInfo *bat,int round) {
+    static const uint8_t hand[3] = {190, 190, 194};
+    static const uint8_t red[3]  = {200,  36,  30};
+    hands_init();
+    if (round) {
+        blit_bg(buf, &nightr_bg[0][0], NIGHTR_Y0, NIGHTR_H);
+        blit_glyph(buf, nightr_day_px, nightr_day, t->tm_wday, NIGHT_DAY_X, NIGHT_WIN_Y, 200, 36, 30);
+        blit_glyph(buf, nightr_date_px, nightr_date, t->tm_mday - 1, NIGHT_DATE_X, NIGHT_WIN_Y, 200, 36, 30);
+    } else {
+        blit_bg(buf, &night_bg[0][0], NIGHT_Y0, NIGHT_H);
+        blit_glyph(buf, night_day_px, night_day, t->tm_wday, NIGHT_DAY_X, NIGHT_WIN_Y, 200, 36, 30);
+        blit_glyph(buf, night_date_px, night_date, t->tm_mday - 1, NIGHT_DATE_X, NIGHT_WIN_Y, 200, 36, 30);
+    }
+    if (bat && bat->valid_capacity) {
+        int pct = bat->capacity_percent;
+        if (pct < 0) pct = 0;
+        if (pct > 100) pct = 100;
+        int x0 = NIGHT_BAT_X - 18, y0 = NIGHT_WIN_Y - 3;          // ikonka baterie 11x6
+        for (int x = 0; x < 11; x++) { blend_px(buf, x0 + x, y0, 150,150,154, 256); blend_px(buf, x0 + x, y0 + 6, 150,150,154, 256); }
+        for (int y = 0; y <= 6; y++) { blend_px(buf, x0, y0 + y, 150,150,154, 256); blend_px(buf, x0 + 10, y0 + y, 150,150,154, 256); }
+        blend_px(buf, x0 + 11, y0 + 2, 150,150,154, 256); blend_px(buf, x0 + 11, y0 + 4, 150,150,154, 256);
+        blend_px(buf, x0 + 11, y0 + 3, 150,150,154, 256);
+        int fill = (pct * 8 + 50) / 100;
+        int fr = pct <= 15 ? 200 : 150, fg = pct <= 15 ? 36 : 150, fb = pct <= 15 ? 30 : 154;
+        for (int x = 0; x < fill; x++)
+            for (int y = 2; y <= 4; y++) blend_px(buf, x0 + 1 + x, y0 + y, fr, fg, fb, 256);
+        blit_glyph(buf, night_pct_px, night_pct, pct, NIGHT_BAT_X + 6, NIGHT_WIN_Y, 150, 150, 154);
+    }
+    float sec  = (float)t->tm_sec + g_frac;
+    float minf = (float)t->tm_min + sec / 60.0f;
+    float hrf  = (float)(t->tm_hour % 12) + minf / 60.0f;
+    const int cx = NIGHT_CLK_X, cy = NIGHT_CLK_Y;
+    draw_aa_hand(buf, cx, cy, hrf * 30.0f, &np_hour, hand, hand, 256, 300);
+    draw_aa_hand(buf, cx, cy, minf * 6.0f, &np_min, hand, hand, 256, 300);
+    draw_disc(buf, cx, cy, 700, hand, 256);
+    draw_aa_hand(buf, cx, cy, sec * 6.0f, &np_sec, red, red, 256, 220);
+    draw_disc(buf, cx, cy, 420, red, 256);
+    draw_disc(buf, cx, cy, 160, (const uint8_t[]){20, 20, 20}, 256);
+}
+
 // -----------------------------------------------------------------------------
 // Volba ciferniku (swipe na displeji), ulozena v FACE_PATH
 // -----------------------------------------------------------------------------
-#define FACE_PATH "/data/app/MAINAPP/hodiny.face"
-#define FACE_COUNT 4      // 0 = Grand Complication, 1 = pilot cerny, 2 = pilot modry, 3 = GMT
-static int g_face = 0;
+#define FACE_PATH "/data/app/MAINAPP/hodiny.face2"   // novy soubor -> po aktualizaci start na nocnich
+#define FACE_COUNT 6      // 0 = Grand Complication, 1 = pilot cerny, 2 = pilot modry, 3 = GMT, 4 = nocni obdelnik, 5 = nocni kulate
+#define FACE_NIGHT 4
+#define FACE_NIGHT_R 5
+#define IS_NIGHT(f) ((f) == FACE_NIGHT || (f) == FACE_NIGHT_R)
+static int g_face = FACE_NIGHT;                      // vychozi = nocni hodiny
 static void face_load(void) {
     FILE *f = fopen(FACE_PATH, "r");
     if (!f) return;
@@ -1262,7 +1314,7 @@ void draw_menu_screen(color_t *buffer,color_t text_color,int page) {
         draw_text(buffer,10,150," (5) telnet ROOT",  red);
         draw_text(buffer,10,160," (6) C64 emulator",  text_color);
         draw_text(buffer,10,170," (7) RADAR plane/meteo", text_color);
-        draw_text(buffer,10,180," (8) free slot",    text_color);
+        draw_text(buffer,10,180," (8) VideoTEST",    text_color);
         draw_text(buffer,10,190," (9) free slot",    text_color);
         draw_text(buffer,10,200," (0) The End",      text_color);
         draw_text(buffer,10,220," (F) next menu page ...", blue);
@@ -1286,10 +1338,12 @@ void render_frame(color_t *buffer,int menu_page,time_t now) {
     static time_t bat_t = 0;
     if (now != bat_t) { bat_t = now; bat_ok = (read_battery_info(&bat) == 0); }
     color_t fg = (menu_page == 0) ? black : white;
+    if (menu_page == 0 && IS_NIGHT(g_face)) fg = 0x4208;   // tlumena seda na cernem
 
     if (menu_page == 0) {
-        clear_buffer(buffer,white);
-        if (g_face == 1 || g_face == 2) draw_pilot(buffer,t,bat_ok ? &bat : NULL,g_face == 2);
+        clear_buffer(buffer,IS_NIGHT(g_face) ? black : white);
+        if (IS_NIGHT(g_face)) draw_night(buffer,t,bat_ok ? &bat : NULL,g_face == FACE_NIGHT_R);
+        else if (g_face == 1 || g_face == 2) draw_pilot(buffer,t,bat_ok ? &bat : NULL,g_face == 2);
         else if (g_face == 3) draw_gmt(buffer,t,now);
         else draw_home_screen(buffer,t,now,bat_ok ? &bat : NULL);
     } else {
@@ -1491,7 +1545,7 @@ int _init(void) {
                     launch_single_module("genesis.so");
                 }
                         if (menu_page == 4) {
-                    launch_single_module("so/free8.so");
+                    launch_single_module("so/videotest.so");  // VideoTEST - hriste na video (AI/videotest)
                 }
             }
       

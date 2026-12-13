@@ -47,9 +47,13 @@ int web_get(const char *url, const char *outfile, char *err, int errlen);   // t
 #define WX_FILE   "/tmp/radar_wx.png"
 #define FETCH_MS  5000
 #define WX_MS     300000
-#define CX 119
-#define CY 120
-#define RR 117                    // polomer radaru v px
+#define RR_MAX 117                // polomer radaru na sirku (pole overlaye)
+#define ROT_PATH "/data/app/MAINAPP/radar.rot"
+// orientace: 0 na sirku, 1 na vysku (panel nahore), 2 na sirku obracene, 3 na vysku obracene
+// kreslime do logickeho bufferu LW x LH, flush() ho otoci do framebufferu
+static int g_rot = 0, LW = 320, LH = 240;
+static int CX = 119, CY = 120, RR = 117;     // stred a polomer radaru (logicke souradnice)
+static int PH = 0;                           // na vysku: vyska horniho panelu
 
 static inline void FL(void){ fflush(stdout); }
 static long now_ms(void){ struct timeval tv; gettimeofday(&tv, NULL); return tv.tv_sec * 1000L + tv.tv_usec / 1000; }
@@ -72,10 +76,10 @@ static uint16_t g_back[FB_W * FB_H];
 #define C_TEAL   RGB(0, 170, 170)
 #define C_PANEL  RGB(10, 16, 28)
 
-static inline void px(int x, int y, uint16_t c){ if ((unsigned)x < FB_W && (unsigned)y < FB_H) g_back[y * FB_W + x] = c; }
+static inline void px(int x, int y, uint16_t c){ if ((unsigned)x < (unsigned)LW && (unsigned)y < (unsigned)LH) g_back[y * LW + x] = c; }
 static inline void pxb(int x, int y, uint16_t c, int a){       // a = 0..256
-    if ((unsigned)x >= FB_W || (unsigned)y >= FB_H) return;
-    uint16_t *p = &g_back[y * FB_W + x], b = *p;
+    if ((unsigned)x >= (unsigned)LW || (unsigned)y >= (unsigned)LH) return;
+    uint16_t *p = &g_back[y * LW + x], b = *p;
     int r = (((c >> 11) & 31) * a + ((b >> 11) & 31) * (256 - a)) >> 8;
     int g = (((c >> 5) & 63) * a + ((b >> 5) & 63) * (256 - a)) >> 8;
     int bl = ((c & 31) * a + (b & 31) * (256 - a)) >> 8;
@@ -250,11 +254,11 @@ static int fetch_planes(void){
 #define WX_H 378
 static unsigned char *g_wx_img; static int g_wx_w, g_wx_h;
 static char g_wx_time[16] = "";
-static uint16_t g_wx_ov[(2 * RR + 1) * (2 * RR + 1)]; static uint8_t g_wx_a[(2 * RR + 1) * (2 * RR + 1)];
-static int g_wx_ov_range = -1, g_wx_ov_valid = 0;
+static uint16_t g_wx_ov[(2 * RR_MAX + 1) * (2 * RR_MAX + 1)]; static uint8_t g_wx_a[(2 * RR_MAX + 1) * (2 * RR_MAX + 1)];
+static int g_wx_ov_range = -1, g_wx_ov_valid = 0, g_wx_ov_rr = -1;
 static double merc_y(double lat){ return log(tan(M_PI / 4 + lat * M_PI / 360)); }
 static void wx_build_overlay(void){
-    g_wx_ov_valid = 0; g_wx_ov_range = g_range;
+    g_wx_ov_valid = 0; g_wx_ov_range = g_range; g_wx_ov_rr = RR;
     if (!g_wx_img) return;
     double my0 = merc_y(WX_LAT1), my1 = merc_y(WX_LAT0);         // horni a dolni okraj
     double kx = 111.32 * cos(g_lat * M_PI / 180), rng = RANGES[g_range];
@@ -352,11 +356,11 @@ static int ac_pos(const ac_t *a, long t, float *sx, float *sy, float *kx, float 
 static void draw_radar(long t){
     for (int i = 0; i < FB_W * FB_H; i++) g_back[i] = 0;
     // pozadi kruhu + meteo
-    if (g_wx && g_wx_ov_range != g_range) wx_build_overlay();
+    if (g_wx && (g_wx_ov_range != g_range || g_wx_ov_rr != RR)) wx_build_overlay();
     for (int y = -RR; y <= RR; y++) for (int x = -RR; x <= RR; x++){
         if (x * x + y * y > RR * RR) continue;
         int i = (y + RR) * (2 * RR + 1) + (x + RR);
-        g_back[(CY + y) * FB_W + CX + x] = C_BG;
+        g_back[(CY + y) * LW + CX + x] = C_BG;
         if (g_wx && g_wx_ov_valid && g_wx_a[i]) pxb(CX + x, CY + y, g_wx_ov[i], g_wx_a[i]);
     }
     // otaceny paprsek (sonar) se stopou
@@ -425,50 +429,104 @@ static void draw_radar(long t){
         text(F10, b2, lx, ly + 10, col);
     }
 }
+// panel: sloupec 1 (cas, misto, stav) a sloupec 2 (vybrane letadlo / napoveda);
+// na sirku pod sebou vpravo, na vysku nahore vedle sebe ("na dve pulky")
+static int g_tx0, g_ty0;                                   // poloha casu (klepnuti = otocit)
 static void draw_panel(long t){
-    int x0 = 2 * RR + 6;
-    fill(x0 - 2, 0, FB_W - x0 + 2, FB_H, C_PANEL);
     char b[64];
+    int c1x, c1y, c2x, c2y, portrait = g_rot & 1;
+    if (portrait){
+        fill(0, 0, LW, PH, C_PANEL);
+        line(LW / 2, 2, LW / 2, PH - 3, C_DGREY);
+        c1x = 4; c1y = 1; c2x = LW / 2 + 5; c2y = 2;
+    } else {
+        int x0 = 2 * RR + 6;
+        fill(x0 - 2, 0, LW - x0 + 2, LH, C_PANEL);
+        line(x0, 70, LW - 3, 70, C_DGREY);
+        c1x = x0; c1y = 1; c2x = x0; c2y = 76;
+    }
     time_t now = time(NULL); struct tm tm; localtime_r(&now, &tm);
     snprintf(b, sizeof b, "%02d:%02d:%02d", tm.tm_hour, tm.tm_min, tm.tm_sec);
-    text(F14, b, x0, 1, C_CYAN);
-    text(F10, g_place, x0, 20, C_GREY);
-    snprintf(b, sizeof b, "rozsah %d km", RANGES[g_range]); text(F10, b, x0, 32, C_WHITE);
-    text(F10, g_status, x0, 44, g_fetch_ok ? C_GREEN : C_RED);
-    if (g_wx) { snprintf(b, sizeof b, "meteo %s", g_wx_img ? g_wx_time : "..."); text(F10, b, x0, 56, C_TEAL); }
-    else text(F10, "meteo vyp", x0, 56, C_DGREY);
-    line(x0, 70, FB_W - 3, 70, C_DGREY);
+    g_tx0 = c1x; g_ty0 = c1y;
+    text(F14, b, c1x, c1y, C_CYAN);
+    text(F10, g_place, c1x, c1y + 19, C_GREY);
+    snprintf(b, sizeof b, "rozsah %d km", RANGES[g_range]); text(F10, b, c1x, c1y + 31, C_WHITE);
+    text(F10, g_status, c1x, c1y + 43, g_fetch_ok ? C_GREEN : C_RED);
+    if (g_wx) { snprintf(b, sizeof b, "meteo %s", g_wx_img ? g_wx_time : "..."); text(F10, b, c1x, c1y + 55, C_TEAL); }
+    else text(F10, "meteo vyp", c1x, c1y + 55, C_DGREY);
+    // legenda vysky: na sirku ve sloupci 2, na vysku ve sloupci 1 pod stavem
+    int lgx = portrait ? c1x : c2x, lgy = portrait ? c1y + 72 : c2y + 76;
     if (g_sel >= 0){
         ac_t *a = &g_ac[g_sel];
         float sx, sy, kx, ky; ac_pos(a, t, &sx, &sy, &kx, &ky);
-        int y = 74;
+        int x0 = c2x, y = c2y - 2;
         text(F14, a->flight[0] ? a->flight : a->hex, x0, y, C_YELLOW); y += 18;
         if (a->reg[0]){ text(F10, a->reg, x0, y, C_WHITE); y += 11; }
         if (a->type[0]){ text(F10, a->type, x0, y, C_WHITE); y += 11; }
-        if (a->desc[0]){ char d[16]; snprintf(d, sizeof d, "%.13s", a->desc); text(F10, d, x0, y, C_GREY); y += 11; }
+        if (a->desc[0]){ char d[24]; snprintf(d, sizeof d, portrait ? "%.19s" : "%.13s", a->desc); text(F10, d, x0, y, C_GREY); y += 11; }
         y += 3;
-        snprintf(b, sizeof b, "%d m", (int)(a->alt * 0.3048f)); text(F12, b, x0, y, alt_color(a->alt, a->ground)); y += 14;
-        snprintf(b, sizeof b, "FL%03d", (int)(a->alt / 100)); text(F10, b, x0, y, C_GREY); y += 12;
+        snprintf(b, sizeof b, "%d m", (int)(a->alt * 0.3048f)); text(F12, b, x0, y, alt_color(a->alt, a->ground));
+        snprintf(b, sizeof b, "FL%03d", (int)(a->alt / 100));
+        if (portrait){ text(F10, b, x0 + 62, y + 2, C_GREY); y += 14; } else { y += 14; text(F10, b, x0, y, C_GREY); y += 12; }
         snprintf(b, sizeof b, "%d km/h", (int)(a->gs * 1.852f)); text(F12, b, x0, y, C_WHITE); y += 14;
-        snprintf(b, sizeof b, "kurz %d", (int)a->track); text(F10, b, x0, y, C_GREY); y += 11;
-        snprintf(b, sizeof b, "%.1f km", sqrtf(kx * kx + ky * ky)); text(F10, b, x0, y, C_GREY); y += 11;
+        snprintf(b, sizeof b, "kurz %d", (int)a->track); text(F10, b, x0, y, C_GREY);
+        snprintf(b, sizeof b, "%.1f km", sqrtf(kx * kx + ky * ky));
+        if (portrait) text(F10, b, x0 + 56, y, C_GREY); else { y += 11; text(F10, b, x0, y, C_GREY); }
+        y += 11;
         if (a->squawk[0]){ snprintf(b, sizeof b, "sq %s", a->squawk); text(F10, b, x0, y, !strcmp(a->squawk, "7700") || !strcmp(a->squawk, "7600") || !strcmp(a->squawk, "7500") ? C_RED : C_GREY); }
+        if (!portrait) return;
     } else {
-        text(F10, "1/3 rozsah", x0, 76, C_GREY);
-        text(F10, "4/6 vyber", x0, 88, C_GREY);
-        text(F10, "ALPHA meteo", x0, 100, C_GREY);
-        text(F10, "tuk = letadlo", x0, 112, C_GREY);
-        text(F10, "X konec", x0, 124, C_GREY);
-        // legenda vysky
-        const char *L[5] = { "<1 km", "<3 km", "<6 km", "<9 km", ">9 km" }; float F[5] = { 1000, 5000, 15000, 25000, 35000 };
-        for (int i = 0; i < 5; i++){ fill(x0, 146 + i * 12, 8, 8, alt_color(F[i], 0)); text(F10, L[i], x0 + 12, 144 + i * 12, C_GREY); }
-        text(F10, "adsb.fi CHMU", x0, 226, C_DGREY);
+        text(F10, "1/3 rozsah", c2x, c2y, C_GREY);
+        text(F10, "4/6 vyber", c2x, c2y + 12, C_GREY);
+        text(F10, "ALPHA meteo", c2x, c2y + 24, C_GREY);
+        text(F10, "tuk = letadlo", c2x, c2y + 36, C_GREY);
+        text(F10, "tuk cas/8 otoc", c2x, c2y + 48, C_GREY);
+        text(F10, "X konec", c2x, c2y + 60, C_GREY);
+    }
+    const char *L[5] = { "<1 km", "<3 km", "<6 km", "<9 km", ">9 km" }; float F[5] = { 1000, 5000, 15000, 25000, 35000 };
+    if (portrait){                                          // legenda ve 2 sloupcich, at se vejde
+        for (int i = 0; i < 5; i++){ int xx = lgx + (i % 2) * 54, yy = lgy + (i / 2) * 12;
+            fill(xx, yy + 2, 8, 8, alt_color(F[i], 0)); text(F10, L[i], xx + 11, yy, C_GREY); }
+        text(F10, "adsb.fi CHMU", lgx, lgy + 38, C_DGREY);
+    } else {
+        for (int i = 0; i < 5; i++){ fill(lgx, lgy + 2 + i * 12, 8, 8, alt_color(F[i], 0)); text(F10, L[i], lgx + 12, lgy + i * 12, C_GREY); }
+        text(F10, "adsb.fi CHMU", lgx, 226, C_DGREY);
     }
 }
-static void flush(void){ if (g_fb) memcpy(g_fb, g_back, sizeof g_back); }
+static void set_rot(int r){
+    g_rot = r & 3;
+    if (g_rot & 1){ LW = 240; LH = 320; RR = 94; PH = LH - 2 * RR - 4; CX = 120; CY = PH + 2 + RR; }
+    else { LW = 320; LH = 240; RR = 117; PH = 0; CX = 119; CY = 120; }
+}
+static void rot_save(void){ FILE *f = fopen(ROT_PATH, "w"); if (f){ fprintf(f, "%d\n", g_rot); fclose(f); } }
+static void rot_load(void){ FILE *f = fopen(ROT_PATH, "r"); int r = 0; if (f){ if (fscanf(f, "%d", &r) != 1) r = 0; fclose(f); } set_rot(r); }
+// logicky buffer -> fyzicky framebuffer 320x240 (rot 1: logicky horni okraj = pravy okraj fb)
+static void flush(void){
+    if (!g_fb) return;
+    if (g_rot == 0){ memcpy(g_fb, g_back, sizeof g_back); return; }
+    for (int ly = 0; ly < LH; ly++){
+        const uint16_t *src = g_back + ly * LW;
+        for (int lx = 0; lx < LW; lx++){
+            int fx, fy;
+            if (g_rot == 1){ fx = FB_W - 1 - ly; fy = lx; }
+            else if (g_rot == 2){ fx = FB_W - 1 - lx; fy = FB_H - 1 - ly; }
+            else { fx = ly; fy = FB_H - 1 - lx; }
+            g_fb[fy * FB_W + fx] = src[lx];
+        }
+    }
+}
+// fyzicky dotyk (fb souradnice) -> logicke
+static void touch_log(int fx, int fy, int *lx, int *ly){
+    switch (g_rot){
+        case 1: *lx = fy; *ly = FB_W - 1 - fx; break;
+        case 2: *lx = FB_W - 1 - fx; *ly = FB_H - 1 - fy; break;
+        case 3: *lx = FB_H - 1 - fy; *ly = fx; break;
+        default: *lx = fx; *ly = fy;
+    }
+}
 
 // ---------------- vstupy ----------------
-enum { K_NONE, K_IN, K_OUT, K_PREV, K_NEXT, K_WX, K_DESEL, K_EXIT, T_TAP, T_SWL, T_SWR };
+enum { K_NONE, K_IN, K_OUT, K_PREV, K_NEXT, K_WX, K_DESEL, K_EXIT, K_ROT, T_TAP, T_SWL, T_SWR };
 #define MAX_IN 10
 static int g_in[MAX_IN], g_nin;
 static int g_tx, g_ty, g_td, g_tp, g_tsx, g_tsy, g_tlx, g_tly, g_tmv; static long g_tst;
@@ -494,15 +552,17 @@ static int key_map(int c){
         case 5: case KEY_LEFT: return K_PREV;                       // 4
         case 7: case KEY_RIGHT: return K_NEXT;                      // 6
         case 69: case 10: case KEY_M: return K_WX;                  // ALPHA / 9
+        case 9: case KEY_R: return K_ROT;                           // 8 = otocit
         case 6: case 28: case KEY_SPACE: return K_DESEL;            // 5 / ENTER
         case 223: case KEY_ESC: case KEY_Q: return K_EXIT;
     }
     return K_NONE;
 }
 static int touch_sync(void){
-    int r = K_NONE;
-    if (g_td && !g_tp){ g_tsx = g_tlx = g_tx; g_tsy = g_tly = g_ty; g_tst = now_ms(); g_tmv = 0; }
-    else if (g_td){ if (abs(g_tx - g_tsx) > 12 || abs(g_ty - g_tsy) > 12) g_tmv = 1; g_tlx = g_tx; g_tly = g_ty; }
+    int r = K_NONE, tx, ty;
+    touch_log(g_tx, g_ty, &tx, &ty);                       // dale vse v logickych souradnicich
+    if (g_td && !g_tp){ g_tsx = g_tlx = tx; g_tsy = g_tly = ty; g_tst = now_ms(); g_tmv = 0; }
+    else if (g_td){ if (abs(tx - g_tsx) > 12 || abs(ty - g_tsy) > 12) g_tmv = 1; g_tlx = tx; g_tly = ty; }
     else if (g_tp){
         int dx = g_tlx - g_tsx, dy = g_tly - g_tsy;
         if (!g_tmv && now_ms() - g_tst < 700){ g_tap_x = g_tsx; g_tap_y = g_tsy; r = T_TAP; }
@@ -557,7 +617,7 @@ static void select_step(int dir, long t){
 // ---------------- hlavni smycka ----------------
 static void show_msg(const char *a, const char *b){
     for (int i = 0; i < FB_W * FB_H; i++) g_back[i] = C_BG;
-    text(F14, a, 10, 100, C_CYAN); if (b) text(F12, b, 10, 122, C_WHITE);
+    text(F14, a, 10, LH / 2 - 20, C_CYAN); if (b) text(F12, b, 10, LH / 2 + 2, C_WHITE);
     flush();
 }
 static int g_wait_net(void){
@@ -589,6 +649,7 @@ void radar_main(void)
     int selftest = access("/data/app/MAINAPP/radartest.flag", F_OK) == 0;
     if (selftest) unlink("/data/app/MAINAPP/radartest.flag");
     input_open();
+    rot_load();
     show_msg("RADAR letadel + meteo", "pripojuji se...");
     g_wait_net();
     if (!cfg_load()){ show_msg("RADAR", "zjistuji polohu..."); locate_by_ip(); cfg_save(); }
@@ -604,7 +665,7 @@ void radar_main(void)
         if (selftest){
             if (!g_sel_hex[0]) select_step(1, now_ms());
             if (frame == 3){
-                FILE *sf = fopen("/tmp/radar_snap.raw", "wb"); if (sf){ fwrite(g_back, 2, FB_W * FB_H, sf); fclose(sf); }
+                FILE *sf = fopen("/tmp/radar_snap.raw", "wb"); if (sf){ fwrite(g_fb, 2, FB_W * FB_H, sf); fclose(sf); }
                 FILE *lg = fopen("/tmp/radartest.log", "w");
                 if (lg){ fprintf(lg, "poloha %.4f %.4f %s\nletadel %d (%s)\nmeteo %s %dx%d valid %d\nRADARTEST: done\n", g_lat, g_lon, g_place, g_nac, g_status, g_wx_time, g_wx_w, g_wx_h, g_wx_ov_valid); fclose(lg); }
                 break;
@@ -619,8 +680,12 @@ void radar_main(void)
             case K_PREV: select_step(-1, now_ms()); break;
             case K_DESEL: g_sel_hex[0] = 0; break;
             case K_WX: g_wx = !g_wx; cfg_save(); if (g_wx) last_wx = 0; break;
+            case K_ROT: set_rot(g_rot + 1); rot_save(); break;
             case T_TAP: {
-                if (g_tap_x > 2 * RR + 4){ g_sel_hex[0] = 0; break; }               // panel = zrusit vyber
+                if (g_tap_x >= g_tx0 - 4 && g_tap_x < g_tx0 + 84 && g_tap_y >= g_ty0 - 4 && g_tap_y < g_ty0 + 22){
+                    set_rot(g_rot + 1); rot_save(); break;                          // klepnuti na cas = otocit o 90
+                }
+                if ((g_rot & 1) ? g_tap_y < PH : g_tap_x > 2 * RR + 4){ g_sel_hex[0] = 0; break; }   // panel = zrusit vyber
                 float best = 400; int bi = -1;
                 for (int i = 0; i < g_nac; i++){
                     if (g_ac[i].ground) continue;
