@@ -8,9 +8,51 @@ pad / touch / USB keyboard) wrapped around a different x86 emulator core.
 | Variant | Folder | Core | Target | Status |
 |---------|--------|------|--------|--------|
 | Faux86 | [`faux86/`](faux86/) | Faux86‑remake | PC XT, 8088/V20, CGA/EGA/VGA, PC speaker + AdLib | runs; *Digger* issue noted |
-| tiny386 | [`tiny386/`](tiny386/) | tiny386 | 386/486, VGA, IDE, SB16/AdLib, PS/2 mouse, LPT1 — DOS + Windows 3.1 | work in progress |
+| tiny386 | [`tiny386/`](tiny386/) | tiny386 | 386/486, VGA, IDE, SB16/AdLib, PS/2 mouse, LPT1 — DOS + Windows 3.1 | **works** (Windows 3.1 with absolute mouse) – user guide below |
 | 8086tiny | [`8086tiny/`](8086tiny/) | 8086tiny | 8086, text + VGA | experiments / framebuffer tests |
 | DOSBox‑Pure | *(reference only)* | schelling/dosbox-pure | — | evaluated, not ported |
+
+## User guide – 386 / Windows 3.1 (tiny386, `pc386.so`)
+
+Start: clock → menu page 4 → **2 386 WIN 3.1**.
+
+**What you need** (not included): `bios.bin` and `vgabios.bin` from the tiny386
+release in `/data/app/MAINAPP/pc386/`, and a hard‑disk image (e.g. DOS +
+Windows 3.1) on the SD card in `/mnt/sdcard/PC/` or in `/data/app/MAINAPP/pc386/`.
+Pick drive **C:** (and optionally **A:**) in the start screen with the built‑in
+file browser (it also lists the XT emulator's images in `/data/app/MAINAPP`).
+For an absolute mouse in Windows install the VBADOS driver (VBMOUSE) in the image.
+
+**Inputs – all work at the same time:**
+
+* **Touch screen = mouse**: tap = left click, long press = right click,
+  tap and immediately drag = drag with the left button. Two modes: *touchpad*
+  (relative) or *direct point*.
+* **PIN pad** – key profiles (directions turn with the screen rotation, except
+  in *DOS*):
+
+  | Profile | Keys |
+  |---------|------|
+  | **Mouse** (Windows) | 6/4/2/8 + 1/3/7/9 move the mouse, **5** left button, **0** right button, green = Enter, yellow `<` = Backspace, ALPHA = Esc |
+  | **DOS** | digits type digits, green = Enter, `<` = Backspace, ALPHA = Esc |
+  | **Arrows** (games) | 6/4/2/8 arrows, 5 Space, 1 Ctrl, 3 Alt, 7 Enter, 9 Y, 0 N |
+  | **WinKeys** | 6/4/2/8 arrows, 5 Enter, 1 Alt, 3 Tab, 7 F4, 9 Ctrl, 0 Esc |
+
+  **FUNC** shows the on‑screen keyboard (tap the keys), **red X** opens the
+  pause menu.
+* **USB‑OTG keyboard / mouse** – keys go straight to the PC; **F12** = pause menu.
+
+**Pause menu** (red X): Continue · View (whole screen 640×480 scaled, or
+**ZOOM 1:1** that follows the mouse) · Screen rotation · Touch mode · show/hide
+keyboard · Key profile · Key settings (re‑map any key) · Change A: (floppy) ·
+Re‑sync mouse · Print screen · Printer mode · Ctrl+Alt+Del · Sound (off, PC
+speaker, AdLib, Sound Blaster 16) · Volume · Quit.
+
+**Printer**: anything the PC prints to LPT1 comes out of the PAX thermal printer
+(Epson FX / ESC/P emulation; text, rotated or fitted graphics).
+
+The PAX is slow for a 386 (~1 MIPS in games); Windows 3.1 works but is
+sluggish – the emulator slows the PC clock instead of letting DOS crash.
 
 ## faux86/ — Faux86‑remake port
 
