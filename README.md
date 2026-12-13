@@ -17,8 +17,8 @@ and historical versions of each application.
 |---------|--------|--------|
 | [ZX-PAX](ZX-PAX/) | ZX Spectrum 48K/128K | working (UnrealSpeccy Portable port; older `z80emu` build kept) |
 | [GameBoy-PAX](GameBoy-PAX/) | Game Boy / Color / Advance | working (libretro frontend: gpSP + gnuboy + Gambatte) |
-| [C64-PAX](C64-PAX/) | Commodore 64 | in progress (floooh/chips + Frodo; picture on host) |
-| [SEGA-PAX](SEGA-PAX/) | Mega Drive / Genesis | picture works (PicoDrive); sound pending |
+| [C64-PAX](C64-PAX/) | Commodore 64 | working — Frodo Lite at full speed, games playable (no sound yet); user guide |
+| [SEGA-PAX](SEGA-PAX/) | Mega Drive / Genesis | working with sound (PicoDrive); user guide |
 | [PC-DOS-PAX](PC-DOS-PAX/) | x86 PC / DOS / Win 3.1 | tiny386 runs Win 3.1 with absolute mouse (VBADOS); Faux86, 8086tiny |
 | [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working |
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) |

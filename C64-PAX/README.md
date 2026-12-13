@@ -6,7 +6,43 @@ Two independent attempts at a Commodore 64 emulator for the **PAX S920** termina
 | Variant | Folder | Core | Status |
 |---------|--------|------|--------|
 | chips | [`chips/`](chips/) | floooh/chips (`systems/c64.h`) | Picture works on host (boots to `READY.`); not yet verified on device (speed at 400 MHz open). No sound yet. |
-| Frodo | [`frodo/`](frodo/) + [`frodo4/`](frodo4/) | Frodo (Apaczer/frodo4) | Builds `emulC64.so`; runs test programs on host. |
+| Frodo | [`frodo/`](frodo/) + [`frodo4/`](frodo4/) | Frodo Lite (Apaczer/frodo4) | **Works on the device**: full speed (50 fps), games playable (e.g. Arkanoid). No sound yet. **This is the one in the menu.** |
+
+## User guide (Frodo, `emulC64.so`)
+
+Start: clock → menu page 4 → **6 C64 emulator**. A game menu appears.
+
+**Games**: copy `.prg`, `.d64` or `.t64` files to `/data/app/MAINAPP/c64/`
+(not included here). The system ROMs are built in.
+
+| Key | In the menu |
+|-----|-------------|
+| **6 / 4** | move up / down (the picture is rotated 180°, like the SEGA port) |
+| **green (ENTER)** | start the selected game (it loads and RUNs automatically) |
+| last line `Klavesnice: …` + ENTER | switch keyboard mode (see below) |
+| **red X** | quit |
+
+`BASIC (bez hry)` starts the plain C64 with `READY.`.
+
+**In the game** the PIN pad is joystick port 2:
+
+| Key | Joystick |
+|-----|----------|
+| **6** | up |
+| **4** | down |
+| **2** | left |
+| **8** | right |
+| **1** | fire |
+| **red X** | back to the menu |
+
+**Keyboard** (USB‑OTG or Bluetooth): two modes, chosen in the menu –
+`PSANI` (typing, default) feeds characters into the C64 keyboard buffer, good
+for BASIC; `HRA` (game) drives the C64 key matrix with real key down/up, needed
+by games that read the keyboard directly. The emulator makes the input devices
+readable automatically when it starts.
+
+Limits: `.d64` / `.t64` loading runs at real C64 speed (can take a while), tape
+images load in real time, and there is no sound yet.
 
 ## `chips/` — floooh/chips port
 
