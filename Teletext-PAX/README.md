@@ -25,3 +25,31 @@ Build/run: `runTELETEXT.sh [push]`.
 
 Older versions kept as stored: `TELETEXT (pred_v2_proxy).c` (proxy converting WebP),
 `TELETEXT.c(oldPROX)`, `TELETEXT (ovladani z telnetu).c` (Telnet control).
+
+
+## User guide
+
+Start: clock → menu page 3 → **3 TELETEXT**. It opens the last viewed page
+(page 100 the first time) in landscape; the page and zoom mode are remembered in
+`/data/app/MAINAPP/teletext.cfg`. Needs Wi‑Fi.
+
+| Key | Action |
+|-----|--------|
+| **0 … 9** | type a 3‑digit page number (shown top left) – it opens after the 3rd digit |
+| **green (ENTER)** | next page |
+| **yellow** | previous page (while typing: delete a digit) |
+| **ALPHA** | next subpage |
+| **FUNC** | whole page scaled to the screen ↔ 1:1 with scrolling |
+| **red X** | quit |
+
+Touch:
+
+* **tap a page number** printed in the teletext → go to that page
+* tap the **left edge** = previous page, **right edge** = next page,
+  **middle** = next subpage
+* **swipe left / right** = previous / next page,
+  **swipe up / down** = next / previous subpage
+* drag = scroll (in 1:1 mode)
+
+A USB or Bluetooth keyboard also works: digits, arrows (pages / subpages),
+Enter, Backspace, Esc.
