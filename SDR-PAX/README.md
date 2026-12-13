@@ -7,4 +7,9 @@ display for an SDR (software‑defined radio) receiver.
 `FreeSans15pt8b.h` bitmap font) and reads the PIN pad for tuning/control. Build
 with `prelozit.sh`.
 
+## User guide
+
+Early test: build with `prelozit.sh`, run `SDRtest.so`; it draws the spectrum /
+control screen and reads the PIN pad. There is no slot in the clock menu yet.
+
 > Early test stage.

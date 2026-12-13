@@ -14,6 +14,18 @@ Modules:
 * `ui.c/.h` — station list / now‑playing UI
 * `minimp3.h` — public‑domain MP3 decoder
 
+## User guide
+
+The station is fixed in `audio.h` (`HOST` / `PORT` / `PATH`, a Radio Kraków
+MP3 stream). After start it connects and plays; the screen shows the station
+and stream info, refreshed every second.
+
+| Key | Action |
+|-----|--------|
+| **9** | volume up (5 % steps, up to 150 %) |
+| **8** | volume down |
+| **0** or **1** | stop and quit |
+
 Build/run: `compile_radio.sh`, `runradio.sh`.
 
 > See also [`pax_mp3radio`](../MP3Radio-PAX/) — the earlier, larger radio

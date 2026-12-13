@@ -15,5 +15,12 @@ ours to redistribute):
 * the PAX‑patched SDL 1.2 archive and prebuilt `.so`
 * test music files (copyrighted)
 
+## User guide
+
+Clock → menu page 2 → **3 RockBox** starts `rockbox.so` (if built and copied to
+the device). Music goes to `/data/app/MAINAPP/rockbox/` – the same folder the
+[Winamp player](../MP3Radio-PAX/) also plays from. Rockbox's own menus are used;
+the PIN pad acts as its buttons.
+
 This is a rough port kept mainly for reference; see `runRockbox.sh` for how it was
 started on the device.

@@ -4,6 +4,13 @@ Code for driving the **PAX S920** terminal's built‑in **thermal printer** —
 printing logos, bitmaps and text (with a Czech font), in the style of an ATM /
 receipt printout.
 
+## User guide
+
+Clock → menu page 3 → **5 ATM print**. Nothing to press: on start it generates
+an ATM‑style receipt replica (bank logo, Czech text) and prints it on the
+thermal printer, then returns. Logos are C arrays made from images with
+`logo_pythonCOLOR.py` / `logo2bwPRINT.py`.
+
 ## Sources
 
 * `ATM.c` (+ `ATMfb.c`, `ATMlcd.c`, `ATMhenry.c`, `ATM(ok).c`) — printer driver
