@@ -318,17 +318,44 @@ static int fetch_wx(void){
     return 1;
 }
 
-// ---------------- letiste ----------------
-typedef struct { const char *icao; double lat, lon; } apt_t;
-static const apt_t APT[] = {
-    {"LKPR",50.1008,14.2600},{"LKTB",49.1513,16.6944},{"LKMT",49.6963,18.1111},{"LKKV",50.2030,12.9150},
-    {"LKPD",50.0134,15.7386},{"LKVO",50.2166,14.3958},{"LKKB",50.1214,14.5436},{"LZIB",48.1702,17.2127},
-    {"LZKZ",48.6631,21.2411},{"LOWW",48.1103,16.5697},{"LOWL",48.2332,14.1875},{"EDDM",48.3538,11.7861},
-    {"EDDN",49.4987,11.0780},{"EDDP",51.4239,12.2364},{"EDDC",51.1328,13.7672},{"EDDB",52.3667,13.5033},
-    {"EPWR",51.1027,16.8858},{"EPKT",50.4743,19.0800},{"EPKK",50.0777,19.7848},{"EPWA",52.1657,20.9671},
-    {"LHBP",47.4369,19.2556},{"EDDF",50.0333,8.5706},{"LOWS",47.7933,13.0043},{"LOWG",46.9911,15.4396},
+// ---------------- letiste a mista ----------------
+// Vestavena letiste (kresli se na radaru a lze je vybrat jako stred). Dalsi mista / letiste:
+// /data/app/MAINAPP/radar_apt.txt, radek "ICAO lat lon Nazev" (ICAO = 4 znaky, nebo "-" pro misto bez letiste),
+// napr.  "LKCS 48.9464 14.4275 Ceske Budejovice"  nebo  "- 49.4 15.6 Jihlava".
+typedef struct { char icao[8]; double lat, lon; char name[28]; } apt_t;
+static const apt_t APT0[] = {
+    {"LKPR",50.1008,14.2600,"Praha Ruzyne"},{"LKKB",50.1214,14.5436,"Praha Kbely"},{"LKVO",50.2166,14.3958,"Vodochody"},
+    {"LKTB",49.1513,16.6944,"Brno Turany"},{"LKMT",49.6963,18.1111,"Ostrava Mosnov"},{"LKKV",50.2030,12.9150,"Karlovy Vary"},
+    {"LKPD",50.0134,15.7386,"Pardubice"},{"LKCS",48.9464,14.4275,"Ceske Budejovice"},{"LKNA",49.1658,16.1250,"Namest n. O."},
+    {"LKCV",49.9397,15.3817,"Caslav"},{"LKKU",49.0294,17.4397,"Kunovice"},{"LKHK",50.2533,15.8453,"Hradec Kralove"},
+    {"LKLN",49.6758,13.2747,"Plzen Line"},{"LKMH",50.5400,15.0067,"Mnichovo Hradiste"},{"LKPO",49.4258,17.4047,"Prerov"},
+    {"LZIB",48.1702,17.2127,"Bratislava"},{"LZKZ",48.6631,21.2411,"Kosice"},{"LZPP",48.6252,17.8284,"Piestany"},
+    {"LZTT",49.0736,20.2411,"Poprad"},{"LZZI",49.2315,18.6135,"Zilina"},{"LZSL",48.6378,19.1342,"Sliac"},
+    {"LOWW",48.1103,16.5697,"Viden"},{"LOWL",48.2332,14.1875,"Linec"},{"LOWS",47.7933,13.0043,"Salcburk"},
+    {"LOWG",46.9911,15.4396,"Graz"},{"LOWI",47.2602,11.3439,"Innsbruck"},
+    {"EDDM",48.3538,11.7861,"Mnichov"},{"EDDN",49.4987,11.0780,"Norimberk"},{"EDDP",51.4239,12.2364,"Lipsko"},
+    {"EDDC",51.1328,13.7672,"Drazdany"},{"EDDB",52.3667,13.5033,"Berlin"},{"EDDF",50.0333,8.5706,"Frankfurt"},
+    {"EDQD",49.9843,11.6384,"Bayreuth"},{"EDMO",48.0814,11.2831,"Oberpfaffenhofen"},
+    {"EPWR",51.1027,16.8858,"Wroclaw"},{"EPKT",50.4743,19.0800,"Katowice"},{"EPKK",50.0777,19.7848,"Krakow"},
+    {"EPWA",52.1657,20.9671,"Varsava"},{"EPPO",52.4211,16.8263,"Poznan"},{"EPRZ",50.1100,22.0190,"Rzeszow"},
+    {"LHBP",47.4369,19.2556,"Budapest"},{"LHDC",47.4889,21.6153,"Debrecin"},
 };
-#define NAPT (int)(sizeof APT / sizeof APT[0])
+#define MAXAPT 160
+static apt_t APT[MAXAPT]; static int NAPT;
+static void apt_load(void){
+    NAPT = 0;
+    for (unsigned i = 0; i < sizeof APT0 / sizeof APT0[0] && NAPT < MAXAPT; i++) APT[NAPT++] = APT0[i];
+    FILE *f = fopen("/data/app/MAINAPP/radar_apt.txt", "r"); if (!f) return;
+    char l[160];
+    while (fgets(l, sizeof l, f) && NAPT < MAXAPT){
+        apt_t a; memset(&a, 0, sizeof a); int n = 0;
+        if (l[0] == '#' || sscanf(l, "%7s %lf %lf %n", a.icao, &a.lat, &a.lon, &n) < 3) continue;
+        snprintf(a.name, sizeof a.name, "%s", l + n); a.name[strcspn(a.name, "\r\n")] = 0;
+        if (!a.name[0]) snprintf(a.name, sizeof a.name, "%s", a.icao);
+        APT[NAPT++] = a;
+    }
+    fclose(f);
+}
 
 // ---------------- vykresleni ----------------
 static int g_sel = -1;                                    // vybrane letadlo (index)
@@ -388,7 +415,7 @@ static void draw_radar(long t){
         float sx = CX + x * s, sy = CY - y * s;
         if ((sx - CX) * (sx - CX) + (sy - CY) * (sy - CY) > (RR - 6) * (RR - 6)) continue;
         fill((int)sx - 2, (int)sy - 2, 5, 5, C_TEAL);
-        if (RANGES[g_range] <= 100) text(F10, APT[i].icao, (int)sx + 4, (int)sy - 5, C_TEAL);
+        if (RANGES[g_range] <= 100 && APT[i].icao[0] != '-') text(F10, APT[i].icao, (int)sx + 4, (int)sy - 5, C_TEAL);
     }
     fill(CX - 1, CY - 1, 3, 3, C_WHITE);                   // stred = moje poloha
     // letadla
@@ -481,7 +508,7 @@ static void draw_panel(long t){
         text(F10, "ALPHA meteo", c2x, c2y + 24, C_GREY);
         text(F10, "tuk = letadlo", c2x, c2y + 36, C_GREY);
         text(F10, "tuk cas/8 otoc", c2x, c2y + 48, C_GREY);
-        text(F10, "X konec", c2x, c2y + 60, C_GREY);
+        text(F10, "7 misto  X konec", c2x, c2y + 60, C_GREY);
     }
     const char *L[5] = { "<1 km", "<3 km", "<6 km", "<9 km", ">9 km" }; float F[5] = { 1000, 5000, 15000, 25000, 35000 };
     if (portrait){                                          // legenda ve 2 sloupcich, at se vejde
@@ -526,7 +553,7 @@ static void touch_log(int fx, int fy, int *lx, int *ly){
 }
 
 // ---------------- vstupy ----------------
-enum { K_NONE, K_IN, K_OUT, K_PREV, K_NEXT, K_WX, K_DESEL, K_EXIT, K_ROT, T_TAP, T_SWL, T_SWR };
+enum { K_NONE, K_IN, K_OUT, K_PREV, K_NEXT, K_WX, K_DESEL, K_EXIT, K_ROT, T_TAP, T_SWL, T_SWR, K_LOC, K_UP2, K_DN2 };
 #define MAX_IN 10
 static int g_in[MAX_IN], g_nin;
 static int g_tx, g_ty, g_td, g_tp, g_tsx, g_tsy, g_tlx, g_tly, g_tmv; static long g_tst;
@@ -553,6 +580,7 @@ static int key_map(int c){
         case 7: case KEY_RIGHT: return K_NEXT;                      // 6
         case 69: case 10: case KEY_M: return K_WX;                  // ALPHA / 9
         case 9: case KEY_R: return K_ROT;                           // 8 = otocit
+        case 8: case KEY_L: return K_LOC;                           // 7 = vyber mista (stred radaru)
         case 6: case 28: case KEY_SPACE: return K_DESEL;            // 5 / ENTER
         case 223: case KEY_ESC: case KEY_Q: return K_EXIT;
     }
@@ -615,6 +643,43 @@ static void select_step(int dir, long t){
 }
 
 // ---------------- hlavni smycka ----------------
+static void show_msg(const char *a, const char *b);
+// ---------------- vyber mista (klavesa 7) ----------------
+// 4/6 nahoru/dolu, 1/3 o stranku, 5/ENTER vybrat, X zpet; dotyk na radek = vybrat
+static void place_menu(void){
+    int n = NAPT + 1;                                   // posledni radek = podle IP
+    int sel = 0, rows = (LH - 40) / 16, top = 0;
+    for (int i = 0; i < NAPT; i++){ float d = (APT[i].lat - g_lat) * (APT[i].lat - g_lat) + (APT[i].lon - g_lon) * (APT[i].lon - g_lon); if (d < 0.0004f){ sel = i; break; } }
+    for (;;){
+        if (sel < top) top = sel;
+        if (sel >= top + rows) top = sel - rows + 1;
+        for (int i = 0; i < LW * LH; i++) g_back[i] = C_BG;
+        text(F14, "Stred radaru", 6, 4, C_CYAN);
+        text(F10, "4/6 vyber  5 OK  X zpet  (radar_apt.txt)", 6, 22, C_GREY);
+        for (int r = 0; r < rows && top + r < n; r++){
+            int i = top + r, y = 38 + r * 16;
+            if (i == sel) fill(0, y - 1, LW, 16, C_DGREY);
+            char line[64];
+            if (i < NAPT) snprintf(line, sizeof line, "%-4s %s", APT[i].icao[0] == '-' ? "" : APT[i].icao, APT[i].name);
+            else snprintf(line, sizeof line, "podle IP adresy (nepresne)");
+            text(F12, line, 6, y, i == sel ? C_YELLOW : C_WHITE);
+        }
+        flush();
+        int k = input_wait(1000);
+        if (k == K_EXIT || k == K_LOC) return;
+        if (k == K_PREV && sel > 0) sel--;
+        if (k == K_NEXT && sel < n - 1) sel++;
+        if (k == K_IN){ sel -= rows; if (sel < 0) sel = 0; }
+        if (k == K_OUT){ sel += rows; if (sel > n - 1) sel = n - 1; }
+        if (k == T_TAP){ int r = (g_tap_y - 37) / 16; if (g_tap_y >= 37 && r < rows && top + r < n){ sel = top + r; k = K_DESEL; } }
+        if (k == K_DESEL){
+            if (sel < NAPT){ g_lat = APT[sel].lat; g_lon = APT[sel].lon; snprintf(g_place, sizeof g_place, "%s", APT[sel].name); }
+            else { show_msg("RADAR", "zjistuji polohu..."); locate_by_ip(); }
+            cfg_save();
+            return;
+        }
+    }
+}
 static void show_msg(const char *a, const char *b){
     for (int i = 0; i < FB_W * FB_H; i++) g_back[i] = C_BG;
     text(F14, a, 10, LH / 2 - 20, C_CYAN); if (b) text(F12, b, 10, LH / 2 + 2, C_WHITE);
@@ -650,6 +715,7 @@ void radar_main(void)
     if (selftest) unlink("/data/app/MAINAPP/radartest.flag");
     input_open();
     rot_load();
+    apt_load();
     show_msg("RADAR letadel + meteo", "pripojuji se...");
     g_wait_net();
     if (!cfg_load()){ show_msg("RADAR", "zjistuji polohu..."); locate_by_ip(); cfg_save(); }
@@ -681,6 +747,7 @@ void radar_main(void)
             case K_DESEL: g_sel_hex[0] = 0; break;
             case K_WX: g_wx = !g_wx; cfg_save(); if (g_wx) last_wx = 0; break;
             case K_ROT: set_rot(g_rot + 1); rot_save(); break;
+            case K_LOC: place_menu(); g_sel_hex[0] = 0; last_fetch = 0; break;
             case T_TAP: {
                 if (g_tap_x >= g_tx0 - 4 && g_tap_x < g_tx0 + 84 && g_tap_y >= g_ty0 - 4 && g_tap_y < g_ty0 + 22){
                     set_rot(g_rot + 1); rot_save(); break;                          // klepnuti na cas = otocit o 90

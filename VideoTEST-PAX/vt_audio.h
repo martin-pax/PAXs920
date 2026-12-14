@@ -14,4 +14,8 @@ long long au_clock_us(void);                            // PTS (us) toho, co pra
 long long au_queued_ms(void);
 int  au_hz(void);
 int  au_dsp_ok(void);
+int  au_pid(void);
+int  au_underruns(void);                                // kolikrat dosel zvuk
+long long au_gap_ms(void);                              // ticho celkem (ms)
+long long au_played_ms(void);
 #endif

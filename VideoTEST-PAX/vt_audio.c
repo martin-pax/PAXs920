@@ -1,6 +1,6 @@
 // vt_audio.c - zvuk pro VideoTEST: MP2 (CT, libmad) a SBC (ESPFLIX), vystup OSS 32 kHz stereo
 // Zvuk je hlavni hodiny: au_clock_us() = PTS prvniho zvukoveho ramce + kolik uz DSP opravdu prehral.
-// Zapisuje se jen tolik, kolik se vejde (GETOSPACE) a drzi se ~0,35 s zasoby v DSP -> nic neblokuje.
+// Vystup jde pres sdileny kruhovy buffer do samostatneho procesu, ktery do DSP zapisuje blokujicim zpusobem.
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -23,54 +23,118 @@
 #define QUEUE_MS 350                          // kolik zvuku drzet v DSP dopredu
 int au_volume = 80;                            // 0..100
 
-static int g_type = AU_NONE, g_dsp = -1, g_dsp_total;    // g_dsp_total = velikost bufferu DSP v B
+static int g_type = AU_NONE;
 static uint8_t g_es[512 * 1024]; static int g_eslen;     // komprimovany vstup (ES); ESPFLIX kousek 384 KB nese ~70 KB SBC
 static long long g_pts0 = -1;                  // PTS (us) prvniho ramce
-static long long g_written;                    // snimku (32 kHz) zapsanych do DSP
+static long long g_written;                    // snimku (32 kHz) predanych k prehrani
 static int g_hz;
-static long long g_decoded_in;                 // vzorku na vstupni frekvenci (pro hodiny bez DSP)
+static long long g_decoded_in;
 
-// ---------------- DSP ----------------
-static void dsp_open(void){
-    if (g_dsp >= 0) return;
-#ifdef VT_HOSTTEST
-    g_dsp = -1; return;
-#else
-    g_dsp = open("/dev/snd/dsp", O_WRONLY | O_NONBLOCK);
-    if (g_dsp < 0) g_dsp = open("/dev/dsp", O_WRONLY | O_NONBLOCK);
-    if (g_dsp < 0) return;
-    int frag = (16 << 16) | 12;                // 16 x 4 KB
-    ioctl(g_dsp, SNDCTL_DSP_SETFRAGMENT, &frag);
+// ---------------- vystup: samostatny proces s BLOKUJICIM zapisem do DSP (jako Winamp) ----------------
+// Neblokujici /dev/dsp + GETOSPACE na PAXu nefunguje (v0.8: ticho, fronta stale "plna").
+// Hlavni proces plni kruhovy buffer ve sdilene pameti, potomek z nej zapisuje do DSP.
+#include <signal.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
+#define RING 32768                              // snimku (stereo) = ~1 s
+#define DSP_FRAGS 4                             // 4 x 4 KB = 4096 snimku = 128 ms v ovladaci
+#define DSP_LAT_FRAMES (DSP_FRAGS * 4096 / 4)
+typedef struct {
+    volatile uint32_t wpos;                     // zapsano rodicem (snimky)
+    volatile uint32_t rpos;                     // predano do DSP potomkem
+    volatile long long played;                  // odhad skutecne prehranych snimku
+    volatile int alive, dsp_ok, err;
+    volatile int underruns;                     // kolikrat zvuk dosel (ticho)
+    volatile long long gap_frames;              // kolik snimku ticha celkem (odhad)
+    int16_t buf[RING * 2];
+} au_shm_t;
+static au_shm_t *g_shm;
+static pid_t g_apid = -1;
+static void alog(const char *m){ int fd = open("/tmp/videotest.log", O_WRONLY | O_APPEND | O_CREAT, 0666); if (fd >= 0){ write(fd, m, strlen(m)); close(fd); } }
+
+static void audio_child(void){
+    int dsp = open("/dev/snd/dsp", O_WRONLY);
+    if (dsp < 0) dsp = open("/dev/dsp", O_WRONLY);
+    if (dsp < 0){ g_shm->err = errno; alog("AUDIO: /dev/dsp nejde otevrit\n"); _exit(1); }
+    int frag = (DSP_FRAGS << 16) | 12;
+    ioctl(dsp, SNDCTL_DSP_SETFRAGMENT, &frag);
     int fmt = AFMT_S16_LE, ch = 2, rate = DSP_RATE;
-    ioctl(g_dsp, SNDCTL_DSP_SETFMT, &fmt);
-    ioctl(g_dsp, SNDCTL_DSP_CHANNELS, &ch);
-    ioctl(g_dsp, SNDCTL_DSP_SPEED, &rate);
-    audio_buf_info bi; memset(&bi, 0, sizeof bi); ioctl(g_dsp, SNDCTL_DSP_GETOSPACE, &bi);
-    g_dsp_total = bi.fragstotal * bi.fragsize;
-    if (g_dsp_total <= 0) g_dsp_total = 65536;
+    ioctl(dsp, SNDCTL_DSP_SETFMT, &fmt);
+    ioctl(dsp, SNDCTL_DSP_CHANNELS, &ch);
+    ioctl(dsp, SNDCTL_DSP_SPEED, &rate);
+    char m[160]; snprintf(m, sizeof m, "AUDIO: dsp fmt %d ch %d rate %d\n", fmt, ch, rate); alog(m);
+    g_shm->dsp_ok = 1;
+    long long total = 0; int idle = 0;
+    for (;;){
+        if (getppid() == 1) _exit(0);
+        uint32_t w = g_shm->wpos, r = g_shm->rpos;
+        uint32_t avail = w - r;
+        if (avail == 0){
+            if (++idle > 2){
+                if (g_shm->played != total){ g_shm->played = total; g_shm->underruns++; }   // podteceni: ovladac dohral
+                if (idle > 30) g_shm->gap_frames += DSP_RATE * 5 / 1000;                    // ticho po 5 ms (po ~128 ms dohrani)
+            }
+            usleep(5000); continue;
+        }
+        idle = 0;
+        uint32_t n = avail > 1024 ? 1024 : avail;
+        uint32_t i = r % RING; if (i + n > RING) n = RING - i;
+        const uint8_t *p = (const uint8_t *)&g_shm->buf[i * 2]; int left = n * 4;
+        while (left > 0){
+            int k = write(dsp, p, left);
+            if (k < 0){ if (errno == EINTR || errno == EAGAIN) { usleep(2000); continue; } g_shm->err = errno; break; }
+            if (k == 0){ usleep(2000); continue; }
+            p += k; left -= k;
+        }
+        g_shm->rpos = r + n;
+        total += n;
+        g_shm->played = total > DSP_LAT_FRAMES ? total - DSP_LAT_FRAMES : 0;
+    }
+}
+static void audio_start(void){
+#ifdef VT_HOSTTEST
+    return;
+#else
+    if (g_apid > 0) return;
+    if (!g_shm){
+        g_shm = mmap(NULL, sizeof(au_shm_t), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+        if (g_shm == MAP_FAILED){ g_shm = NULL; alog("AUDIO: mmap selhal\n"); return; }
+    }
+    g_shm->wpos = g_shm->rpos = 0; g_shm->played = 0; g_shm->dsp_ok = 0; g_shm->err = 0; g_shm->underruns = 0; g_shm->gap_frames = 0;
+    pid_t p = fork();
+    if (p == 0){ signal(SIGCHLD, SIG_DFL); audio_child(); _exit(0); }
+    g_apid = p;
+    char m[64]; snprintf(m, sizeof m, "AUDIO: proces %d\n", (int)p); alog(m);
 #endif
 }
-static int dsp_free(void){                     // kolik B se vejde
-    if (g_dsp < 0) return 1 << 20;
-    audio_buf_info bi; if (ioctl(g_dsp, SNDCTL_DSP_GETOSPACE, &bi) < 0) return 0;
-    return bi.bytes;
+static void audio_stop(void){
+    if (g_apid > 0){ kill(g_apid, SIGKILL); usleep(20000); waitpid(g_apid, NULL, WNOHANG); g_apid = -1; }
+    if (g_shm){ g_shm->wpos = g_shm->rpos = 0; g_shm->played = 0; }
 }
 #ifdef VT_HOSTTEST
 #include <sys/time.h>
 static long long g_host_t0 = -1;              // na PC: DSP simulujeme hodinami
 static long long host_us(void){ struct timeval tv; gettimeofday(&tv, NULL); return (long long)tv.tv_sec * 1000000LL + tv.tv_usec; }
 #endif
-static long long dsp_queued_frames(void){       // kolik snimku jeste ceka v DSP
+static long long played_frames(void){
 #ifdef VT_HOSTTEST
     if (g_written == 0) return 0;
     if (g_host_t0 < 0) g_host_t0 = host_us();
     long long played = (host_us() - g_host_t0) * DSP_RATE / 1000000LL;
-    if (played > g_written){ g_host_t0 += (played - g_written) * 1000000LL / DSP_RATE; played = g_written; }   // podteceni
-    return g_written - played;
+    if (played > g_written){ g_host_t0 += (played - g_written) * 1000000LL / DSP_RATE; played = g_written; }
+    return played;
+#else
+    return g_shm ? g_shm->played : 0;
 #endif
-    if (g_dsp < 0) return 0;
-    int f = dsp_free(); if (f > g_dsp_total) f = g_dsp_total;
-    return (g_dsp_total - f) / 4;
+}
+static long long dsp_queued_frames(void){ long long q = g_written - played_frames(); return q < 0 ? 0 : q; }
+static int ring_free(void){
+#ifdef VT_HOSTTEST
+    return RING;
+#else
+    if (!g_shm) return 0;
+    return RING - (int)(g_shm->wpos - g_shm->rpos);
+#endif
 }
 
 // ---------------- prevzorkovani mono -> 32 kHz stereo (linearni 16.16) ----------------
@@ -94,14 +158,13 @@ static int resample(const int16_t *in, int n, int hz){
 static void out_pcm(const int16_t *pcm, int n, int hz){
     g_hz = hz; g_decoded_in += n;
     int o = resample(pcm, n, hz);
-    if (g_dsp >= 0){
-        const uint8_t *p = (const uint8_t *)g_out; int left = o * 4;
-        while (left > 0){
-            int w = write(g_dsp, p, left);
-            if (w < 0){ if (errno == EINTR) continue; break; }   // EAGAIN by nemel nastat - kontrolujeme misto predem
-            p += w; left -= w;
-        }
+#ifndef VT_HOSTTEST
+    if (g_shm){
+        uint32_t w = g_shm->wpos;
+        for (int i = 0; i < o; i++){ uint32_t k = (w + i) % RING; g_shm->buf[k * 2] = g_out[i * 2]; g_shm->buf[k * 2 + 1] = g_out[i * 2 + 1]; }
+        g_shm->wpos = w + o;
     }
+#endif
     g_written += o;
 #ifdef VT_HOSTTEST
     static FILE *wf; if (!wf && getenv("VT_PCM")) wf = fopen(getenv("VT_PCM"), "wb");
@@ -179,11 +242,11 @@ void au_reset(int type){
     if (g_mad_on){ mad_synth_finish(&g_msy); mad_frame_finish(&g_mf); mad_stream_finish(&g_ms); }
     mad_stream_init(&g_ms); mad_frame_init(&g_mf); mad_synth_init(&g_msy); g_mad_on = 1;
 #endif
-    if (type != AU_NONE) dsp_open();
-    if (g_dsp >= 0) ioctl(g_dsp, SNDCTL_DSP_RESET, 0);
+    audio_stop();
+    if (type != AU_NONE) audio_start();
 }
 void au_close(void){
-    if (g_dsp >= 0){ ioctl(g_dsp, SNDCTL_DSP_RESET, 0); close(g_dsp); g_dsp = -1; }
+    audio_stop();
     g_type = AU_NONE;
 }
 int au_type(void){ return g_type; }
@@ -200,7 +263,7 @@ int au_pump(void){
     for (int guard = 0; guard < 16; guard++){
         long long q = dsp_queued_frames();
         if (q * 1000 / DSP_RATE >= QUEUE_MS) break;
-        if (dsp_free() < 4096 * 2) break;                    // jeden ramec MP2 po prevzorkovani ~3,4 KB
+        if (ring_free() < 4096) break;                       // jeden ramec MP2 po prevzorkovani ~840 snimku
         if (!decode_one()) break;
     }
     return g_written > 0;
@@ -214,4 +277,26 @@ long long au_clock_us(void){
 }
 long long au_queued_ms(void){ return dsp_queued_frames() * 1000 / DSP_RATE; }
 int au_hz(void){ return g_hz; }
-int au_dsp_ok(void){ return g_dsp >= 0; }
+int au_pid(void){ return (int)g_apid; }
+int au_underruns(void){
+#ifdef VT_HOSTTEST
+    return 0;
+#else
+    return g_shm ? g_shm->underruns : 0;
+#endif
+}
+long long au_gap_ms(void){
+#ifdef VT_HOSTTEST
+    return 0;
+#else
+    return g_shm ? g_shm->gap_frames * 1000 / DSP_RATE : 0;
+#endif
+}
+long long au_played_ms(void){ return played_frames() * 1000 / DSP_RATE; }
+int au_dsp_ok(void){
+#ifdef VT_HOSTTEST
+    return 1;
+#else
+    return g_shm && g_shm->dsp_ok;
+#endif
+}

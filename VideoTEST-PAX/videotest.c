@@ -30,6 +30,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <sys/resource.h>
 #include <linux/input.h>
 #ifdef __arm__
 #include <ucontext.h>
@@ -40,7 +41,7 @@
 #include "../font8x8_basic.h"
 #include "vt_audio.h"
 
-#define VT_VERSION "v0.8"
+#define VT_VERSION "v0.18"
 #define FB_W 320
 #define FB_H 240
 #define VIDEO_DIR "/data/app/MAINAPP/video"
@@ -139,7 +140,8 @@ static void blit(plm_frame_t *f){
 // ---------------- vstup ----------------
 #define MAX_IN 8
 static int g_in[MAX_IN], g_nin, g_td, g_tx, g_ty, g_tap_x, g_tap_y;
-enum { K_NONE, K_UP, K_DOWN, K_PREV, K_NEXT, K_OK, K_MODE, K_EXIT, T_TAP, K_VDN, K_VUP };
+enum { K_NONE, K_UP, K_DOWN, K_PREV, K_NEXT, K_OK, K_MODE, K_EXIT, T_TAP, K_VDN, K_VUP, K_DIAG };
+static int g_diag = 0;                                  // diagnosticke radky (klavesa 0), vychozi vypnuto
 static void input_open(void){
     const char *p[] = { "/dev/keypad", "/dev/tp" };
     for (int i = 0; i < 2; i++){ int fd = open(p[i], O_RDONLY | O_NONBLOCK); if (fd >= 0) g_in[g_nin++] = fd; }
@@ -151,14 +153,21 @@ static int key_map(int c){
         case 5: case KEY_LEFT: return K_PREV;            // 4
         case 7: case KEY_RIGHT: return K_NEXT;           // 6
         case 6: case 28: case KEY_SPACE: return K_OK;    // 5 / ENTER
-        case 11: return K_MODE;                          // 0
+        case 11: return K_DIAG;                          // 0 = diagnostika zap/vyp
+        case 10: return K_MODE;                          // 9 = rezim MAX (benchmark)
         case 2: return K_VDN;                            // 1 = tiseji
         case 4: return K_VUP;                            // 3 = hlasiteji
         case 223: case KEY_ESC: return K_EXIT;           // cervene X
     }
     return K_NONE;
 }
+static volatile long g_heartbeat;                     // now_ms() kdy smycka naposledy cetla vstup (watchdog)
 static int input_poll(int ms){
+    g_heartbeat = now_ms();
+#ifdef VT_HOSTTEST
+    { static int done; const char *e = getenv("VT_SEEKAT");     // test pretaceni: VT_SEEKAT=sekunda[,-] (minus = zpet)
+      if (e && !done && now_ms() > atoi(e) * 1000){ done = 1; return strchr(e, '-') ? K_DOWN : K_UP; } }
+#endif
     struct pollfd pf[MAX_IN];
     for (int i = 0; i < g_nin; i++){ pf[i].fd = g_in[i]; pf[i].events = POLLIN; pf[i].revents = 0; }
     if (!g_nin){ if (ms > 0) usleep(ms * 1000); return K_NONE; }
@@ -187,6 +196,7 @@ static char g_base[160] = "https://ok1kpi.cz/~ok1vhb/";
 static char g_auth_hdr[200];
 static const char *CT_NAMES[5] = { "CT1", "CT2", "CT3 sport", "CT4 CT24", "CT5 art" };
 static const char *FLIX[][2] = {
+    { "zx81", "ZX81 - Sinclair (1981)" },             // jen paxflix/ (se souhlasem autora)
     { "sintel", "Sintel" }, { "copying", "Copying Is Not Theft" }, { "sita", "Sita Sings the Blues" },
     { "egyptians", "Egyptians" }, { "spring", "Spring" }, { "dweebs", "Dweebs" }, { "charade", "Charade" },
     { "livingdead", "Night of the Living Dead" }, { "horrorexpress", "Horror Express" }, { "decay", "Decay" },
@@ -238,6 +248,27 @@ static void cfg_load(void){
         else if (!strncmp(l, "dns ", 4)){ char h[64], ip[32]; if (sscanf(l + 4, "%63s %31s", h, ip) == 2) web_dns_fallback(h, ip); }
     }
     fclose(f);
+}
+
+// ---------------- prihlaseni k CT: zarizeni si samo vyzada ucet (jako tlacitko v heslo.html) ----------------
+// ct-novy/klic.txt = JSON {"n":6,"max":10,"auth":"dev-RRRRMM-NN:heslo"} nebo {"full":true,"max":10}.
+// POZOR: kazde precteni klic.txt zalozi novy ucet (limit 10 zarizeni za mesic) -> volat jen jednou a vysledek ulozit.
+static int json_auth(const char *js, char *out, int ol){
+    const char *p = strstr(js, "\"auth\""); if (!p) return 0;
+    p = strchr(p + 6, ':'); if (!p) return 0;
+    p = strchr(p, '"'); if (!p) return 0; p++;
+    const char *e = strchr(p, '"'); if (!e || e - p <= 0 || e - p >= ol) return 0;
+    if (!memchr(p, ':', e - p)) return 0;                 // musi byt jmeno:heslo
+    memcpy(out, p, e - p); out[e - p] = 0; return 1;
+}
+static int cfg_save_auth(const char *auth){              // prepise/doplni radek "auth", ostatni radky ponecha
+    char keep[2048] = ""; int kl = 0;
+    FILE *f = fopen(CFG_PATH, "r");
+    if (f){ char l[256]; while (fgets(l, sizeof l, f)) if (strncmp(l, "auth ", 5) && kl + (int)strlen(l) < (int)sizeof keep - 1){ strcpy(keep + kl, l); kl += strlen(l); } fclose(f); }
+    f = fopen(CFG_PATH ".new", "w"); if (!f) return -1;
+    fprintf(f, "auth %s\n%s", auth, keep);
+    if (fclose(f)) return -1;
+    return rename(CFG_PATH ".new", CFG_PATH);
 }
 
 // ---------------- fronta kousku v /tmp/vt ----------------
@@ -332,15 +363,18 @@ static void child_commit(const char *part){
     rename(part, p);
 }
 // ESPFLIX: video.ts po kouscich (Range)
-#define FLIX_CHUNK (384 * 1024)
+#define FLIX_CHUNK (188 * 1394)                          // ~256 KB, NASOBEK 188 B: kousky musi koncit na hranici TS paketu (jinak se paket na hranici zahodi = kosticky + skrundlani)
+static long g_dl_start_off;                          // pretaceni: odkud stahovat (B, nasobek 188)
 static void dl_flix(const char *slug){
-    char url[300], hdr[300], err[96]; long off = 0, total = -1; int fails = 0;
-    snprintf(url, sizeof url, "%smedia/%s/video.ts", g_base, slug);
+    char url[300], hdr[300], err[96]; long off = g_dl_start_off, total = -1; int fails = 0, pax = 1;
+    // nejdriv lehka verze pro PAX (paxflix/: 320x176, ~500 kbit/s, MP2), kdyz neni -> puvodni media/
+    snprintf(url, sizeof url, "%spaxflix/%s/video.ts", g_base, slug);
     for (;;){
-        child_room(6);
+        child_room(4);
         snprintf(hdr, sizeof hdr, "Range: bytes=%ld-%ld\r\n", off, off + FLIX_CHUNK - 1);
         if (child_get(url, hdr, QDIR "/part", err)){
             if (web_status == 416){ break; }
+            if (web_status == 404 && pax && off == g_dl_start_off){ pax = 0; snprintf(url, sizeof url, "%smedia/%s/video.ts", g_base, slug); net_log("paxflix/%s neni -> puvodni media/", slug); continue; }
             st_write("chyba: %s", err); if (++fails > 20) break; sleep(1); continue;
         }
         fails = 0;
@@ -348,18 +382,18 @@ static void dl_flix(const char *slug){
         long sz = file_size(QDIR "/part"); if (sz <= 0){ sleep(1); continue; }
         off += sz;
         child_commit(QDIR "/part");
-        st_write("%ld kbit/s %3ld%%", g_kbps, total > 0 ? off * 100 / total : 0);
+        st_write("%s %ld kbit/s %3ld%%", pax ? "PAX" : "orig", g_kbps, total > 0 ? (long)((long long)off * 100 / total) : 0);
         if (web_status == 200 || (total > 0 && off >= total)) break;   // server poslal cely soubor / konec
     }
     FILE *f = fopen(QDIR "/end", "w"); if (f) fclose(f);
 }
 // CT: want.txt kazdych 10 s, live.m3u8, nove segmenty popořadě
 #define CT_START 15                                   // kolik poslednich segmentu vzit na zacatku (30 s, jako CT.html)
-#define CT_PREFILL 5                                  // po vypadku pockat na 5 segmentu (10 s)
+#define CT_PREFILL 8                                  // na zacatku i po vypadku pockat na 8 segmentu (16 s) - CT posila davky po ~8 s
 static void dl_ct(const char *ch){
     char base[256], url[320], err[96], ts[16];
     snprintf(base, sizeof base, "%sct/%s/", g_base, ch);
-    long last_want = -1000000; long long last = -1;
+    long last_want = -1000000; long long last = -1; int enrolled = 0;
     for (;;){
         if (getppid() == 1) _exit(0);
         if (now_ms() - last_want >= 10000){
@@ -369,6 +403,27 @@ static void dl_ct(const char *ch){
         }
         snprintf(url, sizeof url, "%slive.m3u8?%ld", base, (long)time(NULL));
         if (child_get(url, g_auth_hdr, QDIR "/m3u8", err)){
+            if (web_status == 401 && !enrolled){
+                enrolled = 1;                                       // jen jeden pokus za spusteni (kazdy pokus zakladá ucet!)
+                st_write("zadam server o pristup...");
+                char ku[300], a[200] = "";
+                snprintf(ku, sizeof ku, "%sct-novy/klic.txt?%ld", g_base, (long)time(NULL));
+                if (!child_get(ku, NULL, QDIR "/klic", err)){
+                    FILE *kf = fopen(QDIR "/klic", "r"); char js[512] = "";
+                    if (kf){ int n = fread(js, 1, sizeof js - 1, kf); js[n > 0 ? n : 0] = 0; fclose(kf); }
+                    unlink(QDIR "/klic");
+                    if (json_auth(js, a, sizeof a) && !cfg_save_auth(a)){
+                        char e64[200]; b64(a, e64); snprintf(g_auth_hdr, sizeof g_auth_hdr, "Authorization: Basic %s\r\n", e64);
+                        char user[64]; snprintf(user, sizeof user, "%.*s", (int)(strchr(a, ':') - a), a);
+                        net_log("CT: zarizeni ziskalo ucet %s (ulozeno do videotest.cfg)", user);
+                        st_write("pristup ziskan: %s", user);
+                        continue;                                   // hned zkusit znovu s novym heslem
+                    }
+                    net_log("CT: klic.txt bez uctu (%s)", strstr(js, "full") ? "limit zarizeni na mesic vycerpan" : "neocekavana odpoved");
+                    st_write(strstr(js, "full") ? "server: limit zarizeni vycerpan" : "server neposlal ucet");
+                } else st_write("klic.txt: %s", err);
+                sleep(3); continue;
+            }
             st_write(web_status == 404 ? "kanal se zapina..." : web_status == 401 ? "401: chybi heslo (videotest.cfg)" : "m3u8: %s", err);
             sleep(1); continue;
         }
@@ -394,12 +449,15 @@ static void dl_ct(const char *ch){
     }
 }
 static pid_t g_child = -1;
-static void dl_start(const item_t *it){
-    q_clear(); g_seq = 0;
+static void dl_start(const item_t *it, long start_off){
+    q_clear(); g_seq = 0; g_dl_start_off = start_off;
     pid_t p = fork();
     if (p == 0){
         WHERE("child");
         signal(SIGCHLD, SIG_DFL);
+        signal(SIGALRM, SIG_IGN);
+        { struct itimerval z; memset(&z, 0, sizeof z); setitimer(ITIMER_REAL, &z, NULL); }
+        setpriority(PRIO_PROCESS, 0, 10);              // stahovani ma mensi prioritu nez obraz a zvuk
         web_trace = trace_step;
         net_log("child start pid %d", getpid());
         for (int i = 0; i < g_nin; i++) close(g_in[i]);
@@ -416,7 +474,8 @@ static void dl_stop(void){
 
 // ---------------- MPEG-TS -> MPEG1 video ES ----------------
 #define VPID 0x100
-static long long g_vpts0 = -1;                       // PTS prvniho video PES (us)
+static long long g_vpts0 = -1;                       // PTS prvniho video PES (us) od posledniho startu/pretoceni
+static long long g_file_pts0 = -1;                   // PTS zacatku souboru (pro pozici pri pretaceni)
 static long long pes_pts(const uint8_t *pl, int len){
     if (len < 14 || !(pl[7] & 0x80)) return -1;
     const uint8_t *q = pl + 9;
@@ -439,7 +498,7 @@ static void ts_feed(plm_buffer_t *b, const uint8_t *d, long n){
             pts = pes_pts(pl, len);
             int h = 9 + pl[8]; if (h > len) continue; pl += h; len -= h;
         }
-        if (pid == VPID){ if (pts >= 0 && g_vpts0 < 0) g_vpts0 = pts; plm_buffer_write(b, (uint8_t *)pl, len); }
+        if (pid == VPID){ if (pts >= 0 && g_vpts0 < 0){ g_vpts0 = pts; if (g_file_pts0 < 0) g_file_pts0 = pts; } plm_buffer_write(b, (uint8_t *)pl, len); }
         else {
             if (au_type() == AU_NONE) au_reset(pid == 0x101 ? AU_MP2 : AU_SBC);
             au_feed(pl, len, pts);
@@ -447,29 +506,36 @@ static void ts_feed(plm_buffer_t *b, const uint8_t *d, long n){
     }
 }
 // zdroj kousku: fronta /tmp/vt nebo mistni .ts soubor
-typedef struct { int stream; FILE *f; int qi; int ended; } src_t;
+typedef struct { int stream; FILE *f; int qi; int ended; FILE *cur; long cur_off; long long base, fed; } src_t;   // base+fed = pozice v souboru (B)
+// Po malych davkach (FEED_STEP), aby jedno zpracovani nezdrzelo obraz ani zvuk.
+#define FEED_STEP (188 * 128)                          // 24 KB TS
 static int src_next(src_t *s, plm_buffer_t *b){       // 1 = pridano, 0 = zatim nic, -1 = konec
-    static uint8_t *buf; if (!buf) buf = malloc(FLIX_CHUNK + 4096);
-    if (!buf) return -1;
+    static uint8_t buf[FEED_STEP];
     if (!s->stream){
-        long n = fread(buf, 1, 256 * 1024 / 188 * 188, s->f);
+        long n = fread(buf, 1, FEED_STEP, s->f);
         if (n <= 0){ plm_buffer_signal_end(b); return -1; }
-        ts_feed(b, buf, n); return 1;
+        ts_feed(b, buf, n); s->fed += n; return 1;
     }
     char p[64]; snprintf(p, sizeof p, QDIR "/c%06d.ts", s->qi);
-    long sz = file_size(p);
-    if (sz < 0){ if (!access(QDIR "/end", F_OK) && file_size(p) < 0){ plm_buffer_signal_end(b); return -1; } return 0; }
-    FILE *f = fopen(p, "rb"); if (!f) return 0;
-    long off = 0;
-    WHERE("src_next feed");
-    for (;;){                                          // kousek muze byt vetsi nez buf - cist po castech
-        long n = fread(buf, 1, (FLIX_CHUNK + 4096) / 188 * 188, f);
-        if (n <= 0) break;
-        ts_feed(b, buf, n); off += n;
+    if (!s->cur){
+        if (access(p, F_OK)){ if (!access(QDIR "/end", F_OK)){ plm_buffer_signal_end(b); return -1; } return 0; }
+        s->cur = fopen(p, "rb"); if (!s->cur) return 0;
+        s->cur_off = 0;
     }
-    fclose(f); unlink(p); s->qi++;
-    net_log("chunk %d: %ld B -> ES buffer %ld B", s->qi - 1, off, (long)plm_buffer_get_remaining(b));
+    WHERE("src_next feed");
+    long n = fread(buf, 1, FEED_STEP, s->cur);
+    if (n > 0){ ts_feed(b, buf, n); s->cur_off += n; s->fed += n; }
+    if (n < FEED_STEP){                                // konec kousku
+        fclose(s->cur); s->cur = NULL; unlink(p); s->qi++;
+        net_log("chunk %d: %ld B, ES video %ld B, zvuk %d B", s->qi - 1, s->cur_off, (long)plm_buffer_get_remaining(b), au_es_len());
+    }
     return 1;
+}
+static long mem_free_kb(void){
+    FILE *f = fopen("/proc/meminfo", "r"); if (!f) return -1;
+    char l[128]; long fr = 0, v;
+    while (fgets(l, sizeof l, f)){ if (sscanf(l, "MemFree: %ld", &v) == 1 || sscanf(l, "Cached: %ld", &v) == 1 || sscanf(l, "Buffers: %ld", &v) == 1) fr += v; }
+    fclose(f); return fr;
 }
 
 // ---------------- prehravani ----------------
@@ -482,11 +548,61 @@ static void bar_top(const char *name, const char *st){
     char b[44]; snprintf(b, sizeof b, "%-18.18s %s", name, st);
     fill(0, 0, FB_W, 10, 0); text(b, 2, 1, C_CYAN, 0);
 }
+// ---------------- sledovani CPU (jiffies z /proc/<pid>/stat) ----------------
+static long proc_ticks(int pid){
+    if (pid <= 0) return -1;
+    char p[32]; snprintf(p, sizeof p, "/proc/%d/stat", pid);
+    FILE *f = fopen(p, "r"); if (!f) return -1;
+    char b[512]; int n = fread(b, 1, sizeof b - 1, f); fclose(f); if (n <= 0) return -1; b[n] = 0;
+    char *q = strrchr(b, ')'); if (!q) return -1;
+    long ut = 0, st = 0; int field = 2; q++;
+    for (char *t = strtok(q, " "); t; t = strtok(NULL, " ")){ field++; if (field == 14) ut = atol(t); if (field == 15){ st = atol(t); break; } }
+    return ut + st;
+}
+static long sys_idle(long *total){
+    FILE *f = fopen("/proc/stat", "r"); if (!f) return -1;
+    long v[8] = {0}; int n = fscanf(f, "cpu %ld %ld %ld %ld %ld %ld %ld %ld", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]); fclose(f);
+    if (n < 4) return -1;
+    *total = 0; for (int i = 0; i < 8; i++) *total += v[i];
+    return v[3];
+}
+typedef struct { long me, net, au, idle, tot; } cpu_snap_t;
+static void cpu_snap(cpu_snap_t *c, int npid, int apid){
+    c->me = proc_ticks(getpid()); c->net = proc_ticks(npid); c->au = proc_ticks(apid); c->idle = sys_idle(&c->tot);
+}
+// vraci text "CPU obr 55 sit 30 zvuk 5 volno 10"
+static void cpu_text(cpu_snap_t *a, cpu_snap_t *b, char *out, int ol){
+    long dt = b->tot - a->tot; if (dt <= 0) dt = 1;
+    #define PCT(x, y) ((x) >= 0 && (y) >= 0 ? (int)(((y) - (x)) * 100 / dt) : -1)
+    snprintf(out, ol, "CPU obr%3d sit%3d zv%3d volno%3d", PCT(a->me, b->me), PCT(a->net, b->net), PCT(a->au, b->au), PCT(a->idle, b->idle));
+    #undef PCT
+}
+// ---------------- nouzove ukonceni: hlavni smycka nereaguje -> cervene X v obsluze SIGALRM ----------------
+static void on_watchdog(int sig){
+    (void)sig;
+    if (now_ms() - g_heartbeat < 2000) return;        // smycka zije -> klavesy cte ona
+    struct input_event ev;
+    for (int i = 0; i < g_nin; i++)
+        while (read(g_in[i], &ev, sizeof ev) == sizeof ev)
+            if (ev.type == EV_KEY && ev.value == 1 && ev.code == 223){
+                const char m[] = "WATCHDOG: smycka nereaguje, cervene X -> konec\n";
+                int fd = open(LOG_PATH, O_WRONLY | O_APPEND | O_CREAT, 0666); if (fd >= 0){ write(fd, m, sizeof m - 1); close(fd); }
+                if (g_child > 0) kill(g_child, SIGKILL);
+                if (au_pid() > 0) kill(au_pid(), SIGKILL);
+                _exit(0);
+            }
+}
+static void watchdog_start(void){
+    signal(SIGALRM, on_watchdog);
+    struct itimerval t; t.it_interval.tv_sec = 0; t.it_interval.tv_usec = 500000; t.it_value = t.it_interval;
+    setitimer(ITIMER_REAL, &t, NULL);
+}
+
 static int play_stream(const item_t *it){
     src_t s = { 0 };
-    g_vpts0 = -1; au_reset(AU_NONE);
+    g_vpts0 = -1; g_file_pts0 = -1; au_reset(AU_NONE);
     if (it->type == IT_FILE){ s.f = fopen(it->arg, "rb"); if (!s.f) return K_NEXT; }
-    else { s.stream = 1; dl_start(it); }
+    else { s.stream = 1; dl_start(it, 0); }
     WHERE("plm create");
     plm_buffer_t *b = plm_buffer_create_with_capacity(512 * 1024);
     plm_video_t *v = plm_video_create_with_buffer(b, TRUE);
@@ -494,15 +610,59 @@ static int play_stream(const item_t *it){
     clear(0); layout(320, 180);
     long long frame_us = 40000, t_stat = now_us(), t_start = t_stat, dec_sum = 0, total_dec = 0;
     long long vbase = -1, ftime = 0, wall_anchor = -1;
-    int frames = 0, total = 0, shown = 0, skipped = 0, paused = 0, ret = K_NEXT, k = K_NONE, waiting = 1, stalls = 0, kf = 0;
+    int frames = 0, total = 0, shown = 0, total_shown = 0, skipped = 0, paused = 0, ret = K_NEXT, k = K_NONE, waiting = 1, stalls = 0, kf = 0;
     plm_frame_t *f = NULL;
-    char info[48] = "", st[64] = "";
+    char info[48] = "", info2[48] = "", st[64] = "";
     long t_st = 0;
+    cpu_snap_t c0, c1; char cpu[48] = ""; cpu_snap(&c0, g_child, au_pid());
     for (;;){
+        g_heartbeat = now_ms();
         if (k == K_NONE) k = input_poll(0);
         if (k == K_EXIT || k == K_PREV || k == K_NEXT){ ret = k; break; }
         if (k == K_OK || k == T_TAP) paused = !paused;
         if (k == K_MODE) g_fast = !g_fast;
+        { long long tn = now_us();                     // statistika kazdou sekundu - i kdyz se nic nezobrazuje
+          if (tn - t_stat >= 1000000){
+            double fps = shown * 1e6 / (tn - t_stat);
+            int vtot = total_shown + skipped;
+            cpu_snap(&c1, g_child, au_pid()); cpu_text(&c0, &c1, cpu, sizeof cpu); c0 = c1;
+            snprintf(info, sizeof info, "%4.1f fps d%2ld A%3lld q%d %s", fps, frames ? (long)(dec_sum / frames / 1000) : 0L,
+                     au_queued_ms(), s.stream ? q_count() : 0, g_fast ? "MAX" : "");
+            snprintf(info2, sizeof info2, "ztraty V %d.%d%% A %dx %lld.%llds vyp %d",
+                     vtot ? skipped * 100 / vtot : 0, vtot ? skipped * 1000 / vtot % 10 : 0,
+                     au_underruns(), au_gap_ms() / 1000, au_gap_ms() / 100 % 10, stalls);
+            printf("[VT] %s | %s | %s | %s\n", info, info2, cpu, st); FL();
+            if (g_log){ fprintf(g_log, "%s | %s | %s | %s | mem %ld kB\n", info, info2, cpu, st, mem_free_kb()); fflush(g_log); }
+            frames = 0; shown = 0; dec_sum = 0; t_stat = tn;
+            if (!g_diag && g_oy >= 10 && now_ms() > t_st - 1000){ fill(0, 0, FB_W, g_oy, 0); fill(0, g_oy + g_oh, FB_W, FB_H - g_oy - g_oh, 0); }   // smazat hlasky (hlasitost, nacitam)
+            if (g_oy >= 30 && g_diag){
+                fill(0, FB_H - 30, FB_W, 30, 0);
+                text(cpu, 2, FB_H - 29, C_CYAN, 0); text(info2, 2, FB_H - 19, C_YEL, 0); text(info, 2, FB_H - 9, C_GREEN, 0);
+            }
+          }
+        }
+        if (k == K_DIAG){ g_diag = !g_diag; fill(0, 0, FB_W, g_oy, 0); fill(0, g_oy + g_oh, FB_W, FB_H - g_oy - g_oh, 0); }
+        if ((k == K_UP || k == K_DOWN) && it->type != IT_CT && g_file_pts0 >= 0){
+            // pretaceni o 15 s: pozice v B / uplynuly cas = prumerny tok -> cilovy bajt (zarovnany na TS paket)
+            long long cur = au_clock_us(); if (cur < 0) cur = ftime;
+            long long rel = cur - g_file_pts0; if (rel < 0) rel = 0;
+            long long pos = s.base + s.fed - (long long)plm_buffer_get_remaining(b) - au_es_len();
+            long long rate = rel > 2000000 && pos > 0 ? pos * 1000000LL / rel : 120000;          // B/s
+            long long trel = rel + (k == K_UP ? 15000000LL : -15000000LL); if (trel < 0) trel = 0;
+            long long off = trel / 1000 * rate / 1000; off -= off % 188;
+            net_log("SEEK %s: %lld s -> %lld s, tok %lld B/s, bajt %lld -> %lld", k == K_UP ? "+15" : "-15", rel / 1000000, trel / 1000000, rate, pos, off);
+            if (s.stream){ dl_stop(); if (s.cur){ fclose(s.cur); s.cur = NULL; } s.qi = 0; dl_start(it, (long)off); }
+            else fseek(s.f, (long)off, SEEK_SET);
+            s.base = off; s.fed = 0; s.ended = 0;
+            plm_video_destroy(v);
+            b = plm_buffer_create_with_capacity(512 * 1024);
+            v = plm_video_create_with_buffer(b, TRUE);
+            plm_video_set_no_delay(v, 1);
+            g_vpts0 = -1; au_reset(AU_NONE);
+            vbase = -1; f = NULL; wall_anchor = -1; waiting = 1;
+            char sb[32]; snprintf(sb, sizeof sb, "%s15 s  %lld:%02lld", k == K_UP ? "+" : "-", trel / 60000000, trel / 1000000 % 60);
+            bar_top(it->name, sb); t_st = now_ms() + 1500;
+        }
         if (k == K_VDN || k == K_VUP){
             au_volume += k == K_VUP ? 10 : -10; if (au_volume < 0) au_volume = 0; if (au_volume > 100) au_volume = 100;
             char vb[24]; snprintf(vb, sizeof vb, "hlasitost %d%%", au_volume); bar_top(it->name, vb); t_st = now_ms() + 1500;
@@ -519,7 +679,7 @@ static int play_stream(const item_t *it){
             au_pump();
             k = input_poll(100); continue;
         }
-        while (plm_buffer_get_remaining(b) < 160 * 1024 && au_es_len() < 256 * 1024){ int r = src_next(&s, b); if (r <= 0){ if (r < 0) s.ended = 1; break; } }
+        for (int fs = 0; fs < 2 && plm_buffer_get_remaining(b) < 160 * 1024 && au_es_len() < 96 * 1024; fs++){ int r = src_next(&s, b); if (r <= 0){ if (r < 0) s.ended = 1; break; } }
         WHERE("audio"); au_pump();
 
         if (!f){
@@ -559,22 +719,14 @@ static int play_stream(const item_t *it){
             if (d < -150000){ f = NULL; skipped++; continue; }                                      // pozde - zahodit, dohnat
         }
         WHERE("blit");
-        blit(f); f = NULL; shown++;
-        long long t2 = now_us();
-        if (t2 - t_stat >= 1000000){
-            double fps = shown * 1e6 / (t2 - t_stat);
-            snprintf(info, sizeof info, "%4.1f fps dek %2ld ms A%3lld q%d %s", fps, frames ? (long)(dec_sum / frames / 1000) : 0L,
-                     au_queued_ms(), s.stream ? q_count() : 0, g_fast ? "MAX" : "");
-            printf("[VT] %s | %s\n", info, st); FL();
-            if (g_log){ fprintf(g_log, "%s skip %d | %s\n", info, skipped, st); fflush(g_log); }
-            frames = 0; shown = 0; dec_sum = 0; t_stat = t2;
-        }
-        if (g_oy >= 10){ if (now_ms() > t_st - 1000) bar_top(it->name, st); fill(0, FB_H - 10, FB_W, 10, 0); text(info, 2, FB_H - 9, C_GREEN, 0); }
+        blit(f); f = NULL; shown++; total_shown++;
+        if (g_oy >= 10 && g_diag && now_ms() > t_st - 1000) bar_top(it->name, st);
     }
-    if (g_log && total) fprintf(g_log, "%s: %d snimku, dekodovani %ld ms/snimek, vypadku %d, zahozeno %d\n", it->name, total, (long)(total_dec / total / 1000), stalls, skipped);
+    if (g_log && total) fprintf(g_log, "%s: %d snimku, dekodovani %ld ms/snimek, vypadku %d, zahozeno %d, zvuk dosel %dx (%lld ms ticha)\n", it->name, total, (long)(total_dec / total / 1000), stalls, skipped, au_underruns(), au_gap_ms());
     au_close();
     plm_video_destroy(v);
     if (s.f) fclose(s.f);
+    if (s.cur) fclose(s.cur);
     if (s.stream) dl_stop();
     net_log("play konec ret %d snimku %d", ret, total);
     return ret;
@@ -593,6 +745,7 @@ static int play_plm_file(const item_t *it){
         if (k == K_EXIT || k == K_PREV || k == K_NEXT){ ret = k; break; }
         if (k == K_OK || k == T_TAP) paused = !paused;
         if (k == K_MODE){ g_fast = !g_fast; t_next = now_us(); }
+        if (k == K_DIAG){ g_diag = !g_diag; if (!g_diag){ fill(0, 0, FB_W, g_oy, 0); fill(0, g_oy + g_oh, FB_W, FB_H - g_oy - g_oh, 0); } }
         k = K_NONE;
         if (paused){ bar_top(it->name, "PAUZA"); k = input_poll(50); t_next = now_us(); continue; }
         long long t0 = now_us();
@@ -601,7 +754,7 @@ static int play_plm_file(const item_t *it){
         long long t1 = now_us(); blit(f); long long t2 = now_us();
         dec_sum += t1 - t0; frames++;
         if (t2 - t_stat >= 1000000){ snprintf(info, sizeof info, "%4.1f fps dek %2ld ms %s", frames * 1e6 / (t2 - t_stat), (long)(dec_sum / frames / 1000), g_fast ? "MAX" : ""); frames = 0; dec_sum = 0; t_stat = t2; }
-        if (g_oy >= 10){ bar_top(it->name, ""); fill(0, FB_H - 10, FB_W, 10, 0); text(info, 2, FB_H - 9, C_GREEN, 0); }
+        if (g_oy >= 10 && g_diag){ bar_top(it->name, ""); fill(0, FB_H - 10, FB_W, 10, 0); text(info, 2, FB_H - 9, C_GREEN, 0); }
         if (!g_fast){ t_next += frame_us; long long w = t_next - now_us(); if (w > 0) k = input_poll((int)(w / 1000)); else if (w < -200000) t_next = now_us(); }
     }
     plm_destroy(plm);
@@ -676,6 +829,7 @@ void _init(void)
     signal(SIGPIPE, SIG_IGN);
     crash_install();
     signal(SIGCHLD, on_chld);
+    watchdog_start();
     setenv("TZ", "UTC0", 1); tzset();
     printf("[VT] start " VT_VERSION "\n"); FL();
     web_dns_fallback("ok1kpi.cz", "195.113.101.206");          // kdyz DNS v PAXu selze
@@ -698,10 +852,10 @@ void _init(void)
             draw_menu(sel, top);
             int k = input_poll(1000);
             if (k == K_EXIT) break;
-            if (k == K_UP && sel > 0) sel--;
-            if (k == K_DOWN && sel < g_ni - 1) sel++;
-            if (k == K_PREV){ sel -= ROWS; if (sel < 0) sel = 0; }
-            if (k == K_NEXT){ sel += ROWS; if (sel > g_ni - 1) sel = g_ni - 1; }
+            if ((k == K_UP || k == K_PREV) && sel > 0) sel--;              // 2 nebo 4 = nahoru
+            if ((k == K_DOWN || k == K_NEXT) && sel < g_ni - 1) sel++;     // 8 nebo 6 = dolu
+            if (k == K_VDN){ sel -= ROWS; if (sel < 0) sel = 0; }          // 1 = o stranku nahoru
+            if (k == K_VUP){ sel += ROWS; if (sel > g_ni - 1) sel = g_ni - 1; }   // 3 = o stranku dolu
             if (k == T_TAP){
                 if (g_tap_y < LIST_Y - 4){ sel -= ROWS; if (sel < 0) sel = 0; continue; }
                 int r = (g_tap_y - LIST_Y + 2) / ROW_H;

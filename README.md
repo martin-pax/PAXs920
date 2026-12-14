@@ -44,8 +44,8 @@ from the clock menu, keys, touch gestures, where to put files).
 | [ATMprint-PAX](ATMprint-PAX/) | Thermal‑printer logo/receipt printing experiments — user guide |
 | [WiFiPrinter-PAX](WiFiPrinter-PAX/) | Drive the thermal printer over the network (raw + IPP) — user guide |
 | [WifiRescue-PAX](WifiRescue-PAX/) | Browser flasher (Web Serial): re-flash a bricked PAX over USB, no install |
-| [VideoTEST-PAX](VideoTEST-PAX/) | MPEG‑1 video player: local files + live TV / films streamed over HTTPS (user guide) |
-| [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay — user guide |
+| [VideoTEST-PAX](VideoTEST-PAX/) | Video player with sound: live Czech TV + films over HTTPS, local files, seeking — user guide |
+| [AirRadar-PAX](AirRadar-PAX/) | RADAR plane/meteo: adsb.fi aircraft + CHMU precipitation overlay, place picker (key 7) — user guide |
 | [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) — user guide |
 | [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) — user guide |
 | [DOOM-PAX](DOOM-PAX/) | DOOM (fbdoom) on PAX + the "Hrdzavý zajac" game launchers |
