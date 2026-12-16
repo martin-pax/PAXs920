@@ -1,6 +1,6 @@
 rm hodiny.so
 
-arm-none-eabi-gcc -shared -fPIC -I /usr/arm-linux-gnueabi/include/  -o hodiny.so hodiny.c -nostartfiles -static 
+arm-none-eabi-gcc -shared -fPIC -I /usr/arm-linux-gnueabi/include/  -o hodiny.so hodiny.c -nostartfiles -static -lm
 
 # python3 /home/prolin-xcb-client/client.py ACM0 push zxem /data/app/MAINAPP/lib/libosal.so
 # python3 /home/prolin-xcb-client/client.py ACM0 push zxemu.so /data/app/MAINAPP/libosal.so

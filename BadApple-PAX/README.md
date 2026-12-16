@@ -77,3 +77,7 @@ so a 30 fps source plays twice as fast — convert it to 60 fps first
 (`ffmpeg -i in.mp4 -filter:v fps=60 out.mp4`) to keep the picture in sync with
 the sound. `generateColorframes.py` is an unfinished experiment for a colour
 format; the current player can't play it.
+
+> **Note (Dec 2026):** from WiFi update v28 on, Bad Apple is no longer in the clock menu — page 1
+> key 4 now starts [CS retro 8bit](../CSRetro-PAX/) (there is a better video player,
+> [VideoTEST](../VideoTEST-PAX/)). Older updates (v27 and before) still contain Bad Apple.

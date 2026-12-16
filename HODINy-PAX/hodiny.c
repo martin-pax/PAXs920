@@ -1273,7 +1273,7 @@ void draw_menu_screen(color_t *buffer,color_t text_color,int page) {
      if (page == 1) {
         draw_text(buffer,10,120," (2) PacMan",          text_color);
         draw_text(buffer,10,130," (3) ZX Spectrum",     text_color);
-        draw_text(buffer,10,140," (4) BadApple video",  text_color);
+        draw_text(buffer,10,140," (4) CS retro 8bit",   text_color);
         draw_text(buffer,10,150," (5) GBC Tetris",      text_color);
         draw_text(buffer,10,160," (6) emulator PMI-80", text_color);
         draw_text(buffer,10,170," (7) some Pictures",   text_color);
@@ -1315,7 +1315,7 @@ void draw_menu_screen(color_t *buffer,color_t text_color,int page) {
         draw_text(buffer,10,160," (6) C64 emulator",  text_color);
         draw_text(buffer,10,170," (7) RADAR plane/meteo", text_color);
         draw_text(buffer,10,180," (8) VideoTEST",    text_color);
-        draw_text(buffer,10,190," (9) free slot",    text_color);
+        draw_text(buffer,10,190," (9) SORD M5",      text_color);
         draw_text(buffer,10,200," (0) The End",      text_color);
         draw_text(buffer,10,220," (F) next menu page ...", blue);
     }
@@ -1528,7 +1528,7 @@ int _init(void) {
                     launch_single_module("so/WIFIupdate.so");
                 }
                         if (menu_page == 4) {
-                    launch_single_module("so/free9.so");
+                    launch_single_module("so/sordm5.so");   // SORD M5 (AI/sordm5)
                 }
             }
        
@@ -1596,7 +1596,7 @@ int _init(void) {
       
       else if (key == '4') {
                  if (menu_page <= 1) {
-                    launch_single_module("BadApple.so");
+                    launch_single_module("so/csretro.so");   // CS retro 8bit: Ondra, PMD 85 (AI/csretro)
                 }
                    if (menu_page == 2) {
                     launch_single_module("tinyterm.so");

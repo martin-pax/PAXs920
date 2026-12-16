@@ -26,12 +26,14 @@ from the clock menu, keys, touch gestures, where to put files).
 | [PMI-80-PAX](PMI-80-PAX/) | Tesla PMI-80 (Intel 8080) | working — user guide |
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) — user guide |
 | [Pacman-PAX](Pacman-PAX/) | Namco Pac-Man arcade (Z80) | working — PaxMan, PacBox port by our friends at 370network (user guide) |
+| [CSRetro-PAX](CSRetro-PAX/) | **CS retro 8bit**: Tesla Ondra SPO 186, Tesla PMD 85, Maťo, ZPA IQ 151, TNS GC | working — C ports of Petr Bláha's web emulators (+ TNS Java emulator); user guide |
+| [SORDM5-PAX](SORDM5-PAX/) | SORD M5 (Z80 + TMS9918A + SN76489) | working with sound — user guide |
 
 ### Apps & tools
 
 | Project | What it does |
 |---------|--------------|
-| [BadApple-PAX](BadApple-PAX/) | "Bad Apple!!" video + Opus sound — demo/test of display, speaker, touch screen and printer (paxdemo by our friends at paxdevs) |
+| [BadApple-PAX](BadApple-PAX/) | "Bad Apple!!" video + Opus sound — demo/test of display, speaker, touch screen and printer (paxdemo by our friends at paxdevs); removed from the menu in update v28 |
 | [Telnet-PAX](Telnet-PAX/) | Network shell on port 2323 (BusyBox) — user guide; end each command with ` ;` |
 | [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) — user guide |
 | [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio + **Winamp 2** player with real .wsz skins (libmad) — user guides |

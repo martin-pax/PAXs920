@@ -73,11 +73,12 @@ typedef uint16_t color_t;      // RGB565 pixel
 #define PRN_OFLAGS    (O_WRONLY | O_CREAT | O_TRUNC)
 #endif
 
-#define ZX_VERSION "v0.03"
+#define ZX_VERSION "v0.04"
 
 #define APP_DIR   "/data/app/MAINAPP"
 #define ZX_DIR    APP_DIR "/zx"                // hry + zx.cfg + stavy
 #define SAVE_DIR  ZX_DIR "/save"
+#define MY_DIR    ZX_DIR "/moje"               // "Ulozit jako SNA" - viditelne v prohlizeci
 #define CFG_PATH  ZX_DIR "/zx.cfg"
 #define LOG_PATH  APP_DIR "/zx.log"
 #define SD_DIR    "/mnt/sdcard"
@@ -1017,6 +1018,30 @@ static void save_path(const char *game, char *out, size_t osz){
     char *e = strrchr(name, '.'); if (e) *e = 0;
     snprintf(out, osz, "%s/%s.sna", SAVE_DIR, name[0] ? name : "basic");
 }
+// Nove jmeno pro "Ulozit jako SNA": moje/<hra>_NN.sna (z BASICu prog_NN.sna), prvni volne cislo.
+static int new_sna_path(const char *game, char *out, size_t osz){
+    const char *b = strrchr(game, '/'); b = b ? b + 1 : game;
+    char name[100]; snprintf(name, sizeof(name), "%s", b);
+    char *e = strrchr(name, '.'); if (e) *e = 0;
+    // uz cislovane jmeno (prog_03) -> pokracovat v rade, ne prog_03_01
+    int l = strlen(name);
+    if (l > 3 && name[l - 3] == '_' && name[l - 2] >= '0' && name[l - 2] <= '9' && name[l - 1] >= '0' && name[l - 1] <= '9')
+        name[l - 3] = 0;
+    if (!name[0]) strcpy(name, "prog");
+    for (int n = 1; n < 100; n++){
+        snprintf(out, osz, "%s/%s_%02d.sna", MY_DIR, name, n);
+        if (access(out, F_OK) != 0) return 1;
+    }
+    return 0;
+}
+static long file_size(const char *path){
+    FILE *f = fopen(path, "rb");
+    if (!f) return -1;
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fclose(f);
+    return sz;
+}
 
 // ================= tisk obrazovky na tiskarnu PAXu =================
 // Protokol jako puvodni zxemu / wifiprinter: 0x04 0x00 + radky po 48 B (384 bodu, MSB vlevo).
@@ -1085,8 +1110,8 @@ static int quick_menu(void){
         char prt[40], rot[40];
         snprintf(prt, sizeof(prt), "Tisk obrazovky: < %s >", PRT_NAME[g_prt]);
         snprintf(rot, sizeof(rot), "Obraz: < %s >", ROT_NAME[g_rot]);
-        enum { Q_CONT, Q_ROT, Q_KB, Q_TAPE, Q_SAVE, Q_LOAD, Q_JOY, Q_RESET, Q_PRINT, Q_QUIT, Q_N };
-        const char *rows[Q_N] = { "Pokracovat", rot, kb, tape, "Ulozit stav", "Nahrat stav", joy, "Reset", prt, "Konec hry" };
+        enum { Q_CONT, Q_ROT, Q_KB, Q_TAPE, Q_SAVESNA, Q_SAVE, Q_LOAD, Q_JOY, Q_RESET, Q_PRINT, Q_QUIT, Q_N };
+        const char *rows[Q_N] = { "Pokracovat", rot, kb, tape, "Ulozit jako SNA (moje/)", "Rychle ulozit stav", "Nahrat stav", joy, "Reset", prt, "Konec hry" };
         const char *help[] = { "X = konec hry" };
         int lr, r = menu_list("PAUZA", rows, Q_N, &cur, &lr, help, 1);
         if (r < 0){ ret = 0; break; }
@@ -1101,6 +1126,20 @@ static int quick_menu(void){
         }
         if (r == Q_KB){ if (!PORTRAIT) g_kbd_show = !g_kbd_show; break; }
         if (r == Q_TAPE){ zxc_tape_toggle(); continue; }
+        if (r == Q_SAVESNA){
+            char np[600], msg[80];
+            mkdir(MY_DIR, 0777);
+            int ok = new_sna_path(g_game, np, sizeof(np)) && zxc_save(np);
+            long sz = ok ? file_size(np) : -1;
+            printf("[ZX] ulozit jako %s -> %d (%ld B)\n", np, ok, sz); FL();
+            if (ok){
+                snprintf(g_game, sizeof(g_game), "%s", np);       // dalsi ulozeni = dalsi cislo
+                save_path(g_game, sp, sizeof(sp));
+                snprintf(msg, sizeof(msg), "Ulozeno: moje/%s", strrchr(np, '/') + 1);
+            } else snprintf(msg, sizeof(msg), "Chyba ukladani!");
+            show_msg("ULOZIT JAKO SNA", msg);
+            break;
+        }
         if (r == Q_SAVE){
             mkdir(SAVE_DIR, 0777);
             int ok = zxc_save(sp);
@@ -1142,7 +1181,16 @@ static void run_game(const char *path){
         int ok = zxc_open(path);
         alarm(0);
         printf("[ZX] open %s -> %d\n", path, ok); FL();
-        if (!ok){ show_msg("CHYBA", "Soubor nelze nacist"); return; }
+        if (!ok){
+            long sz = file_size(path);
+            char msg[64];
+            if (sz < 0) snprintf(msg, sizeof(msg), "Soubor nelze otevrit");
+            else snprintf(msg, sizeof(msg), "Nelze nacist (%ld B)", sz);
+            printf("[ZX] CHYBA nacteni %s: velikost %ld\n", path, sz); FL();
+            show_msg("CHYBA", msg);
+            sleep(2);
+            return;
+        }
     }
     fb_clear();
     g_dsp_stalls = 0;

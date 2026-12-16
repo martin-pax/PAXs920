@@ -1,0 +1,36 @@
+// cr_test.c - test jader na PC: cr_test ondra|pmd85 opt media|- snimku out.ppm [text_k_napsani od_snimku]
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "machine.h"
+int cr_load_file(const char *path, uint8_t *buf, int max){
+    FILE *f = fopen(path, "rb"); if (!f) return -1;
+    int n = fread(buf, 1, max, f); fclose(f); return n;
+}
+static int key_for(const Machine *m, char ch){
+    char l[4] = { ch, 0 };
+    if (ch == '\n') return m->key_enter;
+    if (ch == ' ') return m->key_space;
+    for (int i = 0; i < m->nkeys; i++) if (!strcmp(m->keys[i].lab, l)) return i;
+    return -1;
+}
+int main(int argc, char **argv){
+    const Machine *m = !strcmp(argv[1], "pmd85") ? &m_pmd85 : !strcmp(argv[1], "mato") ? &m_mato : !strcmp(argv[1], "iq151") ? &m_iq151 : !strcmp(argv[1], "tns") ? &m_tns : &m_ondra;
+    m->start(atoi(argv[2]), strcmp(argv[3], "-") ? argv[3] : NULL);
+    int nf = atoi(argv[4]); const char *txt = argc > 6 ? argv[6] : ""; int from = argc > 7 ? atoi(argv[7]) : 100;
+    short snd[SND_FRAME]; long en = 0;
+    for (int f = 0; f < nf; f++){
+        uint8_t down[128] = {0};
+        int k = (f - from) / 6, ph = (f - from) % 6;          // kazdy znak: 3 snimky drzet, 3 pustit
+        if (f >= from && k < (int)strlen(txt) && ph < 3){ int i = key_for(m, txt[k]); if (i >= 0) down[i] = 1; }
+        m->keys_apply(down, 0);
+        m->frame();
+        m->audio(snd, SND_FRAME);
+        for (int i = 0; i < SND_FRAME; i++) en += abs(snd[i]);
+    }
+    printf("%s: audio %ld, stav: %s\n", m->name, en, m->status && m->status() ? m->status() : "-");
+    FILE *o = fopen(argv[5], "wb"); fprintf(o, "P6\n%d %d\n255\n", m->w, m->h);
+    const uint16_t *v = m->video();
+    for (int i = 0; i < m->w * m->h; i++){ uint16_t c = v[i]; fputc((c >> 8) & 0xF8, o); fputc((c >> 3) & 0xFC, o); fputc((c << 3) & 0xF8, o); }
+    fclose(o); return 0;
+}

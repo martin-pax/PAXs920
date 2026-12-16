@@ -38,14 +38,21 @@ Key 1 is not used (the FUNC key also sends "1").
 |-----|--------|--------|--------|--------|
 | 2 | PacMan | Zajac (DOOM-engine game) | Winamp | 386 / Windows 3.1 |
 | 3 | ZX Spectrum | Rockbox | Teletext | Root patch / status |
-| 4 | Bad Apple video | local terminal | RSS reader | SSH server |
+| 4 | CS retro 8bit (Czechoslovak 8-bit computers) | local terminal | RSS reader | SSH server |
 | 5 | Game Boy Color (Tetris) | Nu, Pogodi! | ATM print | telnet (root) |
 | 6 | PMI-80 | Apple (Basilisk) | PlayWav | C64 |
 | 7 | pictures | 8086 emulator | WiFi printer | RADAR plane/meteo |
 | 8 | DOOM | MP3 internet radio | SEGA Genesis | VideoTEST |
-| 9 | telnet server | old Game Boy | WiFi update | (free) |
+| 9 | telnet server | old Game Boy | WiFi update | SORD M5 |
 
 Each program returns to the clock when it ends (usually with the **red X** key).
+
+Page 1 key 4 used to start Bad Apple (see [BadApple-PAX](../BadApple-PAX/)); since update v28 it starts
+[CS retro 8bit](../CSRetro-PAX/). Page 4 key 9 starts the [SORD M5](../SORDM5-PAX/) emulator.
+
+**Build note:** `hodiny.so` must be linked with `-lm` (static libm for the analog dials:
+`cos`, `sin`, `sqrtf`) — `runHodiny.sh` does it. Without it the module is ~80 KB smaller and
+the clock fails on the device.
 
 ## Dials
 

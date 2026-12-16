@@ -36,7 +36,7 @@ The on-device menus are in Czech; the English meaning is given below.
 
 With an external keyboard: arrows, Enter/Space = select, Backspace = back, Esc = leave.
 
-### Main menu — `ZX SPECTRUM v0.03`
+### Main menu — `ZX SPECTRUM v0.04`
 
 | Item on screen | Meaning |
 |----------------|---------|
@@ -79,8 +79,9 @@ edit BASIC lines with the PIN pad.
 | **Obraz: < … >** | Screen orientation (as in the main menu). |
 | **Klavesnice: ukazat / schovat** | *Keyboard: show / hide* the on-screen keyboard (landscape; in portrait it is always shown). |
 | **Kazeta: PLAY / STOP / (neni)** | *Tape:* start / stop the loaded tape (`(neni)` = no tape). Use it for multi-load games that wait for the next part. |
-| **Ulozit stav** | *Save state* — a snapshot of the running game to `zx/save/<game>.sna`. |
-| **Nahrat stav** | *Load state* — go back to the saved snapshot of this game. |
+| **Ulozit jako SNA (moje/)** | *Save as SNA* — saves the running machine as a new snapshot `zx/moje/<game>_01.sna`, `_02` … (from BASIC without a game: `prog_01.sna`). Nothing is ever overwritten and the folder `[moje]` is shown in **Vybrat hru**, so this is the way to keep a BASIC program you typed in. In 128K mode the file is a 128K SNA; switch the model to 48K first if you need a classic 48K SNA. |
+| **Rychle ulozit stav** | *Quick save* — one snapshot per game in the hidden folder `zx/save/<game>.sna`. |
+| **Nahrat stav** | *Load state* — go back to the quick-saved snapshot of this game. |
 | **Joystick: < … >** | Joystick type (as in the main menu). |
 | **Reset** | Reset the Spectrum. |
 | **Tisk obrazovky: < 1:1 / 1,5x / 2x otoceny >** | *Print the screen* on the thermal printer; **4/6** choose the size (1:1, 1.5×, 2× rotated), **5/green** prints. |
@@ -116,8 +117,11 @@ Start = ENTER, Select = pause menu.
 ### Games
 
 Copy games to `/data/app/MAINAPP/zx/` (see *Install* below), or to the folder
-`ZX/` on the SD card and open them via `[SD karta]`. Games are not included in
+`ZX/` on the SD card and open them via `[SD karta]`. Any sub-folder works too
+(e.g. `zx/SNA/` with your own `.sna` programs). Games are not included in
 this repository.
+
+To get a saved program to the PC: `python3 client.py ACM0 pull /data/app/MAINAPP/zx/moje/prog_01.sna .`
 
 ### Learning the ZX Spectrum
 
