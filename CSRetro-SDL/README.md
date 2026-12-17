@@ -1,6 +1,6 @@
 # CS retro 8bit – Linux / WSL version (SDL2)
 
-> Contributed by the PAX testers. It runs the same emulator cores as [CSRetro-PAX](../CSRetro-PAX/)
+> Contributed by ikonko @Sindik.AT. It runs the same emulator cores as [CSRetro-PAX](../CSRetro-PAX/)
 > on a Linux PC or on Windows through WSL2.
 
 This is a PC port of the CSRetro-PAX emulator (Ondra SPO 186, PMD 85, Maťo, IQ 151, TNS GC, TNS HC-08, SAPI-1 with network BomberNet).

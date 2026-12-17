@@ -4,6 +4,8 @@ Emulator of the Japanese **SORD M5** home computer (Z80 3.58 MHz, TMS9918A video
 Z80 CTC) — popular in Czechoslovakia in the 1980s. It is a C port of the SORD M5 web emulator
 (MIT, see `LICENSE.sordm5-js` and `THIRD_PARTY.sordm5-js.md`); the CPU is the z80emu core.
 
+> Contributed by P3T3.
+
 Started from the clock menu ([HODINy](../HODINy-PAX/)), **page 4, key 9** (`lib/so/sordm5.so`).
 
 ## User guide
