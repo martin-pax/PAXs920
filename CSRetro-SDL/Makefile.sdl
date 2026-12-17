@@ -13,7 +13,7 @@ SDL_LIBS   := $(shell pkg-config --libs sdl2 2>/dev/null || sdl2-config --libs)
 CFLAGS  ?= -O2
 CFLAGS  += -DCR_PC -std=gnu99 -fsigned-char -fno-strict-aliasing -Wall -Wno-unused-function \
            -Wno-unused-variable -Wno-misleading-indentation -Wno-format-truncation
-CORE    = m_ondra.c m_pmd85.c m_mato.c m_iq151.c m_tns.c m_hc08.c hc08_roms.c cr_zm.c cr_zlib.c \
+CORE    = m_ondra.c m_pmd85.c m_mato.c m_iq151.c m_tns.c m_hc08.c hc08_roms.c m_sapi.c sapi_roms.c sapi_net.c cr_zm.c cr_zlib.c \
           i8080.c cr_psg.c cr_roms.c z80emu.c
 HDRS    = machine.h i8080.h z80user.h z80config.h cr_font.h
 

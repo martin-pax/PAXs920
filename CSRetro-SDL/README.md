@@ -3,8 +3,8 @@
 > Contributed by the PAX testers. It runs the same emulator cores as [CSRetro-PAX](../CSRetro-PAX/)
 > on a Linux PC or on Windows through WSL2.
 
-This is a PC port of the CSRetro-PAX emulator (Ondra SPO 186, PMD 85, Maťo, IQ 151, TNS GC, TNS HC-08).
-The six emulator cores (`m_*.c`, `i8080.c`, `z80emu.c`, `cr_psg.c`, ROMs) are used unchanged, except for one `#ifdef CR_PC` switch for the native resolution (see below).
+This is a PC port of the CSRetro-PAX emulator (Ondra SPO 186, PMD 85, Maťo, IQ 151, TNS GC, TNS HC-08, SAPI-1 with network BomberNet).
+The seven emulator cores (`m_*.c`, `i8080.c`, `z80emu.c`, `cr_psg.c`, ROMs) are used unchanged, except for one `#ifdef CR_PC` switch for the native resolution (see below).
 Only the PAX frontend `cr_main.c` (framebuffer, PIN pad, OSS, touch, BTstack) is replaced by `cr_sdl.c`, which uses SDL2.
 
 ## Files added
@@ -53,6 +53,7 @@ The window is resized to each computer's own picture size when the computer star
 | IQ 151 | 512×256 (VIDEO 64 / GRAFIK) | 1024×512 |
 | TNS GC | 512×256 (text 64×21, graphics 512×256 / 128×256) | 1024×512 |
 | TNS HC-08 | 512×256 | 1024×512 |
+| SAPI-1 | 320×240 | 640×480 |
 
 On the PAX, IQ 151, TNS GC and HC-08 shrink their 512-dot lines to 320. Built with `-DCR_PC` (set in `Makefile.sdl`), they output all 512 dots, so 64-column text is sharp. `native-resolution.patch` shows the change; the PAX build is unaffected.
 All lines of every computer are shown (256 lines, not the 240 of the PAX display): nothing is cropped or squeezed.

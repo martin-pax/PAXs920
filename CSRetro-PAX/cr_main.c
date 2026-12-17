@@ -61,7 +61,7 @@ static char g_msd[128]  = SD_CR;            // totez na SD karte
 #define ZX_DIR    g_mdir
 #define SD_GAMES  g_msd
 
-static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns, &m_hc08 };
+static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns, &m_hc08, &m_sapi };
 #define NMACH ((int)(sizeof(MACH) / sizeof(MACH[0])))
 static const Machine *M = &m_ondra;         // aktualni stroj
 
@@ -1079,16 +1079,15 @@ static int main_menu(void){
         snprintf(snd, sizeof(snd), "Zvuk: < %s >", g_sound ? "ZAP" : "VYP");
         snprintf(vol, sizeof(vol), "Hlasitost: < %d%% >", g_volume);
         snprintf(otg, sizeof(otg), "OTG: %s", g_otg_info);
-        const char *rows[] = { "Ondra SPO 186", "PMD 85", "Mato", "IQ 151", "TNS GC", "TNS HC-08 (beta)", rot, snd, vol, "Konec" };
+        const char *rows[] = { "Ondra SPO 186", "PMD 85", "Mato", "IQ 151", "TNS GC", "TNS HC-08 (beta)", "SAPI-1 (BomberNet)", rot, snd, vol, "Konec" };
         const char *help[] = { otg, "Hra: smery, 5/0 fire, Zel=ENTER", "zluta=mezera X=pauza F=klavesnice" };
-        int lr, r = menu_list("CS RETRO 8BIT " CR_VERSION, rows, 10, &cur, &lr, help, 3);
+        int lr, r = menu_list("CS RETRO 8BIT " CR_VERSION, rows, 11, &cur, &lr, help, 3);
         int step = lr < 0 ? -1 : 1;
-        if (r < 0 || r == 9){ cfg_save(); return 0; }
+        if (r < 0 || r == 10){ cfg_save(); return 0; }
         if (r >= 0 && r < NMACH){ set_machine(r); machine_menu(); fb_clear(); }
-        else if (r == 5) show_msg("CS RETRO", "Tento pocitac pripravujeme");
-        else if (r == 6){ g_rot = lr < 0 ? ROT_PREV[g_rot] : ROT_NEXT[g_rot]; g_kbd_dirty = 1; cfg_save(); fb_clear(); }
-        else if (r == 7){ g_sound = !g_sound; cfg_save(); }
-        else if (r == 8){
+        else if (r == 7){ g_rot = lr < 0 ? ROT_PREV[g_rot] : ROT_NEXT[g_rot]; g_kbd_dirty = 1; cfg_save(); fb_clear(); }
+        else if (r == 8){ g_sound = !g_sound; cfg_save(); }
+        else if (r == 9){
             g_volume += (lr ? step : 1) * 20;
             if (g_volume > 200) g_volume = lr ? 200 : 0;
             if (g_volume < 0) g_volume = 0;

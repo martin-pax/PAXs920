@@ -36,14 +36,14 @@ static int boot, fdcsync, runap, ap, pfr, pfw, mapp, mapa, pflp, int_line;
 static int map[2][8];
 static int mape[4], pfle[4];
 static int mask[128];
-static long tick;
+static long long tick;
 static uint16_t vbuf[W * H];
 static char g_status[48];
 // klavesnice
 static int key_code, key_pressed;
 // grafika
 static int g_mode, g_ir, itk_ir;
-static long frame_t0;
+static long long frame_t0;
 static int autoboot;                     // automaticky napsat F0 na vyzvu boot ROM                    // tick na zacatku snimku (zatemneni = prvnich 1000 T)
 
 // ---------------- disky (WD) ----------------
@@ -339,7 +339,7 @@ static void tns_start(int o, const char *media){
     tns_reset();
     autoboot = 1;
 }
-static void run_ticks(long target){
+static void run_ticks(long long target){
     while (tick < target){
         if (int_line && cpu.iff1){
             if (halted){ halted = 0; }

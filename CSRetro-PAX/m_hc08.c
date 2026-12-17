@@ -34,7 +34,7 @@ int cr_inflate(const unsigned char *src, unsigned srclen, unsigned char *dst, un
 
 static Z80_STATE cpu;
 static uint8_t *ram;
-static long tick;
+static long long tick;
 static int halted;
 static uint16_t vbuf[W * H];
 static char g_status[64];
@@ -164,7 +164,7 @@ typedef struct { uint8_t *img; char path[300]; int dirty; } Drive;
 static Drive drv[2];
 static int fd_sel = -1;                  // vybrana mechanika
 static int wd_st, wd_trk, wd_sec, wd_dat, wd_cmd, wd_side, wd_busy_t, wd_drq, wd_pos, wd_len, wd_type, wd_nmi_done;
-static long wd_next;                     // tick, kdy je dalsi bajt (DRQ)
+static long long wd_next;                     // tick, kdy je dalsi bajt (DRQ)
 static uint8_t wd_buf[BPS];
 static long wd_off;                      // pozice sektoru v obrazu
 static int wd_writing;
@@ -343,7 +343,7 @@ static int hc_in_(int port){
 // aby melodie Manic Miner HC (B = 256 - hodnota ze ZX) sedela na puvodni vysky; pipnuti klavesnice (BBh) ~ 900 Hz.
 #define TONE_CLK 125000
 #define MAXEV 512
-static long snd_t0;                      // tick na zacatku snimku
+static long long snd_t0;                      // tick na zacatku snimku
 static int  ev_n, ev_t[MAXEV], ev_v[MAXEV];   // zmeny (tick od zacatku snimku, (zap << 8) | delic)
 static int  tone_div = 0xBB, tone_on;
 static void tone_event(void){
@@ -391,9 +391,9 @@ static int hc_rd_int(int addr){              // IM2: cteni vektoru = potvrzeni p
     return prd(map_addr(addr & 0xFFFF)) | (prd(map_addr((addr + 1) & 0xFFFF)) << 8);
 }
 static long vsync_t;
-static void run_ticks(long target){
+static void run_ticks(long long target){
     while (tick < target){
-        long t0 = tick;
+        long long t0 = tick;
         wd_tick();
         if (wd_drq && !wd_nmi_done){ wd_nmi_done = 1; halted = 0; tick += 11; Z80NonMaskableInterrupt(&cpu, NULL); }
         else if (cpu.iff1 && ctc_pending()){

@@ -40,7 +40,7 @@ static void SDL_RenderWindowToLogical(SDL_Renderer *r, int wx, int wy, float *lx
 }
 #endif
 
-static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns, &m_hc08 };
+static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns, &m_hc08, &m_sapi };
 #define NMACH ((int)(sizeof(MACH) / sizeof(MACH[0])))
 static const Machine *M = &m_ondra;
 static int g_mi = 0;

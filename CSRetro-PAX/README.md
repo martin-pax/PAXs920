@@ -1,6 +1,6 @@
 # CS retro 8bit — Czechoslovak 8‑bit computers on PAX S920
 
-One launcher, six emulated computers built in Czechoslovakia in the 1980s:
+One launcher, seven emulated computers built in Czechoslovakia in the 1980s:
 
 | Computer | CPU | What works |
 |----------|-----|-----------|
@@ -10,6 +10,7 @@ One launcher, six emulated computers built in Czechoslovakia in the 1980s:
 | **ZPA IQ 151** | 8080 2 MHz | monitor, **BASIC 6** / **BASIC G** modules, VIDEO 32 / VIDEO 64, **GRAFIK** module, 8259 interrupts, Intel‑HEX / BIN / HEXBIN programs (multi‑stage loaders work: Hlípa, Město robotů, Boulder Dash, Manic Miner …) |
 | **TNS GC** | Z80 | boots **CP/M GC 2.32** (MIC SVS/TPS Slušovice 1988) from 8" SD floppy images, memory mapper, graphics card (text 64×21, 512×256, 128×256 in 16 colours), WD floppy controller with 4 drives |
 | **TNS HC‑08** (beta) | Z80 3.072 MHz | boots **TNS‑DOS 2.23** (TurboDOS, JZD Slušovice 1989) from 5.25" 360 KB disks: boot ROM *Zavaděč FWLP v1.2*, 320 KB RAM with the mapper (MAPON, DEFMAP) and the page copy window (PFD), WD2797 with NMI data transfer, Z80 CTC interrupts, 16×8 key matrix, text 64×21, graphics 512×256 and 256×256 in 16 colours, tone generator. `DIR`, **GBASIC 5.3 with graphics** and Manic Miner for HC‑08 run |
+| **SAPI‑1** (set V) | Z80 4 MHz | Tesla Eltos SAPI‑1 with the modern cards of the SAPIemu project: JPR‑1V (MikroBIOS + ECMON), RAM‑1V, AND‑1V text 64×20, CGA‑1V colour graphics, ZRD‑1V RAM disk with CP/M, MPH‑1V (8253 timer, Atari joystick, tone of the YM3812) and the **DPI‑1L network card over WiFi**: the game **BomberNet** for 2 players over the internet |
 
 TNS GC and TNS HC‑08 are **different computers** (different boards, ports, disks and system).
 
@@ -41,7 +42,7 @@ With a USB/Bluetooth keyboard: arrows, Enter/Space = select, Backspace = back, E
 
 | Item | Meaning |
 |------|---------|
-| **Ondra SPO 186 / PMD 85 / Mato / IQ 151 / TNS GC / TNS HC‑08 (beta)** | open the menu of that computer |
+| **Ondra SPO 186 / PMD 85 / Mato / IQ 151 / TNS GC / TNS HC‑08 (beta) / SAPI‑1 (BomberNet)** | open the menu of that computer |
 | **Obraz: < … >** | screen orientation: `sirka` landscape (default, picture 1:1), `vyska+klavesnice` portrait with the on-screen keyboard below, and both upside down |
 | **Zvuk: < ZAP / VYP >** | sound on / off |
 | **Hlasitost: < 0–200 % >** | volume |
@@ -82,6 +83,7 @@ What the directions and fire do on each computer:
 | IQ 151 | cursor keys | space |
 | TNS GC | cursor codes | space |
 | TNS HC‑08 | cursor keys of the matrix | space |
+| SAPI‑1 | Atari joystick of the MPH‑1V card | joystick fire |
 
 ### Pause menu — `PAUZA`
 
@@ -167,6 +169,23 @@ Enter = ENTER/EOL. **Esc** or **F1** opens the pause menu, unless the computer u
   real machine). The system software on it (TNS‑DOS, GBASIC) is by JZD Slušovice / SVS‑TPS.
 - Writes to a disk go back to its file when the system switches to the other drive; do not rely on it yet (beta).
 
+**SAPI‑1** (set V, with BomberNet)
+- *Start: BomberNet (CP/M z RAM disku)* boots the ECMON monitor, chooses `3` (CP/M from the RAM disk) and types
+  `BOMBNET` by itself, so in about 5 seconds the BomberNet title is on the screen. *Start: ECMON* leaves you in
+  the monitor (`3` = CP/M, then `DIR`, …).
+- In the BomberNet menu: **2 / 8** select a row, **4 / 6** change it, **yellow** (space) starts / *READY*.
+  Bombs: fire. The sound is the tone of channel 0 of the YM3812 (the full OPL2 FM sound is not emulated).
+- **Network game over WiFi** (WiFi must be connected):
+  1. one player sets **NETWORK: HOST** and presses space → *ROOM XXXX, waiting for players*;
+  2. the other sets **NETWORK: JOIN**, presses space, types the four letters of the room code (a double letter
+     needs a short pause between the presses) and presses space;
+  3. both press space for *READY* and the game starts.
+  The other player can be a second PAX, the SAPIemu emulator on a PC, or anything else running BomberNet
+  through the same relay (`api.mzpico.com`). The status line shows `Sit: mistnost XXXX` (room), and
+  `Sit: chyba N …` when the relay refuses (e.g. `build mismatch` = a different BomberNet version).
+- **BomberNet is not included in this repository** — see *Build*. Without it, *Start: BomberNet* says
+  *RAM disk s CP/M neni zabudovany* and ECMON still works.
+
 ### More software — archive.free8bit.net
 
 The Czech archive **[archive.free8bit.net](https://archive.free8bit.net/)** (Free8bit.net, since 2003) collects
@@ -192,7 +211,7 @@ files with the programs, as the archive asks.
 
 | Path | Content |
 |------|---------|
-| `/data/app/MAINAPP/lib/so/csretro.so` | the emulator (all ROMs inside) |
+| `/data/app/MAINAPP/lib/so/csretro.so` | the emulator (all ROMs inside, SAPI‑1 RAM disk with BomberNet too) |
 | `/data/app/MAINAPP/csretro/<ondra|pmd85|mato|iq151|tns|hc08>/` | your programs, tapes, disks (`hc08/tns127.img` = system disk started by *Spustit*) |
 | SD card `CSRETRO/<computer>/` | same on the SD card |
 | `/data/app/MAINAPP/csretro/save/` | saved states |
@@ -233,6 +252,17 @@ python3 tools/gen_roms.py --ondra ondraspo186-main --pmd85 pmd85-main --mato mat
         --iq151 iq151-main --tns TNS-main --games > cr_roms.c
 ```
 
+### SAPI‑1 — `sapi_roms.c`
+
+`sapi_roms.c` holds the JPR‑1V EEPROM (MikroBIOS 3.0 + ECMON) and the AND‑1V character generator from
+[SAPIemu](https://github.com/mlukasek/SAPIemu) (tested at `0a6bb96`). The one in this repository has an
+**empty RAM disk**; to get CP/M with BomberNet, regenerate it from a SAPIemu clone:
+
+```
+git clone https://github.com/mlukasek/SAPIemu
+python3 tools/gen_sapi.py SAPIemu --games > sapi_roms.c     # adds media/zrmd-1/bombernet.bin (zlib)
+```
+
 ### Structure
 
 | File | What |
@@ -240,6 +270,9 @@ python3 tools/gen_roms.py --ondra ondraspo186-main --pmd85 pmd85-main --mato mat
 | `cr_main.c` | frontend: display, PIN pad, touch, USB/BT keyboard, OSS sound, SD card, menus (derived from [SORDM5-PAX](../SORDM5-PAX/) / [ZX-PAX](../ZX-PAX/)) |
 | `machine.h` | the interface of one computer (keyboard layout, options, start/frame/video/audio/state/media) |
 | `m_ondra.c`, `m_pmd85.c`, `m_mato.c`, `m_iq151.c`, `m_tns.c`, `m_hc08.c` | the computers |
+| `m_sapi.c` | SAPI‑1 set V: JPR‑1V, RAM‑1V (MAP), AND‑1V, DSM‑1V serial console, ZRD‑1V RAM disk, CGA‑1V (Bt476 palette with pixel mask), MPH‑1V (8253, interrupts, joystick, YM3812 tone), DPI‑1L network card (Unicard command protocol, NET commands A0h–A9h) |
+| `sapi_net.c` | network part of the DPI‑1L: a child process with its own DNS, TCP and WebSocket client talking JSON lines to the BomberNet relay |
+| `sapi_roms.c`, `tools/gen_sapi.py` | SAPI‑1 EEPROM and font (and, with `--games`, the RAM disk) |
 | `hc08_roms.c` | TNS HC‑08 boot ROM *Zavaděč FWLP v1.2* (4 KB) and character generator (4 KB) |
 | `i8080.c` | Intel 8080 core (from the PMD 85 web emulator) with optional video wait states and an 8259 hook |
 | `z80emu.c` | Z80 core by Lin Ke-Fong, extended with an M1 fetch macro, an operand fetch hook (`zm.rdop`, HC‑08) and 16-bit port addresses (needed by TNS); `OUTI/OUTD/OTIR/OTDR` put the already decremented B on A8–A15 like a real Z80 |
@@ -291,4 +324,9 @@ original software does. The findings, each confirmed by the system booting furth
   HC‑08 (HCVTEST, MAPTEST, TNSGRAF, Manic Miner). The boot ROM and character generator belong to JZD
   Slušovice. The only disk included is the demo disk `disks/hc08_shuttle.img` (TNS‑DOS 2.23 with GBASIC and
   the testers' demos).
+- SAPI‑1 (`m_sapi.c`, `sapi_net.c`) is written for this project after the **SAPIemu** emulator and its
+  documentation by **Martin Lukášek** (<https://github.com/mlukasek/SAPIemu>, GPL‑3.0); `sapi_roms.c` contains
+  its EEPROM and font, so these files are GPL‑3.0. **BomberNet** (SAPI version by Martin Lukášek, game core
+  and the network relay by **Michal Matyáš / MZPico**, after Bomberman by Hudson Soft) is not included.
+  SAPI‑1 itself was made by Tesla Eltos.
 - Z80 core: z80emu by Lin Ke-Fong. zlib by Jean-loup Gailly and Mark Adler.
