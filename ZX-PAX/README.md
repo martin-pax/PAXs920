@@ -40,7 +40,7 @@ With an external keyboard: arrows, Enter/Space = select, Backspace = back, Esc =
 
 | Item on screen | Meaning |
 |----------------|---------|
-| **Vybrat hru** | *Choose a game.* File list of `/data/app/MAINAPP/zx/`. Folders are shown as `[name]`; `[SD karta]` opens the folder `ZX/` on the SD card. Supported files: `.sna .z80 .szx .tap .tzx .csw .trd .scl .fdi .td0 .udi .rzx .zip`. Choose a file with **5/green** to load it. |
+| **Vybrat hru** | *Choose a game.* File list of `/data/app/MAINAPP/zx/`. Folders are shown as `[name]`; `[SD karta]` opens the folder `ZX/` on the SD card, and in any folder on the card `[PAXfs]` jumps back to `/data/app/MAINAPP/zx/`. Supported files: `.sna .z80 .szx .tap .tzx .csw .trd .scl .fdi .td0 .udi .rzx .zip`. Choose a file with **5/green** to load it. |
 | **ZX Basic (bez hry)** | *ZX BASIC (no game).* Starts the bare machine: the 128K start menu, or the `© 1982 Sinclair Research` BASIC screen in 48K mode. |
 | **Obraz: < … >** | *Screen orientation:* `vyska+klavesnice` = portrait with the on-screen ZX keyboard under the picture (default), `vyska obracene` = portrait upside down, `sirka` = landscape (full picture, keyboard on demand), `sirka obracene` = landscape upside down. The joystick directions on the PIN pad turn together with the picture. |
 | **Model: < 48K / 128K >** | Spectrum model. **128K** (default) has the AY music chip; switch to **48K** for old games that don't like the 128K. |

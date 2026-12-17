@@ -18,7 +18,8 @@ Start: clock → menu page 4 → **2 386 WIN 3.1**.
 
 **What you need** (not included): `bios.bin` and `vgabios.bin` from the tiny386
 release in `/data/app/MAINAPP/pc386/`, and a hard‑disk image (e.g. DOS +
-Windows 3.1) on the SD card in `/mnt/sdcard/PC/` or in `/data/app/MAINAPP/pc386/`.
+Windows 3.1) on the SD card in `/mnt/sdcard/PC/` or in `/data/app/MAINAPP/pc386/`. In the file list
+`[SD card]` opens the card folder and, on the card, `[PAXfs]` jumps back to `/data/app/MAINAPP/pc386/`.
 Pick drive **C:** (and optionally **A:**) in the start screen with the built‑in
 file browser (it also lists the XT emulator's images in `/data/app/MAINAPP`).
 For an absolute mouse in Windows install the VBADOS driver (VBMOUSE) in the image.

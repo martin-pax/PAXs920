@@ -791,6 +791,12 @@ static int scan_dir(const char *dir){
         strcpy(g_ent[skip].name, SD_GAMES); g_ent[skip].isdir = 1;
         g_nent++;
     }
+    // na karte (v jakekoli slozce) zastupce zpet do slozky v pameti PAX
+    else if (!strncmp(dir, SD_DIR, strlen(SD_DIR)) && g_nent < MAX_ENT){
+        memmove(g_ent + skip + 1, g_ent + skip, (g_nent - skip) * sizeof(g_ent[0]));
+        strcpy(g_ent[skip].name, ZX_DIR); g_ent[skip].isdir = 1;
+        g_nent++;
+    }
     return 0;
 }
 static void dir_up(char *from, size_t fsz){
@@ -857,7 +863,7 @@ static int browse(char *out, size_t osz){
             const struct ent *e = &g_ent[top + i];
             int y = 14 + i * ROW_H, sel = (top + i == cur);
             char line[140];
-            if (e->name[0] == '/') snprintf(line, sizeof(line), "[SD karta]");
+            if (e->name[0] == '/') snprintf(line, sizeof(line), strncmp(e->name, SD_DIR, strlen(SD_DIR)) ? "[PAXfs]" : "[SD karta]");
             else snprintf(line, sizeof(line), e->isdir ? "[%s]" : "%s", e->name);
             if (sel) fill_rect(0, y, VW, ROW_H, COL_BAR);
             draw_text(8, y + 3, line, sel ? COL_SEL : e->isdir ? COL_DIR : COL_TXT, cols);

@@ -13,7 +13,7 @@ Started from the clock menu ([HODINy](../HODINy-PAX/)), **page 4, key 9** (`lib/
 | Item | Meaning |
 |------|---------|
 | **Ondra mezi balvany** | start the built-in cartridge *Ondra among the boulders* (only in the full build, see below) |
-| **Vybrat cartridge** | choose a cartridge (`.rom .bin .m5`) from `/data/app/MAINAPP/sordm5/` or the SD card folder `SORD/` |
+| **Vybrat cartridge** | choose a cartridge (`.rom .bin .m5`) from `/data/app/MAINAPP/sordm5/` or the SD card folder `SORD/` (`[SD karta]` there, `[PAXfs]` back) |
 | **Bez cartridge (monitor)** | start without a cartridge — the monitor only waits, the screen stays black (normal) |
 | **Obraz: < … >** | screen orientation: landscape 1:1 (default) or portrait with the on-screen keyboard |
 | **Zvuk / Hlasitost** | sound on/off, volume |

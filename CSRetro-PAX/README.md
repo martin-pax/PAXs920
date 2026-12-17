@@ -54,7 +54,7 @@ With a USB/Bluetooth keyboard: arrows, Enter/Space = select, Backspace = back, E
 | **Spustit** | *Start* the computer |
 | **ROM / Model / Sestava / Disk A: < … >** | the variant: Ondra ROM set, PMD 85 model, Maťo ROM, IQ 151 configuration, TNS boot disk |
 | **Ukazka: …** | *Demo* — start with the built-in program (Ondra: *Ondra mezi balvany*, PMD 85: demo tape, IQ 151: *Hlípa*) |
-| **Vybrat program / kazetu** | *Choose a program / tape / disk* from `/data/app/MAINAPP/csretro/<computer>/` or the SD card folder `CSRETRO/<computer>/`, then start (TNS GC / HC‑08: the disk goes into drive A and boots) |
+| **Vybrat program / kazetu** | *Choose a program / tape / disk* from `/data/app/MAINAPP/csretro/<computer>/` or the SD card folder `CSRETRO/<computer>/` (shortcut `[SD karta]`; on the card `[PAXfs]` jumps back), then start (TNS GC / HC‑08: the disk goes into drive A and boots) |
 | **Zpet** | back |
 
 All choices are remembered (`csretro/csretro.cfg`).

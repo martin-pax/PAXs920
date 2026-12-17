@@ -57,7 +57,7 @@ remembered in `/data/app/MAINAPP/gba.cfg`.
 ### Game list
 
 Folders are shown as `[name]`, `..` goes one folder up and `[SD karta]` opens
-the card's `ROMS/` folder. **A / green** = open the game or folder,
+the card's `ROMS/` folder; on the card, `[PAXfs]` jumps straight back to `lib/roms` in the PAX memory. **A / green** = open the game or folder,
 **B** = folder up, **red X** = back to the main menu. The list remembers the
 last folder you used.
 

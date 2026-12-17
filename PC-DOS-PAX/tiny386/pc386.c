@@ -68,6 +68,7 @@ typedef uint16_t color_t;
 // ---- soubory na PAXu ----
 #ifndef DIR_APP
 #define DIR_APP   "/data/app/MAINAPP/pc386/"
+#define PC_HOME   "/data/app/MAINAPP/pc386"         // zastupce [PAXfs] na karte
 #endif
 #define BIOS_PATH DIR_APP "bios.bin"       // SeaBIOS z tiny386 release
 #define VROM_PATH DIR_APP "vgabios.bin"
@@ -1756,6 +1757,7 @@ static int scan_dir(const char *dir){
     int skip = g_nent;
     // zastupci: karta a obrazy XT emulatoru (jmeno zacinajici '/' = absolutni cesta)
     if (access(SD_PC, F_OK) == 0 && strcmp(dir, SD_PC)) ent_add(SD_PC, 1);
+    if (!strncmp(dir, SD_DIR, strlen(SD_DIR)) && access(PC_HOME, F_OK) == 0) ent_add(PC_HOME, 1);   // z karty zpet do pameti PAX
     if (strcmp(dir, XT_DIR)) ent_add(XT_DIR, 1);
     int fixed = g_nent;
     struct dirent *de;
@@ -1789,6 +1791,7 @@ static int browse(const char *title, char *out, size_t osz){
             const struct ent *e = &g_ent[i];
             if (!strcmp(e->name, SD_PC)) snprintf(rowbuf[i], sizeof(rowbuf[i]), "[SD card]");
             else if (!strcmp(e->name, XT_DIR)) snprintf(rowbuf[i], sizeof(rowbuf[i]), "[XT images]");
+            else if (!strcmp(e->name, PC_HOME)) snprintf(rowbuf[i], sizeof(rowbuf[i]), "[PAXfs]");
             else snprintf(rowbuf[i], sizeof(rowbuf[i]), e->isdir ? "[%s]" : "%s", e->name);
             rows[i] = rowbuf[i];
         }
