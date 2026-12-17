@@ -24,6 +24,10 @@
 #include <sys/wait.h>
 #include <sys/time.h>
 #include <linux/input.h>
+#include <sys/socket.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 
 #define FB_PATH      "/dev/fb"
 #define TTY_PATH     "/dev/tty0"
@@ -393,20 +397,131 @@ int read_battery_info(BatteryInfo *info) {
     return (info->valid_capacity || info->valid_voltage || info->valid_status) ? 0 : -1;
 }
 
-void draw_battery_info(color_t *buffer,int x,int base_y,color_t color,const BatteryInfo *bat) {
-    char line[128];
-    if (bat->valid_capacity) {
-        snprintf(line,sizeof(line),"Accu capacity: %02d %%",bat->capacity_percent);
-        draw_text(buffer,x,base_y,line,color);
+// IP adresa: prvni IPv4 rozhrani krome loopbacku (wlan0, dock tap-eth ...), jinak 0.0.0.0
+static void get_ip_text(char *out,int n) {
+    snprintf(out,n,"0.0.0.0");
+    int fd = socket(AF_INET,SOCK_DGRAM,0);
+    if (fd < 0) return;
+    struct ifreq ifr[8];
+    struct ifconf ifc;
+    ifc.ifc_len = sizeof(ifr);
+    ifc.ifc_req = ifr;
+    if (ioctl(fd,SIOCGIFCONF,&ifc) == 0) {
+        int cnt = ifc.ifc_len / (int)sizeof(struct ifreq);
+        for (int i = 0; i < cnt; i++) {
+            struct sockaddr_in *sa = (struct sockaddr_in *)&ifr[i].ifr_addr;
+            if (sa->sin_family != AF_INET) continue;
+            unsigned a = ntohl(sa->sin_addr.s_addr);
+            if ((a >> 24) == 127 || a == 0) continue;
+            snprintf(out,n,"%u.%u.%u.%u",a >> 24,(a >> 16) & 255,(a >> 8) & 255,a & 255);
+            break;
+        }
     }
+    close(fd);
+}
+
+// pripojene vstupy: BT (pax_hid_host -> /tmp/btinput.state) a OTG (USB v /proc/bus/input/devices)
+// bity: 1 klavesnice, 2 mys, 4 gamepad
+static int bt_alive(void) {
+    char buf[32];
+    if (read_line_from_file("/tmp/bthid.pid",buf,sizeof(buf)) != 0) return 0;
+    int pid = atoi(buf);
+    if (pid <= 0) return 0;
+    snprintf(buf,sizeof(buf),"/proc/%d/stat",pid);
+    return access(buf,F_OK) == 0;
+}
+static int bt_devices(void) {
+    if (!bt_alive()) return 0;
+    FILE *f = fopen("/tmp/btinput.state","rb");
+    if (!f) return 0;
+    uint32_t h[3] = {0,0,0};
+    int ok = fread(h,sizeof(h),1,f) == 1;
+    fclose(f);
+    if (!ok || h[0] != 0x4E495442u) return 0;
+    return (int)(h[2] & 7);
+}
+static int otg_devices(void) {
+    FILE *f = fopen("/proc/bus/input/devices","r");
+    if (!f) return 0;
+    char line[256];
+    int res = 0, usb = 0, kbd = 0, mouse = 0, joy = 0;
+    unsigned long ev = 0;
+    for (;;) {
+        char *r = fgets(line,sizeof(line),f);
+        if (!r || line[0] == '\n') {                 // konec bloku jednoho zarizeni
+            if (usb) {
+                if (mouse) res |= 2;
+                else if (joy) res |= 4;
+                else if (kbd && (ev & 0x20000)) res |= 1;   // klavesnice ma LED (Caps Lock)
+            }
+            usb = kbd = mouse = joy = 0; ev = 0;
+            if (!r) break;
+            continue;
+        }
+        if (line[0] == 'I' && strstr(line,"Bus=0003")) usb = 1;
+        if (line[0] == 'H') {
+            if (strstr(line,"kbd")) kbd = 1;
+            if (strstr(line,"mouse")) mouse = 1;
+            if (strstr(line,"js")) joy = 1;
+        }
+        if (line[0] == 'B' && strncmp(line,"B: EV=",6) == 0) ev = strtoul(line + 6,NULL,16);
+    }
+    fclose(f);
+    return res;
+}
+static void dev_words(char *out,int n,const char *pre,int m) {
+    snprintf(out,n,"%s%s%s%s",pre,(m & 1) ? " key" : "",(m & 2) ? " mouse" : "",(m & 4) ? " pad" : "");
+}
+static void dev_short(char *out,int n,const char *pre,int m) {
+    snprintf(out,n,"%s:%s%s%s",pre,(m & 1) ? "K" : "",(m & 2) ? ((m & 1) ? "+M" : "M") : "",
+             (m & 4) ? ((m & 3) ? "+P" : "P") : "");
+}
+
+void draw_battery_info(color_t *buffer,int x,int base_y,color_t color,const BatteryInfo *bat) {
+    char line[64], dev[64], a[32], b[32];
+    const int maxc = (240 - 2 * x) / 8;             // znaku na radek (font 8 px)
+
+    // vstupy a IP zjistujeme jen 1x za 2 s
+    static time_t t_dev = 0;
+    static int bt = 0, otg = 0;
+    static char ip[20] = "0.0.0.0";
+    time_t now = time(NULL);
+    if (now - t_dev >= 2 || now < t_dev) {
+        t_dev = now;
+        bt = bt_devices();
+        otg = otg_devices();
+        get_ip_text(ip,sizeof(ip));
+    }
+
+    // 1. radek: "Accu 99%" + vpravo pripojene vstupy
+    int l1 = 0;
+    if (bat->valid_capacity) l1 = snprintf(line,sizeof(line),"Accu %d%%",bat->capacity_percent);
+    else line[0] = 0;
+    dev[0] = 0;
+    a[0] = b[0] = 0;
+    if (bt)  dev_words(a,sizeof(a),"BT",bt);
+    if (otg) dev_words(b,sizeof(b),"OTG",otg);
+    snprintf(dev,sizeof(dev),"%s%s%s",a,(bt && otg) ? " " : "",b);
+    if (l1 + 1 + (int)strlen(dev) > maxc) {         // nevejde se -> zkratky BT:K+M OTG:M
+        a[0] = b[0] = 0;
+        if (bt)  dev_short(a,sizeof(a),"BT",bt);
+        if (otg) dev_short(b,sizeof(b),"OTG",otg);
+        snprintf(dev,sizeof(dev),"%s%s%s",a,(bt && otg) ? " " : "",b);
+    }
+    draw_text(buffer,x,base_y,line,color);
+    if (dev[0]) draw_text(buffer,x + (maxc - (int)strlen(dev)) * 8,base_y,dev,color);
+
+    // 2. radek: "Battery 4.1V" + vpravo IP adresa
     if (bat->valid_voltage) {
         int mv = bat->voltage_raw / 1000;
-        snprintf(line,sizeof(line),"Battery voltage %02d mV",mv);
-        draw_text(buffer,x,base_y+10,line,color);
-    }
+        snprintf(line,sizeof(line),"Battery %d.%dV",mv / 1000,(mv % 1000) / 100);
+    } else line[0] = 0;
+    draw_text(buffer,x,base_y + 10,line,color);
+    draw_text(buffer,x + (maxc - (int)strlen(ip)) * 8,base_y + 10,ip,color);
+
     if (bat->valid_status) {
         snprintf(line,sizeof(line),"Status: %s",bat->status);
-        draw_text(buffer,x,base_y+20,line,color);
+        draw_text(buffer,x,base_y + 20,line,color);
     }
 }
 
@@ -1290,13 +1405,13 @@ void draw_menu_screen(color_t *buffer,color_t text_color,int page) {
         draw_text(buffer,10,150," (5) Nu Pogodi ",      text_color);
         draw_text(buffer,10,160," (6) Apple Emulator ", text_color);
         draw_text(buffer,10,170," (7) 8086 emulator",   text_color);
-        draw_text(buffer,10,180," (8) MP3 online radio",text_color);
+        draw_text(buffer,10,180," (8) TI-59 kalkulacka",text_color);
         draw_text(buffer,10,190," (9) OLD gameboy",   text_color);
         draw_text(buffer,10,200," (0) End of game",  text_color);
         draw_text(buffer,10,220," (F) next menu page ...", blue);
     } else if (page == 3) {
   
-        draw_text(buffer,10,120," (2) WINAMP",   text_color);
+        draw_text(buffer,10,120," (2) WINAMP + radio",   text_color);
         draw_text(buffer,10,130," (3) TELETEXT",   text_color);
         draw_text(buffer,10,140," (4) RSS ctecka",   text_color);
         draw_text(buffer,10,150," (5) ATM print",   text_color);
@@ -1539,7 +1654,7 @@ int _init(void) {
                     launch_single_module("DOOM.so");
                 }
                    if (menu_page == 2) {
-                    launch_single_module("so/pax_mp3radio.so");
+                    launch_single_module("so/ti59.so");   // TI-59 / TI-58C (AI/ti59, jadro Calc-U-59); radio je ve Winampu (3. strana, 2)
                 }
                         if (menu_page == 3) {
                     launch_single_module("genesis.so");

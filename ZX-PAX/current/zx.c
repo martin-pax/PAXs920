@@ -594,9 +594,9 @@ static void bt_pump(void){
     static long next = 0;
     if (!g_bt.s){
         struct timeval tv; gettimeofday(&tv, NULL);
-        long t = tv.tv_sec * 1000L + tv.tv_usec / 1000;
+        long t = (long)tv.tv_sec;          // sekundy: ms v 32bit long pretekaly (zaporne -> BT se nikdy nepripojil)
         if (t < next) return;
-        next = t + 2000;
+        next = t + 2;
         if (!btin_open(&g_bt)) return;
         printf("[BT] pripojeno k %s\n", BTIN_PATH); FL();
     }

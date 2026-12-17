@@ -29,6 +29,8 @@
 #include <sys/mman.h>
 #include <signal.h>
 #include <sys/wait.h>
+#include <sys/resource.h>
+#include <stdarg.h>
 #include <linux/input.h>
 #ifndef WA_HOST
 #include <linux/soundcard.h>
@@ -316,7 +318,52 @@ typedef struct { char *path; char *name; } track_t;
 static track_t g_tr[MAXTR];
 static int g_ntr = 0;
 static int is_mp3(const char *n){ const char *e = strrchr(n, '.'); return e && !strcasecmp(e, ".mp3"); }
+static int is_url(const char *p){ return !strncasecmp(p, "http://", 7) || !strncasecmp(p, "https://", 8); }
+static int g_nradio = 0;                           // stanice jsou v playlistu na zacatku (0 .. g_nradio-1)
 static int tr_cmp(const void *a, const void *b){ return strcasecmp(((const track_t *)a)->path, ((const track_t *)b)->path); }
+// ======================= internetove radio: predvolby =======================
+// /data/app/MAINAPP/winamp/radio.txt: radky "Nazev|URL" (# = komentar). Kdyz chybi, zapise se vychozi seznam.
+#define RADIO_TXT APP_DIR "/winamp/radio.txt"
+static const char *RADIO_DEF =
+    "# Internetova radia pro Winamp: Nazev|URL (MP3 stream, http i https)\n"
+    "CRo Radiozurnal|https://rozhlas.stream/radiozurnal_mp3_128.mp3\n"
+    "CRo Dvojka|https://rozhlas.stream/dvojka_mp3_128.mp3\n"
+    "CRo Vltava|https://rozhlas.stream/vltava_mp3_128.mp3\n"
+    "CRo Jazz|https://rozhlas.stream/jazz.mp3\n"
+    "Radio Wave|https://rozhlas.stream/wave_mp3_128.mp3\n"
+    "Evropa 2|https://ice.actve.net/fm-evropa2-128\n"
+    "Frekvence 1|https://ice.actve.net/fm-frekvence1-128\n"
+    "Radio Beat|https://icecast2.play.cz/radiobeat128.mp3\n"
+    "Kiss|https://icecast4.play.cz/kiss128.mp3\n"
+    "Signal radio|https://icecast1.play.cz/signal128.mp3\n"
+    "Radio Vlna (SK)|https://stream.radiovlna.sk/vlna-hi.mp3\n"
+    "MDR Sachsen (DE)|http://mdr-284280-1.cast.mdr.de/mdr/284280/1/mp3/high/stream.mp3\n"
+    "Life Radio (AT)|https://stream.liferadio.at/liferadio/mp3-192/webseite/\n"
+    "Radio PLUS Krakow (PL)|http://ic2.smcdn.pl/4070-1.mp3\n";
+static void radio_add_line(char *l){
+    l[strcspn(l, "\r\n")] = 0;
+    char *bar = strchr(l, '|');
+    if (l[0] == '#' || !bar || g_ntr >= MAXTR) return;
+    *bar = 0;
+    char *url = bar + 1; while (*url == ' ') url++;
+    if (!is_url(url)) return;
+    char nm[160]; snprintf(nm, sizeof nm, "R: %s", l);
+    g_tr[g_ntr].path = strdup(url); g_tr[g_ntr].name = strdup(nm); g_ntr++;
+}
+// zavolat PRED skenovanim mp3 (stanice musi byt na zacatku playlistu)
+static void radio_load(void){
+    FILE *f = fopen(RADIO_TXT, "r");
+    if (!f){
+        mkdir(APP_DIR "/winamp", 0777);
+        FILE *w = fopen(RADIO_TXT, "w"); if (w){ fputs(RADIO_DEF, w); fclose(w); }
+        f = fopen(RADIO_TXT, "r");
+    }
+    char l[600];
+    if (f){ while (fgets(l, sizeof l, f)) radio_add_line(l); fclose(f); }
+    else { const char *p = RADIO_DEF; while (*p){ int n = strcspn(p, "\n"); snprintf(l, sizeof l, "%.*s", n, p); radio_add_line(l); p += n + (p[n] ? 1 : 0); } }
+    g_nradio = g_ntr;
+    printf("[RADIO] %d stanic\n", g_nradio); FL();
+}
 static void scan_dir(const char *dir, int depth){
     DIR *d = opendir(dir);
     if (depth == 0) printf("[SCAN] %s: %s\n", dir, d ? "open" : strerror(errno));
@@ -443,6 +490,9 @@ static void dsp_write(const int16_t *s, int frames){
         if (w < 0){ if (errno == EINTR) continue; break; }
         p += w; left -= w;
     }
+#ifdef WA_HOST
+    if (getenv("WA_REALTIME")) usleep((useconds_t)((long long)frames * 1000000 / DSP_RATE));   // test na PC: tempo jako zvukovka
+#endif
 }
 
 // prevzorkovani (linearni, 16.16) libovolne fs -> 32 kHz stereo; stav mezi ramci
@@ -506,6 +556,167 @@ static void fft_bars(void){
     }
 }
 
+
+// ======================= internetove radio: stahovani (jako VideoTEST) =======================
+// Sitovy proces (fork ze zvukoveho procesu) cte stream (textCZ/https_get.c: http i https, presmerovani,
+// ICY), odstrani ICY metadata a uklada kousky po 16 KB (~1 s) do /tmp/radio/cNNNNNN.mp3, nejvys ~30 s dopredu.
+// Zvukovy proces je cte poporade a maze; na zacatku a po vypadku pocka na 3 kousky. Pri vypadku spojeni
+// se sitovy proces sam znovu pripoji. Nazev skladby (StreamTitle) zapisuje do /tmp/radio/title.txt.
+#define RDIR "/tmp/radio"
+#define R_CHUNK 16384
+#define R_MAXQ 30
+#define R_PREFILL 3
+typedef struct web_stream web_stream_t;
+web_stream_t *web_stream_open(const char *url, const char *extra_hdr, char *err, int errlen);
+int web_stream_read(web_stream_t *s, char *b, int n);
+int web_stream_metaint(web_stream_t *s);
+const char *web_stream_name(web_stream_t *s);
+void web_stream_close(web_stream_t *s);
+static void r_clear(void){
+    mkdir(RDIR, 0777);
+    DIR *d = opendir(RDIR); if (!d) return;
+    struct dirent *e; char p[300];
+    while ((e = readdir(d))) if (e->d_name[0] != '.'){ snprintf(p, sizeof p, RDIR "/%s", e->d_name); unlink(p); }
+    closedir(d);
+}
+static int r_count(void){
+    DIR *d = opendir(RDIR); if (!d) return 0;
+    struct dirent *e; int n = 0;
+    while ((e = readdir(d))) if (e->d_name[0] == 'c') n++;
+    closedir(d);
+    return n;
+}
+static void r_put(const char *name, const char *fmt, ...){
+    char b[300], tmp[64], fin[64]; va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    snprintf(tmp, sizeof tmp, RDIR "/%s.tmp", name); snprintf(fin, sizeof fin, RDIR "/%s.txt", name);
+    FILE *f = fopen(tmp, "w"); if (!f) return; fputs(b, f); fclose(f); rename(tmp, fin);
+}
+static void r_get(const char *name, char *out, int n){
+    char fin[64]; snprintf(fin, sizeof fin, RDIR "/%s.txt", name);
+    out[0] = 0; FILE *f = fopen(fin, "r"); if (!f) return;
+    if (!fgets(out, n, f)) out[0] = 0; fclose(f); out[strcspn(out, "\r\n")] = 0;
+}
+// UTF-8 / Latin-1 -> ASCII (pismo skinu zna jen ASCII): cesky a slovensky bez diakritiky
+static void to_ascii(const char *in, char *out, int on){
+    static const char *MAP[][2] = { {"á","a"},{"č","c"},{"ď","d"},{"é","e"},{"ě","e"},{"í","i"},{"ň","n"},{"ó","o"},{"ř","r"},
+        {"š","s"},{"ť","t"},{"ú","u"},{"ů","u"},{"ý","y"},{"ž","z"},{"Á","A"},{"Č","C"},{"Ď","D"},{"É","E"},{"Ě","E"},{"Í","I"},
+        {"Ň","N"},{"Ó","O"},{"Ř","R"},{"Š","S"},{"Ť","T"},{"Ú","U"},{"Ů","U"},{"Ý","Y"},{"Ž","Z"},{"ä","a"},{"ö","o"},{"ü","u"},
+        {"Ä","A"},{"Ö","O"},{"Ü","U"},{"ß","ss"},{"ł","l"},{"Ł","L"},{"ľ","l"},{"Ľ","L"},{"ĺ","l"},{"ô","o"},{"ŕ","r"},{"ą","a"},
+        {"ę","e"},{"ś","s"},{"ć","c"},{"ń","n"},{"ź","z"},{"ż","z"} };
+    int k = 0;
+    for (const unsigned char *p = (const unsigned char *)in; *p && k < on - 1;){
+        if (*p < 128){ out[k++] = *p++; continue; }
+        int hit = 0;
+        for (unsigned m = 0; m < sizeof MAP / sizeof MAP[0]; m++){
+            size_t l = strlen(MAP[m][0]);
+            if (!strncmp((const char *)p, MAP[m][0], l)){ for (const char *r = MAP[m][1]; *r && k < on - 1; r++) out[k++] = *r; p += l; hit = 1; break; }
+        }
+        if (hit) continue;
+        int len = *p >= 0xF0 ? 4 : *p >= 0xE0 ? 3 : *p >= 0xC0 ? 2 : 1;
+        out[k++] = '?'; while (len-- && *p) p++;
+    }
+    out[k] = 0;
+}
+static void net_meta(const char *m){
+    const char *t = strstr(m, "StreamTitle='");
+    if (!t) return;
+    t += 13;
+    const char *e = strstr(t, "';"); if (!e) e = t + strlen(t);
+    char raw[256], asc[256]; int n = e - t; if (n > 255) n = 255;
+    memcpy(raw, t, n); raw[n] = 0;
+    to_ascii(raw, asc, sizeof asc);
+    r_put("title", "%s", asc);
+}
+static void net_main(const char *url){
+    static char buf[4096], meta[4096];
+    char err[120], part[64];
+    snprintf(part, sizeof part, RDIR "/part");
+    int seq = 0;
+    for (;;){
+        if (getppid() == 1) _exit(0);
+        r_put("status", "connecting");
+        web_stream_t *ws = web_stream_open(url, "Icy-MetaData: 1\r\n", err, sizeof err);
+        if (!ws){ printf("[RADIO] %s: %s\n", url, err); FL(); r_put("status", "error: %s", err); sleep(3); continue; }
+        int mi = web_stream_metaint(ws);
+        printf("[RADIO] pripojeno %s (metaint %d, %s)\n", url, mi, web_stream_name(ws)); FL();
+        r_put("status", "ok");
+        long until = mi; int mlen = -1, mpos = 0;
+        FILE *pf = fopen(part, "wb"); long pn = 0;
+        for (;;){
+            if (getppid() == 1) _exit(0);
+            int n = web_stream_read(ws, buf, sizeof buf);
+            if (n <= 0) break;
+            for (int i = 0; i < n;){
+                if (mi && until == 0){                               // ICY metadata
+                    if (mlen < 0){ mlen = (unsigned char)buf[i++] * 16; mpos = 0; if (!mlen){ until = mi; mlen = -1; } continue; }
+                    int k = n - i; if (k > mlen - mpos) k = mlen - mpos;
+                    if (mpos + k < (int)sizeof meta) memcpy(meta + mpos, buf + i, k);
+                    mpos += k; i += k;
+                    if (mpos == mlen){ meta[mpos < (int)sizeof meta ? mpos : (int)sizeof meta - 1] = 0; net_meta(meta); until = mi; mlen = -1; }
+                    continue;
+                }
+                int k = n - i; if (mi && k > until) k = until;
+                if (pf) fwrite(buf + i, 1, k, pf);
+                pn += k; i += k; if (mi) until -= k;
+                if (pn >= R_CHUNK && pf){
+                    fclose(pf);
+                    char cn[64]; snprintf(cn, sizeof cn, RDIR "/c%06d.mp3", seq++);
+                    rename(part, cn);
+                    pf = fopen(part, "wb"); pn = 0;
+                    while (r_count() >= R_MAXQ){ if (getppid() == 1) _exit(0); usleep(200000); }
+                }
+            }
+        }
+        if (pf) fclose(pf);
+        web_stream_close(ws);
+        printf("[RADIO] spojeni skoncilo, znovu\n"); FL();
+        r_put("status", "reconnecting");
+        sleep(1);
+    }
+}
+static pid_t g_net = -1;
+static int g_radio = 0, g_rseq = 0, g_rbuf = 0, g_rcur = -1;
+static FILE *g_rf;
+static void radio_stop(void){
+    if (g_net > 0){ kill(g_net, SIGKILL); waitpid(g_net, NULL, 0); g_net = -1; }
+    if (g_rf){ fclose(g_rf); g_rf = NULL; }
+    if (g_radio) r_clear();
+    g_radio = 0;
+}
+static void radio_start(int i){
+    radio_stop();
+    r_clear();
+    FL();
+    pid_t p = fork();
+    if (p == 0){
+        if (g_dsp >= 0) close(g_dsp);
+        setpriority(PRIO_PROCESS, 0, 5);              // stahovani ma mensi prioritu nez zvuk
+        net_main(g_tr[i].path);
+        _exit(0);
+    }
+    g_net = p; g_radio = 1; g_rseq = 0; g_rbuf = 1; g_rcur = i;
+    printf("[RADIO] start %s -> pid %d\n", g_tr[i].path, (int)p); FL();
+}
+// jsou data k dekodovani? (vyrovnavaci pamet: na zacatku a po vypadku pockat na R_PREFILL kousku)
+static int radio_ready(void){
+    if (g_rf) return 1;
+    if (g_rbuf){ if (r_count() < R_PREFILL) return 0; g_rbuf = 0; }
+    char cn[64]; snprintf(cn, sizeof cn, RDIR "/c%06d.mp3", g_rseq);
+    g_rf = fopen(cn, "rb");
+    if (!g_rf){ g_rbuf = 1; return 0; }
+    return 1;
+}
+static int radio_read(uint8_t *d, int max){
+    for (int t = 0; t < 4; t++){
+        if (!g_rf && !radio_ready()) return 0;
+        int n = (int)fread(d, 1, max, g_rf);
+        if (n > 0) return n;
+        fclose(g_rf); g_rf = NULL;
+        char cn[64]; snprintf(cn, sizeof cn, RDIR "/c%06d.mp3", g_rseq++); unlink(cn);
+    }
+    return 0;
+}
+
 // ======================= prehravani =======================
 enum { ST_STOP, ST_PLAY, ST_PAUSE };
 static int g_state = ST_STOP, g_cur = 0, g_sel = 0, g_top = 0;
@@ -560,10 +771,18 @@ static long id3_parse(FILE *f, char *artist, char *title){
     fseek(f, end, SEEK_SET);
     return end;
 }
-static void track_close(void){ if (g_mf){ fclose(g_mf); g_mf = NULL; } }
+static void track_close(void){ if (g_mf){ fclose(g_mf); g_mf = NULL; } radio_stop(); }
 static int track_open(int i){
     track_close();
     if (i < 0 || i >= g_ntr) return -1;
+    if (is_url(g_tr[i].path)){                                   // internetove radio
+        radio_start(i);
+        g_fsize = g_data0 = 0;
+        snprintf(g_title, sizeof g_title, "%s  [connecting]", g_tr[i].name + 3);
+        DEC_RESET(); g_inlen = 0; g_samples = 0; g_rs_pos = 0; g_rs_last[0] = g_rs_last[1] = 0;
+        g_total_sec = 0; g_cur = i;
+        return 0;
+    }
     g_mf = fopen(g_tr[i].path, "rb");
     if (!g_mf) return -1;
     fseek(g_mf, 0, SEEK_END); g_fsize = ftell(g_mf); fseek(g_mf, 0, SEEK_SET);
@@ -578,10 +797,17 @@ static int track_open(int i){
 }
 static int pick_next(int dir){
     if (!g_ntr) return -1;
-    if (g_shuffle && dir > 0) return rand() % g_ntr;
+    if (g_cur < g_nradio){                                   // radio: 4/6 prepina stanice dokola
+        int n = g_cur + dir;
+        if (n >= g_nradio) n = 0; if (n < 0) n = g_nradio - 1;
+        return n;
+    }
+    int a = g_nradio, cnt = g_ntr - g_nradio;                // mp3: bez stanic
+    if (cnt <= 0) return -1;
+    if (g_shuffle && dir > 0) return a + rand() % cnt;
     int n = g_cur + dir;
-    if (n >= g_ntr) return g_repeat ? 0 : -1;
-    if (n < 0) return g_ntr - 1;
+    if (n >= g_ntr) return g_repeat ? a : -1;
+    if (n < a) return g_ntr - 1;
     return n;
 }
 static void play(int i){ g_rate_t0 = 0; if (track_open(i) == 0){ g_state = ST_PLAY; dsp_open(); } else g_state = ST_STOP; }
@@ -645,14 +871,16 @@ static inline int16_t mad_s16(mad_fixed_t v){
     return (int16_t)(v >> (MAD_F_FRACBITS + 1 - 16));
 }
 static int play_step(void){
-    if (!g_mf) return 0;
+    if (!g_mf && !g_radio) return 0;
     for (int tries = 0; tries < 64; tries++){
         if (g_ms.buffer == NULL || g_ms.error == MAD_ERROR_BUFLEN){
             if (g_eof_guard) return 0;                            // konec souboru i s ochrannou mezerou
+            if (g_radio && !radio_ready()){ usleep(20000); return 1; }   // radio: ceka se na data ze site
             size_t keep = 0;
             if (g_ms.next_frame){ keep = g_ms.bufend - g_ms.next_frame; memmove(g_in, g_ms.next_frame, keep); }
-            size_t got = fread(g_in + keep, 1, sizeof g_in - 8 - keep, g_mf);
-            if (got == 0 && feof(g_mf)){ memset(g_in + keep, 0, 8); got = 8; g_eof_guard = 1; }   // MAD_BUFFER_GUARD
+            size_t got = g_radio ? (size_t)radio_read(g_in + keep, (int)(sizeof g_in - 8 - keep))
+                                 : fread(g_in + keep, 1, sizeof g_in - 8 - keep, g_mf);
+            if (!g_radio && got == 0 && feof(g_mf)){ memset(g_in + keep, 0, 8); got = 8; g_eof_guard = 1; }   // MAD_BUFFER_GUARD
             g_inlen = keep + got;
             mad_stream_buffer(&g_ms, g_in, g_inlen);
             g_ms.error = MAD_ERROR_NONE;
@@ -699,6 +927,20 @@ static void cmd(int c, int arg){
     if (n == S->q_tail) return;                            // fronta plna (nemelo by nastat)
     S->q_cmd[h] = c; S->q_arg[h] = arg; S->q_head = n;
 }
+// radio: titulek = stanice + skladba (ICY StreamTitle) nebo stav spojeni / vyrovnavaci pameti
+static void radio_title(int *last_title){
+    static long next = 0; long t = now_ms();
+    if (!g_radio || t < next) return;
+    next = t + 500;
+    char st[160], ti[256], nt[300];
+    r_get("status", st, sizeof st); r_get("title", ti, sizeof ti);
+    const char *name = g_tr[g_rcur].name + 3;
+    if (strncmp(st, "ok", 2)) snprintf(nt, sizeof nt, "%s  [%s]", name, st[0] ? st : "connecting");
+    else if (g_rbuf) snprintf(nt, sizeof nt, "%s  [buffering %d/%d]", name, r_count(), R_PREFILL);
+    else if (ti[0]) snprintf(nt, sizeof nt, "%s: %s", name, ti);
+    else snprintf(nt, sizeof nt, "%s", name);
+    if (strcmp(nt, S->title)){ snprintf(S->title, sizeof S->title, "%s", nt); S->title_seq = ++*last_title; }
+}
 static void audio_child(void){
     pid_t parent = getppid();
     int last_title = 0;
@@ -714,7 +956,7 @@ static void audio_child(void){
                 case C_RESUME: if (g_state == ST_PAUSE){ g_state = ST_PLAY; g_rate_t0 = 0; } break;
                 case C_STOP: track_close(); g_state = ST_STOP; dsp_close(); g_samples = 0; break;
                 case C_SEEK: seek_frac(arg / 10000.0); break;
-                case C_QUIT: track_close(); dsp_close(); FL(); _exit(0);
+                case C_QUIT: track_close(); dsp_close(); FL(); _exit(0);   // track_close zastavi i radio
             }
         }
         g_volume = S->volume;
@@ -723,7 +965,8 @@ static void audio_child(void){
         } else usleep(10000);
         S->state = g_state; S->samples = g_samples; S->hz = g_hz; S->ch = g_ch; S->kbps = g_kbps; S->total_sec = g_total_sec;
         memcpy(S->vis, g_vis_buf, sizeof S->vis);
-        if (getppid() != parent){ dsp_close(); _exit(0); }     // UI proces skoncil/spadl
+        radio_title(&last_title);
+        if (getppid() != parent){ radio_stop(); dsp_close(); _exit(0); }     // UI proces skoncil/spadl
     }
 }
 static int audio_start(void){
@@ -1045,6 +1288,7 @@ static void wa_main(void){
     int sd = sd_mounted();
     step(sd ? "SD card: mounted" : "SD card: not mounted (mount it in the patch menu)");
     step("scanning MAINAPP/rockbox, MAINAPP/mp3...");
+    radio_load();
     scan_dir(APP_DIR "/rockbox", 0); scan_dir(APP_DIR "/mp3", 0);
     { char b[64]; snprintf(b, sizeof b, "  %d tracks", g_ntr); step(b); }
     if (sd){
@@ -1054,14 +1298,14 @@ static void wa_main(void){
     }
     g_no_sd = !sd;
     step("sorting playlist...");
-    qsort(g_tr, g_ntr, sizeof(track_t), tr_cmp);
+    qsort(g_tr + g_nradio, g_ntr - g_nradio, sizeof(track_t), tr_cmp);   // stanice zustanou nahore
     step("starting audio...");
     if (audio_start() != 0) printf("[WINAMP] fork failed\n");
     step("looking for skins...");
     if (sd){ scan_skins(SD_DIR "/winamp"); scan_skins(SD_DIR "/WINAMP"); }
     scan_skins(APP_DIR "/lib/so"); scan_skins(APP_DIR "/winamp");     // skiny vedle winamp.so (lib/so) nebo ve winamp/
 #ifdef WA_HOST
-    { const char *e = getenv("WA_SKINDIR"); if (e) scan_skins(e); const char *m = getenv("WA_MP3DIR"); if (m){ scan_dir(m, 0); qsort(g_tr, g_ntr, sizeof(track_t), tr_cmp); } }
+    { const char *e = getenv("WA_SKINDIR"); if (e) scan_skins(e); const char *m = getenv("WA_MP3DIR"); if (m){ scan_dir(m, 0); qsort(g_tr + g_nradio, g_ntr - g_nradio, sizeof(track_t), tr_cmp); } }
 #endif
     printf("[WINAMP] %d tracks, %d skins\n", g_ntr, g_nskin); FL();
     { char b[64]; snprintf(b, sizeof b, "  %d skins, loading skin...", g_nskin); step(b); }
@@ -1088,7 +1332,8 @@ static void wa_main(void){
             case SC_ENTER: ui_play(g_sel); bd = 1; break;
             case SC_5: ui_pause(); bd = 2; break;
             case SC_0: ui_stop(); bd = 3; break;
-            case SC_4: { int n = g_state != ST_STOP && cur_sec() > 3 ? g_cur : pick_next(-1); if (n >= 0){ g_sel = n; if (g_state != ST_STOP) ui_play(n); } bd = 0; break; }
+            // 4: po 3 s znovu od zacatku skladby, u radia vzdy predchozi stanice
+            case SC_4: { int n = g_state != ST_STOP && cur_sec() > 3 && g_cur >= g_nradio ? g_cur : pick_next(-1); if (n >= 0){ g_sel = n; if (g_state != ST_STOP) ui_play(n); } bd = 0; break; }
             case SC_6: { int n = pick_next(1); if (n >= 0){ g_sel = n; if (g_state != ST_STOP) ui_play(n); } bd = 4; break; }
             case SC_2: if (g_sel > 0) g_sel--; break;
             case SC_8: if (g_sel < g_ntr - 1) g_sel++; break;

@@ -394,3 +394,84 @@ int web_get(const char *url0, const char *outfile, char *err, int errlen)
     snprintf(err, errlen, "too many redirects");
     return -1;
 }
+
+// ======================= streamovani (internetove radio) =======================
+// web_stream_open(url, extra_hdr): presmerovani, odpoved "HTTP/1.x 200" i "ICY 200 OK", chunked prenos.
+// Hlavicky icy-metaint / icy-name do web_stream_t. Cteni po kouscich: web_stream_read (0 = konec, <0 chyba).
+struct web_stream {
+    wg_conn_t c;
+    wg_rd_t rd;
+    int chunked; long chunk_left;
+    int icy_metaint;
+    char icy_name[96];
+    char content_type[64];
+};
+typedef struct web_stream web_stream_t;
+web_stream_t *web_stream_open(const char *url0, const char *extra_hdr, char *err, int errlen){
+    char url[1024]; snprintf(url, sizeof url, "%s", url0);
+    err[0] = 0;
+    for (int hop = 0; hop < 6; hop++){
+        int tls, port; char host[256], path[1024];
+        if (wg_parse_url(url, &tls, host, sizeof host, &port, path, sizeof path)){ snprintf(err, errlen, "bad URL"); return NULL; }
+        web_stream_t *s = calloc(1, sizeof *s);
+        if (!s){ snprintf(err, errlen, "malloc"); return NULL; }
+        if (wg_open(&s->c, host, port, tls, err, errlen)){ free(s); return NULL; }
+        char req[1700];
+        int rl = snprintf(req, sizeof req,
+            "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: " WG_UA "\r\n"
+            "Accept: */*\r\nAccept-Encoding: identity\r\n%sConnection: close\r\n\r\n", path, host, extra_hdr ? extra_hdr : "");
+        if (wg_write(&s->c, req, rl) < 0){ snprintf(err, errlen, "send"); wg_close(&s->c); free(s); return NULL; }
+        s->rd.c = &s->c;
+        char line[1024];
+        if (wg_line(&s->rd, line, sizeof line) < 0){ snprintf(err, errlen, "no response"); wg_close(&s->c); free(s); return NULL; }
+        int status = 0;
+        if (sscanf(line, "HTTP/%*s %d", &status) != 1) sscanf(line, "ICY %d", &status);
+        web_status = status;
+        char loc[1024] = "";
+        while (wg_line(&s->rd, line, sizeof line) > 0){
+            if (!strncasecmp(line, "Transfer-Encoding:", 18) && strcasestr(line, "chunked")) s->chunked = 1;
+            else if (!strncasecmp(line, "icy-metaint:", 12)) s->icy_metaint = atoi(line + 12);
+            else if (!strncasecmp(line, "icy-name:", 9)){ char *v = line + 9; while (*v == ' ') v++; snprintf(s->icy_name, sizeof s->icy_name, "%s", v); }
+            else if (!strncasecmp(line, "Content-Type:", 13)){ char *v = line + 13; while (*v == ' ') v++; snprintf(s->content_type, sizeof s->content_type, "%s", v); }
+            else if (!strncasecmp(line, "Location:", 9)){ char *v = line + 9; while (*v == ' ') v++; snprintf(loc, sizeof loc, "%s", v); }
+        }
+        if (status >= 300 && status < 400 && loc[0]){
+            wg_close(&s->c); free(s);
+            char nu[1024]; wg_resolve(url, loc, nu, sizeof nu);
+            printf("[STREAM] %d -> %s\n", status, nu); fflush(stdout);
+            snprintf(url, sizeof url, "%s", nu);
+            continue;
+        }
+        if (status != 200){ snprintf(err, errlen, "HTTP %d", status); wg_close(&s->c); free(s); return NULL; }
+        snprintf(web_final_url, sizeof web_final_url, "%s", url);
+        return s;
+    }
+    snprintf(err, errlen, "too many redirects");
+    return NULL;
+}
+static int ws_raw(web_stream_t *s, char *b, int n){
+    if (s->rd.pos < s->rd.len){
+        int k = s->rd.len - s->rd.pos; if (k > n) k = n;
+        memcpy(b, s->rd.buf + s->rd.pos, k); s->rd.pos += k; return k;
+    }
+    if (s->rd.eof) return 0;
+    return wg_read(&s->c, b, n);
+}
+int web_stream_read(web_stream_t *s, char *b, int n){
+    if (!s->chunked) return ws_raw(s, b, n);
+    if (s->chunk_left == 0){
+        char line[64];
+        if (s->rd.pos >= s->rd.len && !s->rd.eof){ int r = wg_read(&s->c, s->rd.buf, sizeof s->rd.buf); if (r <= 0) return r; s->rd.pos = 0; s->rd.len = r; }
+        if (wg_line(&s->rd, line, sizeof line) < 0) return 0;
+        if (!line[0] && wg_line(&s->rd, line, sizeof line) < 0) return 0;     // CRLF za predchozim kouskem
+        s->chunk_left = strtol(line, NULL, 16);
+        if (s->chunk_left <= 0) return 0;
+    }
+    if (n > s->chunk_left) n = (int)s->chunk_left;
+    int r = ws_raw(s, b, n);
+    if (r > 0) s->chunk_left -= r;
+    return r;
+}
+int web_stream_metaint(web_stream_t *s){ return s->icy_metaint; }
+const char *web_stream_name(web_stream_t *s){ return s->icy_name; }
+void web_stream_close(web_stream_t *s){ if (!s) return; wg_close(&s->c); free(s); }

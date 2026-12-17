@@ -58,6 +58,25 @@ playlist lines all work; tap the title bar to rotate; repeat is touch‑only.
 Settings (volume, shuffle, repeat, selected track, orientation, skin) are
 saved in `/data/app/MAINAPP/winamp.cfg`.
 
+### Internet radio in Winamp
+
+The first lines of the playlist are **internet radio stations** (14 presets: ČRo Radiožurnál,
+Dvojka, Vltava, Jazz, Radio Wave, Evropa 2, Frekvence 1, Radio Beat, Kiss, Signál rádio, Rádio Vlna (SK),
+MDR Sachsen (DE), Life Radio (AT), Radio PLUS Kraków (PL)).
+Select one and press **green** — it buffers a few seconds and plays; the title of the song
+(ICY *StreamTitle*) is shown in the Winamp title line. **4 / 6** switch stations like tracks.
+
+- The station list is `/data/app/MAINAPP/winamp/radio.txt`, one station per line as
+  `Name|URL` (`#` = comment). It is created with the default list on the first start; edit it to add
+  your own stations (MP3 streams over http or https).
+- A separate process downloads the stream (direct HTTPS with mbedTLS, as in the RSS reader),
+  strips the ICY metadata and keeps up to ~30 s in `/tmp/radio/`; the player reads from there, so
+  drawing and network never interrupt the sound. If the connection drops, it reconnects by itself.
+- Build: `winamp2RUN.sh` links `../textCZ/https_get.c` (web_stream_* functions) and mbedTLS.
+
+The old standalone radio (`pax_mp3radio.c`, one fixed station) is kept below for reference; it is
+no longer in the clock menu.
+
 ### How it works
 
 * Decoder: **libmad** 0.15.1b (GPL, vendored in `libmad/`) built with

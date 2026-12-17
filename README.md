@@ -27,6 +27,7 @@ from the clock menu, keys, touch gestures, where to put files).
 | [NuPogodi-PAX](NuPogodi-PAX/) | Elektronika "Nu, Pogodi!" Game & Watch | working (framebuffer port) — user guide |
 | [Pacman-PAX](Pacman-PAX/) | Namco Pac-Man arcade (Z80) | working — PaxMan, PacBox port by our friends at 370network (user guide) |
 | [CSRetro-PAX](CSRetro-PAX/) | **CS retro 8bit**: Tesla Ondra SPO 186, Tesla PMD 85, Maťo, ZPA IQ 151, TNS GC, TNS HC‑08 (beta) | working — C ports of Petr Bláha's web emulators (+ TNS Java emulator); TNS HC‑08 boots TNS‑DOS 2.23 (own emulation); user guide |
+| [Ti59-PAX](Ti59-PAX/) | **TI-59 / TI-58C / TI-58** programmable calculator with the 14 modules and the **PC-100C printer** on the thermal printer | working — Calc-U-59 core (GPL-3.0), original TI firmware; user guide |
 | [SORDM5-PAX](SORDM5-PAX/) | SORD M5 (Z80 + TMS9918A + SN76489) | working with sound — user guide |
 
 ### Apps & tools
