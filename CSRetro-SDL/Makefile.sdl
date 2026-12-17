@@ -1,0 +1,35 @@
+# Makefile.sdl - CS retro 8bit for Linux PC / WSL2, SDL2 frontend (cr_sdl.c)
+#   make -f Makefile.sdl            -> ./csretro
+#   make -f Makefile.sdl test       -> ./cr_test (cores only, no SDL)
+#   make -f Makefile.sdl install    -> /usr/local/bin/csretro (PREFIX=...)
+# Dependencies (Debian/Ubuntu/WSL): sudo apt install build-essential libsdl2-dev zlib1g-dev pkg-config
+# -DCR_PC: IQ 151, TNS GC and TNS HC-08 render their native 512-dot lines (PAX build reduces them to 320).
+# The emulator cores are otherwise unchanged; zlib comes from the system (-lz) instead of ../unrealspeccy.
+
+CC      ?= gcc
+PREFIX  ?= /usr/local
+SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null || sdl2-config --cflags)
+SDL_LIBS   := $(shell pkg-config --libs sdl2 2>/dev/null || sdl2-config --libs)
+CFLAGS  ?= -O2
+CFLAGS  += -DCR_PC -std=gnu99 -fsigned-char -fno-strict-aliasing -Wall -Wno-unused-function \
+           -Wno-unused-variable -Wno-misleading-indentation -Wno-format-truncation
+CORE    = m_ondra.c m_pmd85.c m_mato.c m_iq151.c m_tns.c m_hc08.c hc08_roms.c cr_zm.c cr_zlib.c \
+          i8080.c cr_psg.c cr_roms.c z80emu.c
+HDRS    = machine.h i8080.h z80user.h z80config.h cr_font.h
+
+all: csretro
+
+csretro: cr_sdl.c $(CORE) $(HDRS)
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) -o $@ cr_sdl.c $(CORE) $(SDL_LIBS) -lz -lm
+
+test: cr_test
+cr_test: cr_test.c $(CORE) $(HDRS)
+	$(CC) $(CFLAGS) -w -o $@ cr_test.c $(CORE) -lz -lm
+
+install: csretro
+	install -Dm755 csretro $(DESTDIR)$(PREFIX)/bin/csretro
+
+clean:
+	rm -f csretro cr_test
+
+.PHONY: all test install clean

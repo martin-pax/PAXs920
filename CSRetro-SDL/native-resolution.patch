@@ -1,0 +1,53 @@
+--- a/m_iq151.c
++++ b/m_iq151.c
+@@ -15,7 +15,11 @@
+ 
+ #define CLOCK_HZ 2048000
+ #define FRAME_CYCLES (CLOCK_HZ / 50)       // = perioda IRQ6 (20 ms)
++#ifdef CR_PC
++#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
++#else
+ #define W 320
++#endif
+ #define H 256
+ 
+ extern const unsigned char iq_monitor[], iq_chars[], iq_basic6[], iq_basicg[], iq_basicg2[];
+--- a/m_tns.c
++++ b/m_tns.c
+@@ -15,7 +15,11 @@
+ #include "z80user.h"
+ 
+ #define T_FRAME 40000
++#ifdef CR_PC
++#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
++#else
+ #define W 320
++#endif
+ #define H 256
+ #define NPAGES 128
+ #define PAGE 8192
+@@ -389,6 +393,10 @@
+                 int b = tns_chars_itk[(ch * 12 + ln) % 3072];
+                 for (int k = 0; k < 6; k++) line[x * 6 + k] = (b >> (5 - k)) & 1;
+             }
++#ifdef CR_PC
++            for (int x = 0; x < W; x++){ int s = x - (W - 384) / 2; o[x] = (s >= 0 && s < 384 && line[s]) ? on : 0; }
++            continue;
++#endif
+             for (int x = 0; x < W; x++){
+                 int a = x * 384 / W, e = (x + 1) * 384 / W, v = 0;
+                 for (int k = a; k < e; k++) v |= line[k];
+--- a/m_hc08.c
++++ b/m_hc08.c
+@@ -16,7 +16,11 @@
+ 
+ #define CPU_HZ 3072000
+ #define T_FRAME (CPU_HZ / 50)
++#ifdef CR_PC
++#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
++#else
+ #define W 320
++#endif
+ #define H 256
+ #define RAMSZ 0x50000
+ #define BPS 512

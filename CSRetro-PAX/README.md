@@ -13,6 +13,8 @@ One launcher, six emulated computers built in Czechoslovakia in the 1980s:
 
 TNS GC and TNS HC‑08 are **different computers** (different boards, ports, disks and system).
 
+A Linux / Windows (WSL) version with an SDL2 window is in [CSRetro-SDL](../CSRetro-SDL/).
+
 It is the `csretro.so` module, started from the clock menu ([HODINy](../HODINy-PAX/)),
 **page 1, key 4** (this key used to start Bad Apple).
 
