@@ -167,6 +167,27 @@ Enter = ENTER/EOL. **Esc** or **F1** opens the pause menu, unless the computer u
   real machine). The system software on it (TNS‑DOS, GBASIC) is by JZD Slušovice / SVS‑TPS.
 - Writes to a disk go back to its file when the system switches to the other drive; do not rely on it yet (beta).
 
+### More software — archive.free8bit.net
+
+The Czech archive **[archive.free8bit.net](https://archive.free8bit.net/)** (Free8bit.net, since 2003) collects
+historical software together with the authors' consent to free, non-commercial distribution. It has sections for
+**PMD 85**, **IQ 151**, **Ondra** (ViLi and Tesla), **Maťo** and **SAPI-1** (ZPS 1, ZPS 2), and also ZX Spectrum and
+Sharp MZ-800. The files are in five zip archives on its *Download* page.
+
+These programs are **not** copied into this repository: the archive's licence (ZOA) allows free non-commercial use
+from the archive, but most programs may not be modified and storing them elsewhere needs the author's consent.
+Download them from the archive for your own use and copy the files to the SD card:
+
+| Computer | SD card folder | Files that work |
+|----------|----------------|-----------------|
+| PMD 85 | `CSRETRO/pmd85/` | `.pmd`, `.ptp` tapes, `.rmm` ROM modules |
+| IQ 151 | `CSRETRO/iq151/` | `.hex`, `.bin`, `.hexbin` |
+| Ondra | `CSRETRO/ondra/` | `.tap`, `.bin` |
+| Maťo | `CSRETRO/mato/` | tapes as `.wav`, `.rmm`, 16 KB `.rom` |
+
+Then choose them with *Vybrat program / kazetu* in the computer menu. Please keep the authors' names and licence
+files with the programs, as the archive asks.
+
 ### Files on the device
 
 | Path | Content |
