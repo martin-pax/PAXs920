@@ -9,7 +9,7 @@ One launcher, six emulated computers built in Czechoslovakia in the 1980s:
 | **Maťo** | 8080 2.048 MHz | ROM *Monitor + BASIC‑G + DEMO* (and *Monitor + games* if built with games), PMD 85 ROM modules (`JOB`), cassette as **WAV** with automatic play, buzzer |
 | **ZPA IQ 151** | 8080 2 MHz | monitor, **BASIC 6** / **BASIC G** modules, VIDEO 32 / VIDEO 64, **GRAFIK** module, 8259 interrupts, Intel‑HEX / BIN / HEXBIN programs (multi‑stage loaders work: Hlípa, Město robotů, Boulder Dash, Manic Miner …) |
 | **TNS GC** | Z80 | boots **CP/M GC 2.32** (MIC SVS/TPS Slušovice 1988) from 8" SD floppy images, memory mapper, graphics card (text 64×21, 512×256, 128×256 in 16 colours), WD floppy controller with 4 drives |
-| **TNS HC‑08** (beta) | Z80 3.072 MHz | boots **TNS‑DOS 2.23** (TurboDOS, JZD Slušovice 1989) from 5.25" 360 KB disks: boot ROM *Zavaděč FWLP v1.2*, 320 KB RAM with the mapper (MAPON, DEFMAP) and the page copy window (PFD), WD2797 with NMI data transfer, Z80 CTC interrupts, 16×8 key matrix, text 64×21 and graphics 512×256 in 16 colours. `DIR`, `GBASIC 5.3` and Manic Miner for HC‑08 run |
+| **TNS HC‑08** (beta) | Z80 3.072 MHz | boots **TNS‑DOS 2.23** (TurboDOS, JZD Slušovice 1989) from 5.25" 360 KB disks: boot ROM *Zavaděč FWLP v1.2*, 320 KB RAM with the mapper (MAPON, DEFMAP) and the page copy window (PFD), WD2797 with NMI data transfer, Z80 CTC interrupts, 16×8 key matrix, text 64×21, graphics 512×256 and 256×256 in 16 colours, tone generator. `DIR`, **GBASIC 5.3 with graphics** and Manic Miner for HC‑08 run |
 
 TNS GC and TNS HC‑08 are **different computers** (different boards, ports, disks and system).
 
@@ -69,6 +69,7 @@ All choices are remembered (`csretro/csretro.cfg`).
 | **yellow** | space |
 | **red X** | pause menu |
 | **F** | show / hide the on-screen keyboard (landscape) |
+| tap outside the keyboard (landscape) | keyboard at the bottom → at the top (you see the lower half of the picture, where you type) → hidden → bottom |
 | touch | on-screen keyboard of the computer; SHIFT, CTRL, … stay pressed for the next key |
 
 What the directions and fire do on each computer:
@@ -89,6 +90,7 @@ What the directions and fire do on each computer:
 | **Pokracovat** | continue |
 | **Obraz** | screen orientation |
 | **Klavesnice** | show / hide the on-screen keyboard |
+| **Zvuk: < ZAP / VYP >** | sound on / off (same setting as in the main menu) |
 | **Vlozit kazetu / program** | insert a tape, program or disk while running (TNS GC / HC‑08: into drive **B**) |
 | **Ulozit stav / Nahrat stav** | save / load the whole machine to `csretro/save/<computer>.sta` (not for TNS GC / HC‑08) |
 | **Reset** | reset (cold start) |
@@ -145,12 +147,24 @@ Enter = ENTER/EOL. **Esc** or **F1** opens the pause menu, unless the computer u
 - What you see: *Zavaděč TNS (FWLP) v1.2* → *Floppy 0 zavádí OSBOOT* → *OSBOOT V 2.01* → *TNS‑DOS V2.23 … HC‑08*.
   The system then logs in by itself (`LOGUS;00P`, *Úspěšná operace*) and shows the prompt `0G}`.
   Booting takes about 20 seconds.
-- Try: `dir` (list of the disk), `gbasic` (GBASIC 5.3, *32829 Bytes free*).
+- Try: `dir` (list of the disk), `gbasic` (GBASIC 5.3, *32829 Bytes free*), `LOAD "DEMO3"` + `RUN`.
   Unshifted letters are lower case; the system accepts commands in lower case.
+  **SHF** (or Shift on a USB/BT keyboard) gives capitals and `" ' < > ? | ~` — on the TNS this layer is a
+  key that is held (matrix position 41); the key **`"`** is at the bottom right of the on-screen keyboard.
+- **GBASIC graphics** (`MODGR`, `BARVA`, `CLS`, `KURSOR`, `CARA`, `KRUH`, `ZNAK` …) work in a program, not in
+  direct mode (as the manual says). `MODGR 0` = 512×256, `MODGR 1` = 256×256 in 16 colours. Colour 0 is the
+  default, so start with e.g. `BARVA 15`. GBASIC passes every command to the graphics driver of TNS‑DOS
+  (BDOS function 31h), which draws into the video memory.
+- **Sound**: the HC‑08 tone generator (port 12h bit 0 = on, the high address byte of the OUT = divider).
+  Its input clock is not documented; 125 kHz is used, so the key click is ~900 Hz.
 - Games and programs that draw directly into the video memory work, e.g. *Manic Miner* for HC‑08
   (disk with `MANICHC.COM`, type `manichc`, Enter on the title screen starts the game).
-- Not yet: graphics commands of GBASIC (they go through a graphics module of the system that is not
-  emulated yet), sound (port 12h bit 0 / tone divider), the TNS‑NET network (SIO channel A) and the mouse.
+- Not yet: the TNS‑NET network (SIO channel A) and the mouse.
+- **Demo disk** [`disks/hc08_shuttle.img`](disks/hc08_shuttle.img): the TNS‑DOS 2.23 system disk with GBASIC
+  and the *Space Shuttle* drawing (after the HP 9845C demo of 1980, ported to GBASIC by the PAX testers:
+  `SHUTL10/11/12.BAS`) and *DEMO3* (3×3 maths curves). Copy it to `CSRETRO/hc08/` on the SD card, start it
+  with *Vybrat program*, then `gbasic`, `LOAD "SHUTL12"`, `RUN` (it draws for several minutes, like the
+  real machine). The system software on it (TNS‑DOS, GBASIC) is by JZD Slušovice / SVS‑TPS.
 - Writes to a disk go back to its file when the system switches to the other drive; do not rely on it yet (beta).
 
 ### Files on the device
@@ -236,6 +250,10 @@ original software does. The findings, each confirmed by the system booting furth
   PPIMAP PC1), after the return address is pushed on the task's stack. The WD2797 INTRQ clocks CTC0
   channel 0 (counter, time constant 1). The keyboard scan of the system stops whenever the SIO receive
   bit is set, so the idle network must report "nothing received".
+- **Keyboard of TNS‑DOS**: its own table at AB77h, 8 variants per key: +1 while key 41 is held (capitals,
+  quotes …; the system flips a flag on both press and release), +2 Ctrl (key 27), +4 key 32.
+- **Graphics driver of TNS‑DOS**: BDOS 31h with a command block (07 mode, 16 line, 17 circle …); in the
+  256×256 mode the left pixel of a byte is the **low** nibble (the driver uses RRD/RLD).
 - **Floppy**: WD2797 at 18h–1Bh, data by NMI on every DRQ (the ISR at 0066h is `INI / RETN`), drive select
   port 14h (bit 1 = drive 0, bit 2 = drive 1).
 
@@ -250,5 +268,6 @@ original software does. The findings, each confirmed by the system booting furth
   mikropočítače TNS‑HC* (1989), the schematics at sapi.cz, Martin Hinner's TNS HC‑08 page, the notes and
   boot ROM disassembly in the MAME `tnshc08` skeleton (Miodrag Milanovic, Ikon) and our own tests on a real
   HC‑08 (HCVTEST, MAPTEST, TNSGRAF, Manic Miner). The boot ROM and character generator belong to JZD
-  Slušovice. TNS‑DOS disks are not included.
+  Slušovice. The only disk included is the demo disk `disks/hc08_shuttle.img` (TNS‑DOS 2.23 with GBASIC and
+  the testers' demos).
 - Z80 core: z80emu by Lin Ke-Fong. zlib by Jean-loup Gailly and Mark Adler.

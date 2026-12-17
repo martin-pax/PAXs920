@@ -16,7 +16,11 @@
 
 #define CPU_HZ 3072000
 #define T_FRAME (CPU_HZ / 50)
+#ifdef CR_PC
+#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
+#else
 #define W 320
+#endif
 #define H 256
 #define RAMSZ 0x50000
 #define BPS 512
@@ -73,6 +77,8 @@ static inline int prd(int p){ return p < RAMSZ ? ram[p] : 0xFF; }
 static inline void pwr(int p, int v){
 #ifdef HC_DEBUG
     { extern long hc_bw[16]; static int nb[16]; int b = p >> 16; if (b < 16) hc_bw[b]++; if (b == 1 && p >= 0x10100 && nb[b]++ < 20 && getenv("HC_BANKW")){ extern int hc_ring[64], hc_rp; fprintf(stderr, "[BANKW] %05X <- %02X map %d set %d pfd %d po %04X>%04X\n", p, v, mapon, ppc & 1, pfd_on, hc_ring[(hc_rp - 1) & 63] >> 16, hc_ring[(hc_rp - 1) & 63] & 0xFFFF); } }
+    { static int n, on = -1; extern int hc_frame_no; if (on < 0) on = getenv("HC_B4W") ? atoi(getenv("HC_B4W")) : 0;
+      if (on && hc_frame_no >= on && p >= 0x40000 && p < 0x50000 && (p & 0x7FFF) < 0x7580 && n < 40){ n++; extern int hc_ring[64], hc_rp; fprintf(stderr, "[B4W] %05X <- %02X map %d set %d po %04X>%04X\n", p, v, mapon, ppc & 1, hc_ring[(hc_rp - 1) & 63] >> 16 & 0xFFFF, hc_ring[(hc_rp - 1) & 63] & 0xFFFF); } }
 #endif
     if (p < RAMSZ) ram[p] = v; }
 static inline void bus_cycle(void){
@@ -113,6 +119,16 @@ static int hc_fetch(int a){
     tick += 4;
     m1_tick();
 #ifdef HC_DEBUG
+    { static unsigned char *seen; static int on = -1; extern int hc_frame_no;
+      if (on < 0){ on = getenv("HC_PCSET") ? atoi(getenv("HC_PCSET")) : 0; if (on) seen = calloc(65536, 1); }
+      if (on && hc_frame_no >= on && mapon) seen[a] = 1;
+      if (on && hc_frame_no == on + 2000 && seen){ FILE *f = fopen(getenv("HC_PCOUT"), "wb"); if (f){ fwrite(seen, 1, 65536, f); fclose(f); } free(seen); seen = NULL; on = 0; } }
+    { static int tr = -1, prev; if (tr < 0) tr = getenv("HC_OSCALL") ? 1 : 0;
+      if (tr && mapon && a >= 0xE000 && prev < 0xE000 && prev >= 0x100) fprintf(stderr, "[OSCALL] %04X z %04X C=%02X\n", a, prev, cpu.registers.byte[Z80_C]);
+      prev = a; }
+    { static int bl = -1; if (bl < 0) bl = getenv("HC_BDOS") ? 1 : 0;
+      if (bl && a == 0x0005 && !rom_on && mapon){ int de = cpu.registers.word[Z80_DE]; fprintf(stderr, "[BDOS] C=%02X B=%02X DE=%04X:", cpu.registers.byte[Z80_C], cpu.registers.byte[Z80_B], de);
+        for (int i = 0; i < 12; i++) fprintf(stderr, " %02X", prd(map_addr((de + i) & 0xFFFF))); fprintf(stderr, "\n"); } }
     { extern int hc_ring[64], hc_rp; static int la; if ((unsigned)(a - la) > 4) hc_ring[hc_rp++ & 63] = (la << 16) | a; la = a;
       static int brk = -2, done; if (brk == -2){ const char *t = getenv("HC_BRK"); brk = t ? (int)strtol(t, 0, 16) : -1; }
       if (a == brk && !rom_on && !done){ done = 1; hc_snap("BRK"); }
@@ -131,6 +147,10 @@ static int hc_rd(int a){
 }
 static void hc_wr(int a, int v){
     tick += 3;
+#ifdef HC_DEBUG
+    { static int n, on = -1; extern int hc_frame_no; if (on < 0) on = getenv("HC_PFDW") ? atoi(getenv("HC_PFDW")) : 0;
+      if (on && hc_frame_no >= on && pfd_on && n < 60 && (a < 0x7580 || a >= 0x8000)){ n++; fprintf(stderr, "[PFDW] a %04X -> %05X v %02X PA %02X pflp %d\n", a, wr_addr(a), v, ppa, pflp); } }
+#endif
 #ifdef HC_DEBUG
     { static int w = -2; if (w == -2){ const char *t = getenv("HC_WATCH"); w = t ? (int)strtol(t, 0, 16) : -1; }
       if (a == w){ extern int hc_ring[64], hc_rp; fprintf(stderr, "[WATCH] %04X <- %02X (pfd %d) po skoku %04X>%04X\n", a, v, pfd_on, hc_ring[(hc_rp - 1) & 63] >> 16, hc_ring[(hc_rp - 1) & 63] & 0xFFFF); } }
@@ -318,6 +338,17 @@ static int hc_in_(int port){
     DBG("[IO] in %04X pc %04X\n", port, cpu.pc);
     return 0xFF;
 }
+// ---------------- zvuk: tonovy generator ZIO (citac 74LS193 plneny z A8-A15 pri OUT na port 12h, za nim deleni 2) ----
+// f = TONE_CLK / (2 * (256 - delic)), zapina bit 0 portu 12h. Takt generatoru neni zmereny: 125 kHz odhadnuto tak,
+// aby melodie Manic Miner HC (B = 256 - hodnota ze ZX) sedela na puvodni vysky; pipnuti klavesnice (BBh) ~ 900 Hz.
+#define TONE_CLK 125000
+#define MAXEV 512
+static long snd_t0;                      // tick na zacatku snimku
+static int  ev_n, ev_t[MAXEV], ev_v[MAXEV];   // zmeny (tick od zacatku snimku, (zap << 8) | delic)
+static int  tone_div = 0xBB, tone_on;
+static void tone_event(void){
+    if (ev_n < MAXEV){ ev_t[ev_n] = (int)(tick - snd_t0); ev_v[ev_n] = (tone_on << 8) | tone_div; ev_n++; }
+}
 static void ppi_bsr(int *pc, int v){ int b = (v >> 1) & 7; if (v & 1) *pc |= 1 << b; else *pc &= ~(1 << b); }
 static void hc_out_(int port, int v);
 static void hc_out(int port, int v, int elapsed){ (void)elapsed; hc_out_(port, v); bus_cycle(); }
@@ -327,8 +358,8 @@ static void hc_out_(int port, int v){
     v &= 0xFF;
     switch (lo){
         case 0x10: case 0x11: return;
-        case 0x12: if (v != p1c) DBG("[VID] port 12 <- %02X\n", v); p1c = v; return;
-        case 0x13: if (v & 0x80) p1ctl = v; else { ppi_bsr(&p1c, v); DBG("[VID] BSR %02X -> %02X\n", v, p1c); } return;
+        case 0x12: p1c = v; tone_div = hi; tone_on = v & 1; tone_event(); return;   // A8-A15 = delic tonu
+        case 0x13: if (v & 0x80) p1ctl = v; else { ppi_bsr(&p1c, v); tone_on = p1c & 1; tone_event(); } return;
         case 0x14: case 0x15: case 0x16: case 0x17: fd_select(v); return;
         case 0x18: wd_command(v); return;
         case 0x19: wd_trk = v; return;
@@ -400,10 +431,10 @@ static void paint(void){
                     int at = prd(adr + x * 2), bd = prd(adr + x * 2 + 1);
                     for (int k = 0; k < 8; k++){ int on = (bd >> (7 - k)) & 1; ink[x * 8 + k] = on; col[x * 8 + k] = on ? at >> 4 : at & 15; }
                 }
-            } else {                            // mod 2: 256x256, 4 bity na bod (pulbajty zleva), body zdvojene
+            } else {                            // mod 2: 256x256, 4 bity na bod, levy bod = dolni pulbajt (ovladac OS: sude x -> RRD/RLD do dolni poloviny)
                 for (int x = 0; x < 128; x++){
                     int d = prd(adr + x);
-                    col[x * 4] = col[x * 4 + 1] = d >> 4; col[x * 4 + 2] = col[x * 4 + 3] = d & 15;
+                    col[x * 4] = col[x * 4 + 1] = d & 15; col[x * 4 + 2] = col[x * 4 + 3] = d >> 4;
                     ink[x * 4] = ink[x * 4 + 1] = ink[x * 4 + 2] = ink[x * 4 + 3] = 0;
                 }
             }
@@ -456,15 +487,42 @@ static void hc_start(int opt, const char *media){
     autoboot = 1;
 }
 static int key_down_code = -1;           // ascii stisknute klavesy (autoboot / testy)
-static void set_key(int ascii, int down){
-    if (ktab < 0) return;
-    for (int i = 127; i >= 0; i--) if (hc08_rom[ktab + i] == ascii){   // od konce: hlavni klavesnice (0Dh je i na numericke)
-        int c = i >> 3, bit = 7 - (i & 7);
-        if (down) kmat[c] |= 1 << bit; else kmat[c] &= ~(1 << bit);
-        return;
-    }
+// znak -> klavesa matice podle tabulky klavesnice TNS-DOS 2.23 (v OS na AB77h: 8 variant na klavesu, +4 Shift,
+// +2 Ctrl, +1 zamek). Bit 8 = s klavesou 32, bit 9 = s Ctrl (pozice 27), bit 10 = ve vrstve zamku (velka pismena,
+// uvozovky ...; s drzenou klavesou 41); 0xFFFF = neni.
+static const uint16_t HC_KEYTAB[128] = {
+    0xFFFF, 0x004E, 0x0249, 0x0270, 0x004B, 0x0237, 0x003E, 0x026A, 0x0049, 0x002F, 0x0038, 0x0238, 0x023A, 0x0053, 0x0260, 0x0267,
+    0x022E, 0x023E, 0x0272, 0x0231, 0x0273, 0x003B, 0x0268, 0x0233, 0x003A, 0x0279, 0x0022, 0x002E, 0x004A, 0x0023, 0x0048, 0x0021,
+    0x0040, 0x007F, 0x045A, 0x0035, 0x0036, 0x0077, 0x006D, 0x0459, 0x0016, 0x0017, 0x0006, 0x0002, 0x0042, 0x0007, 0x0008, 0x000E,
+    0x0010, 0x0001, 0x0011, 0x0009, 0x0003, 0x0012, 0x000A, 0x000F, 0x0013, 0x000B, 0x005A, 0x0059, 0x0442, 0x005E, 0x0441, 0x0458,
+    0x007E, 0x047A, 0x0469, 0x0470, 0x0432, 0x0437, 0x0471, 0x046A, 0x046B, 0x0466, 0x0462, 0x0463, 0x0443, 0x0461, 0x0460, 0x0467,
+    0x0447, 0x047B, 0x0472, 0x0431, 0x0473, 0x046E, 0x0468, 0x0433, 0x0430, 0x0479, 0x046F, 0x005B, 0x0078, 0x0057, 0x0076, 0x005F,
+    0x0051, 0x007A, 0x0069, 0x0070, 0x0032, 0x0037, 0x0071, 0x006A, 0x006B, 0x0066, 0x0062, 0x0063, 0x0043, 0x0061, 0x0060, 0x0067,
+    0x0047, 0x007B, 0x0072, 0x0031, 0x0073, 0x006E, 0x0068, 0x0033, 0x0030, 0x0079, 0x006F, 0x045B, 0x0478, 0x0457, 0x0451, 0x0050,
+};
+#define KM_SHIFT 32
+#define KM_CTRL  27
+#define KM_CAPS  41                       // "velka" vrstva (drzena), OS ji signalizuje LED
+static void mat_press(int k){ if (k >= 0 && k < 128) kmat[k >> 3] |= 0x80 >> (k & 7); }
+// Znaky ve vrstve "+1" (velka pismena, uvozovky ...) se pisou s drzenou klavesou 41 (OS ji preklapi pri stisku
+// i pusteni, takze funguje jako Shift). Shift na displeji / USB = drzena klavesa 41.
+static int cap_need;                       // tento snimek je potreba drzena klavesa 41
+static void set_key(int code, int down){
+    if (!down) return;
+    if (code == 0x101){ cap_need = 1; return; }
+    if (code == 0x102){ mat_press(KM_CTRL); return; }
+    if (code < 0 || code > 127 || HC_KEYTAB[code] == 0xFFFF) return;
+    int e = HC_KEYTAB[code];
+    mat_press(e & 0x7F);
+    if (e & 0x400) cap_need = 1;
+    if (e & 0x100) mat_press(KM_SHIFT);
+    if (e & 0x200) mat_press(KM_CTRL);
 }
+int hc_frame_no;
 static void hc_frame(void){
+    hc_frame_no++;
+    snd_t0 = tick; ev_n = 0;
+    ev_t[0] = 0; ev_v[0] = (tone_on << 8) | tone_div; ev_n = 1;
     run_ticks(tick + T_FRAME);
     paint();
 #ifdef HC_DEBUG
@@ -473,42 +531,66 @@ static void hc_frame(void){
 #endif
 }
 static const uint16_t *hc_video(void){ return vbuf; }
-static void hc_audio(short *out, int n){ memset(out, 0, n * sizeof(short)); }
+static void hc_audio(short *out, int n){
+    static uint32_t ph;
+    const int AMP = 6000;
+    int e = 0, cur = ev_v[0];
+    for (int i = 0; i < n; i++){
+        long t = (long)i * T_FRAME / n;
+        while (e < ev_n && ev_t[e] <= t) cur = ev_v[e++];
+        if (!(cur >> 8)){ out[i] = 0; continue; }
+        int per = 256 - (cur & 0xFF); if (per <= 0) per = 256;
+        uint32_t step = (uint32_t)((uint64_t)TONE_CLK * 2147483648u / ((uint64_t)per * SND_RATE));   // pulperioda -> faze
+        ph += step;
+        out[i] = (ph & 0x80000000u) ? AMP : -AMP;
+    }
+}
 
 static const CrKey KEYS[] = {
     {0,0,1,"1",'1'},{0,1,1,"2",'2'},{0,2,1,"3",'3'},{0,3,1,"4",'4'},{0,4,1,"5",'5'},{0,5,1,"6",'6'},
     {0,6,1,"7",'7'},{0,7,1,"8",'8'},{0,8,1,"9",'9'},{0,9,1,"0",'0'},{0,10,1,"-",'-'},{0,11,1,"=",'='},
-    {1,0,1,"Q",'Q'},{1,1,1,"W",'W'},{1,2,1,"E",'E'},{1,3,1,"R",'R'},{1,4,1,"T",'T'},{1,5,1,"Z",'Z'},
-    {1,6,1,"U",'U'},{1,7,1,"I",'I'},{1,8,1,"O",'O'},{1,9,1,"P",'P'},{1,10,1,"[",'['},{1,11,1,"]",']'},
-    {2,0,1,"A",'A'},{2,1,1,"S",'S'},{2,2,1,"D",'D'},{2,3,1,"F",'F'},{2,4,1,"G",'G'},{2,5,1,"H",'H'},
-    {2,6,1,"J",'J'},{2,7,1,"K",'K'},{2,8,1,"L",'L'},{2,9,1,";",';'},{2,10,1,":",':'},{2,11,1,"ENT",13},
-    {3,0,1,"Y",'Y'},{3,1,1,"X",'X'},{3,2,1,"C",'C'},{3,3,1,"V",'V'},{3,4,1,"B",'B'},{3,5,1,"N",'N'},
-    {3,6,1,"M",'M'},{3,7,1,",",','},{3,8,1,".",'.'},{3,9,1,"/",'/'},{3,10,1,"BS",8},{3,11,1,"TAB",9},
-    {4,0,2,"SHF",0x1F,1},{4,2,2,"CTL",0x1A,1},{4,4,4,"SPACE",' '},{4,8,1,"ESC",0x1B},{4,9,1,"LF",0x0A},{4,10,1,"+",'+'},{4,11,1,"*",'*'},
+    {1,0,1,"Q",'q'},{1,1,1,"W",'w'},{1,2,1,"E",'e'},{1,3,1,"R",'r'},{1,4,1,"T",'t'},{1,5,1,"Z",'z'},
+    {1,6,1,"U",'u'},{1,7,1,"I",'i'},{1,8,1,"O",'o'},{1,9,1,"P",'p'},{1,10,1,"[",'['},{1,11,1,"]",']'},
+    {2,0,1,"A",'a'},{2,1,1,"S",'s'},{2,2,1,"D",'d'},{2,3,1,"F",'f'},{2,4,1,"G",'g'},{2,5,1,"H",'h'},
+    {2,6,1,"J",'j'},{2,7,1,"K",'k'},{2,8,1,"L",'l'},{2,9,1,";",';'},{2,10,1,":",':'},{2,11,1,"ENT",13},
+    {3,0,1,"Y",'y'},{3,1,1,"X",'x'},{3,2,1,"C",'c'},{3,3,1,"V",'v'},{3,4,1,"B",'b'},{3,5,1,"N",'n'},
+    {3,6,1,"M",'m'},{3,7,1,",",','},{3,8,1,".",'.'},{3,9,1,"/",'/'},{3,10,1,"BS",8},{3,11,1,"TAB",9},
+    {4,0,2,"SHF",0x101,1},{4,2,2,"CTL",0x102,1},{4,4,4,"SPACE",' '},{4,8,1,"ESC",0x1B},{4,9,1,"LF",0x0A},{4,10,1,"+",'+'},{4,11,1,"*",'*'},
     {5,0,1,"<",0x08},{5,1,1,">",0x06},{5,2,1,"^",0x1E},{5,3,1,"v",0x1C},{5,4,1,"?",'?'},{5,5,1,"_",'_'},
-    {5,6,1,"(",'('},{5,7,1,")",')'},{5,8,1,"@",'@'},{5,9,1,"\\",'\\'},{5,10,1,"DEL",0x7F},{5,11,1,"ALT",0x1D,1},
+    {5,6,1,"(",'('},{5,7,1,")",')'},{5,8,1,"@",'@'},{5,9,1,"\\",'\\'},{5,10,1,"DEL",0x7F},{5,11,1,"\"",'"'},
 };
 #define NK ((int)(sizeof(KEYS) / sizeof(KEYS[0])))
 static void hc_keys(const uint8_t *down, int joy){
     (void)joy;
     memset(kmat, 0, sizeof(kmat));
+    cap_need = 0;
     for (int i = 0; i < NK; i++) if (down[i]) set_key(KEYS[i].code, 1);
     if (key_down_code >= 0) set_key(key_down_code, 1);
+    {   // klavesa 41 kopiruje potrebu velke vrstvy; kazdy stav drzi aspon 4 snimky (OS ji vyhodnocuje pri stisku
+        // i pusteni a nesmi zadnou zmenu prehlednout), ve snimku zmeny se ostatni klavesy jeste nepusti
+        static int s41, dwell;
+        uint8_t keep[16]; memcpy(keep, kmat, sizeof(kmat));
+        if (dwell > 0) dwell--;
+        if (cap_need != s41 && dwell == 0){ s41 = cap_need; dwell = 4; memset(kmat, 0, sizeof(kmat)); }
+        else if (cap_need != s41) memset(kmat, 0, sizeof(kmat));     // ceka se na zmenu stavu 41
+        (void)keep;
+        if (s41) mat_press(KM_CAPS);
+    }
 #ifdef HC_DEBUG
     { static int raw = -2, at, f; if (raw == -2){ const char *t = getenv("HC_RAW"); raw = t ? atoi(t) : -1; t = getenv("HC_RAWAT"); at = t ? atoi(t) : 0; }
       static int raw2 = -2; if (raw2 == -2){ const char *t = getenv("HC_RAW2"); raw2 = t ? atoi(t) : -1; }
       static int rl = -1; if (rl < 0){ const char *t = getenv("HC_RAWLEN"); rl = t ? atoi(t) : 4; }
       f++; if (raw >= 0 && f >= at && f < at + rl) kmat[raw >> 3] |= 0x80 >> (raw & 7);
-      if (raw2 >= 0 && f >= at - 3 && f < at + 7) kmat[raw2 >> 3] |= 0x80 >> (raw2 & 7); }
+      static int at2 = -1; if (at2 < 0){ const char *t = getenv("HC_RAW2AT"); at2 = t ? atoi(t) : 0; } if (!at2) at2 = at - 3;
+      if (raw2 >= 0 && f >= at2 && f < at2 + 10) kmat[raw2 >> 3] |= 0x80 >> (raw2 & 7); }
 #endif
 }
 static int find_code(int c){ for (int i = 0; i < NK; i++) if (KEYS[i].code == c) return i; return -1; }
 static int hc_otg(int code){
-    static const char row1[] = "QWERTYUIOP", row2[] = "ASDFGHJKL", row3[] = "ZXCVBNM";
+    static const char row1[] = "qwertyuiop", row2[] = "asdfghjkl", row3[] = "zxcvbnm";
     switch (code){
-        case KEY_LEFTSHIFT: case KEY_RIGHTSHIFT: return find_code(0x1F);
-        case KEY_LEFTCTRL: case KEY_RIGHTCTRL: return find_code(0x1A);
-        case KEY_LEFTALT: case KEY_RIGHTALT: return find_code(0x1D);
+        case KEY_LEFTSHIFT: case KEY_RIGHTSHIFT: return find_code(0x101);
+        case KEY_LEFTCTRL: case KEY_RIGHTCTRL: return find_code(0x102);
         case KEY_SPACE: return find_code(' ');
         case KEY_ENTER: case KEY_KPENTER: return find_code(13);
         case KEY_BACKSPACE: return find_code(8);
@@ -524,7 +606,7 @@ static int hc_otg(int code){
         case KEY_LEFTBRACE: return find_code('[');
         case KEY_RIGHTBRACE: return find_code(']');
         case KEY_SEMICOLON: return find_code(';');
-        case KEY_APOSTROPHE: return find_code(':');
+        case KEY_APOSTROPHE: return find_code('"');
         case KEY_COMMA: return find_code(',');
         case KEY_DOT: return find_code('.');
         case KEY_SLASH: return find_code('/');
@@ -536,7 +618,7 @@ static int hc_otg(int code){
     else if (code >= KEY_Q && code <= KEY_P) ch = row1[code - KEY_Q];
     else if (code >= KEY_A && code <= KEY_L) ch = row2[code - KEY_A];
     else if (code >= KEY_Z && code <= KEY_M) ch = row3[code - KEY_Z];
-    if (ch == 'Y') ch = 'Z'; else if (ch == 'Z') ch = 'Y';   // ceska klavesnice QWERTZ
+    if (ch == 'y') ch = 'z'; else if (ch == 'z') ch = 'y';   // ceska klavesnice QWERTZ
     return ch ? find_code(ch) : -1;
 }
 static const char *hc_opt_name(int i){ (void)i; return "Zavadec FWLP v1.2"; }

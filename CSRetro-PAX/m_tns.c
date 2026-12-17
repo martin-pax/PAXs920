@@ -15,7 +15,11 @@
 #include "z80user.h"
 
 #define T_FRAME 40000
+#ifdef CR_PC
+#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
+#else
 #define W 320
+#endif
 #define H 256
 #define NPAGES 128
 #define PAGE 8192
@@ -389,6 +393,10 @@ static void paint(void){
                 int b = tns_chars_itk[(ch * 12 + ln) % 3072];
                 for (int k = 0; k < 6; k++) line[x * 6 + k] = (b >> (5 - k)) & 1;
             }
+#ifdef CR_PC
+            for (int x = 0; x < W; x++){ int s = x - (W - 384) / 2; o[x] = (s >= 0 && s < 384 && line[s]) ? on : 0; }
+            continue;
+#endif
             for (int x = 0; x < W; x++){
                 int a = x * 384 / W, e = (x + 1) * 384 / W, v = 0;
                 for (int k = a; k < e; k++) v |= line[k];

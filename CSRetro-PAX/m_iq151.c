@@ -15,7 +15,11 @@
 
 #define CLOCK_HZ 2048000
 #define FRAME_CYCLES (CLOCK_HZ / 50)       // = perioda IRQ6 (20 ms)
+#ifdef CR_PC
+#define W 512                                   // PC build: native 512 dots per line (no reduction to 320)
+#else
 #define W 320
+#endif
 #define H 256
 
 extern const unsigned char iq_monitor[], iq_chars[], iq_basic6[], iq_basicg[], iq_basicg2[];

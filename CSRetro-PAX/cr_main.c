@@ -244,7 +244,7 @@ static void fb_clear(void){ memset(g_fb, 0, SCREEN_WIDTH * SCREEN_HEIGHT * BPP);
 #define HOLD_FRAMES 4
 static uint8_t g_kdown[MAXK], g_khold[MAXK], g_latch[MAXK];
 static uint8_t g_jdown[5], g_jhold[5];       // joystick: 0 vpravo, 1 vlevo, 2 dolu, 3 nahoru, 4 fire
-static int g_kbd_show = 0;
+static int g_kbd_show = 0;                  // na sirku: 0 schovana, 1 dole, 2 nahore
 static int g_kbd_dirty = 1;
 static uint8_t g_kvis[MAXK];
 
@@ -260,7 +260,7 @@ static void input_clear(void){
 static int kb_visible(void){ return PORTRAIT || g_kbd_show; }
 static void kb_rect(int *x, int *y, int *w, int *h){
     if (PORTRAIT){ *x = 0; *y = 196; *w = 240; *h = 124; }
-    else         { *x = 0; *y = 120; *w = 320; *h = 120; }
+    else         { *x = 0; *y = g_kbd_show == 2 ? 0 : 120; *w = 320; *h = 120; }
 }
 static int kb_hit(int vx, int vy){
     int x, y, w, h; kb_rect(&x, &y, &w, &h);
@@ -451,7 +451,7 @@ static void touch_sync(void){
         if (press){ g_tap_x = vx; g_tap_y = vy; nav_push(NAV_TAP); }
     } else if (g_tdown){
         int k = kb_visible() ? kb_hit(vx, vy) : -1;
-        if (press && k < 0 && !PORTRAIT){ g_kbd_show = !g_kbd_show; g_kbd_dirty = 1; }
+        if (press && k < 0 && !PORTRAIT){ g_kbd_show = (g_kbd_show + 1) % 3; g_kbd_dirty = 1; fb_clear(); }   // dole -> nahore -> schovat -> dole
         else if (press || g_tkey >= 0) touch_key(k);
     } else touch_key(-1);
     g_tdown_prev = g_tdown;
@@ -654,9 +654,9 @@ static void zx_render(void){
         }
     } else {
         // 1:1 na sirku, 256 radku -> 240 (kazdy 16. vynechan), vodorovne na stred
-        int lines = g_kbd_show ? 120 : 240, ox = (320 - w) / 2;
+        int y0 = g_kbd_show == 2 ? 120 : 0, lines = g_kbd_show == 1 ? 120 : 240, ox = (320 - w) / 2;
         int dh = h > 240 ? 240 : h, oy = (240 - dh) / 2;
-        for (int y = 0; y < lines; y++){
+        for (int y = y0; y < lines; y++){
             color_t *d = g_canvas + y * 320;
             if (y < oy || y >= oy + dh){ memset(d, 0, 320 * 2); continue; }
             const uint16_t *s = v + ((y - oy) * h / dh) * w;
@@ -673,7 +673,9 @@ static void zx_present(void){
         blit_region(x, y, w, h);
     }
     if (PORTRAIT) blit_region(0, 0, 240, 196);
-    else blit_region(0, 0, 320, g_kbd_show ? 120 : 240);
+    else if (g_kbd_show == 1) blit_region(0, 0, 320, 120);
+    else if (g_kbd_show == 2) blit_region(0, 120, 320, 120);       // klavesnice nahore: vidis spodni pulku (kde se pise)
+    else blit_region(0, 0, 320, 240);
 }
 
 // ================= SD karta (jako GBAdev/gba.c) =================
@@ -939,17 +941,19 @@ static int quick_menu(void){
     for (;;){
         char kb[40], rot[40], st[48];
         snprintf(kb, sizeof(kb), "Klavesnice: %s", PORTRAIT ? "(vzdy)" : g_kbd_show ? "schovat" : "ukazat");
+        char snd[32]; snprintf(snd, sizeof(snd), "Zvuk: < %s >", g_sound ? "ZAP" : "VYP");
         snprintf(rot, sizeof(rot), "Obraz: < %s >", ROT_NAME[g_rot]);
         const char *s = M->status ? M->status() : NULL;
         snprintf(st, sizeof(st), "%s", s ? s : M->name);
-        enum { Q_CONT, Q_ROT, Q_KB, Q_MEDIA, Q_SAVE, Q_LOAD, Q_RESET, Q_QUIT, Q_N };
-        const char *rows[Q_N] = { "Pokracovat", rot, kb, "Vlozit kazetu / program", "Ulozit stav", "Nahrat stav", "Reset", "Konec" };
+        enum { Q_CONT, Q_ROT, Q_KB, Q_SND, Q_MEDIA, Q_SAVE, Q_LOAD, Q_RESET, Q_QUIT, Q_N };
+        const char *rows[Q_N] = { "Pokracovat", rot, kb, snd, "Vlozit kazetu / program", "Ulozit stav", "Nahrat stav", "Reset", "Konec" };
         const char *help[] = { st, "X = konec" };
         int lr, r = menu_list("PAUZA", rows, Q_N, &cur, &lr, help, 2);
         if (r < 0){ ret = 0; break; }
         if (r == Q_CONT) break;
         if (r == Q_ROT){ g_rot = lr < 0 ? ROT_PREV[g_rot] : ROT_NEXT[g_rot]; cfg_save(); fb_clear(); input_flush(); continue; }
-        if (r == Q_KB){ if (!PORTRAIT) g_kbd_show = !g_kbd_show; break; }
+        if (r == Q_KB){ if (!PORTRAIT) g_kbd_show = g_kbd_show ? 0 : 1; break; }
+        if (r == Q_SND){ g_sound = !g_sound; cfg_save(); continue; }
         if (r == Q_MEDIA){
             char path[512];
             if (browse(path, sizeof(path))){
