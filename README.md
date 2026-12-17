@@ -9,6 +9,32 @@ pushed into application slots of the stock firmware, and launched from a custom
 clock front‑end. This repository collects the source, build and upload scripts,
 and historical versions of each application.
 
+## ⚠️ Autorská práva / Copyright — please read
+
+> **🇨🇿 Česky**
+>
+> **Poznáte‑li v těchto programech svůj software nebo svá data a nesouhlasíte s jejich použitím zde,
+> napište mi prosím a okamžitě je odstraním.**
+>
+> Kde to jen trochu šlo, autory jsem kontaktoval a jejich souhlas máme. U ostatních starých (retro)
+> programů a dat předpokládáme, že dnes už nemají jinou než archivní hodnotu — tímto se je snažíme
+> zachránit před zapomenutím, ne na nich vydělávat. Vše je nekomerční hobby projekt.
+>
+> Napište prosím přes **[GitHub Issues](https://github.com/martin-pax/PAXs920/issues)** (stačí název
+> programu a co máme odstranit).
+
+> **🇬🇧 English**
+>
+> **If you recognise your own software or data anywhere in these programs and you do not agree with its
+> use here, please let me know and I will remove it immediately.**
+>
+> Wherever it was at all possible, I contacted the authors and we have their consent. For the other old
+> (retro) programs and data we assume they now have no value other than an archival one — this project is
+> an attempt to preserve them, not to profit from them. Everything here is a non‑commercial hobby project.
+>
+> Please write via **[GitHub Issues](https://github.com/martin-pax/PAXs920/issues)** (the name of the
+> program and what should be removed is enough).
+
 ## Projects
 
 Almost every project has an English **user guide** in its README (how to start it
