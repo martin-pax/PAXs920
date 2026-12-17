@@ -9,7 +9,7 @@ ARCH   = -marm -march=armv6 -mtune=arm1136j-s -mfloat-abi=soft
 CFLAGS = $(ARCH) -O2 -fPIC -fsigned-char -fno-strict-aliasing -fno-stack-protector -U_FORTIFY_SOURCE -std=gnu99 -Wall -Wno-unused-function -Wno-format-truncation -I$(ZD)
 ZD     = ../unrealspeccy/3rdparty/zlib
 ZSRC   = $(ZD)/adler32.c $(ZD)/crc32.c $(ZD)/inffast.c $(ZD)/inflate.c $(ZD)/inftrees.c $(ZD)/uncompr.c $(ZD)/zutil.c
-CORE   = m_ondra.c m_pmd85.c m_mato.c m_iq151.c m_tns.c cr_zm.c cr_zlib.c i8080.c cr_psg.c cr_roms.c z80emu.c $(ZSRC)
+CORE   = m_ondra.c m_pmd85.c m_mato.c m_iq151.c m_tns.c m_hc08.c hc08_roms.c cr_zm.c cr_zlib.c i8080.c cr_psg.c cr_roms.c z80emu.c $(ZSRC)
 HDRS   = machine.h i8080.h z80user.h z80config.h
 SRC    = cr_main.c $(CORE) cr_compat.c ../glibc_compat.c
 

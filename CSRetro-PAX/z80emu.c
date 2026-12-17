@@ -2409,11 +2409,12 @@ emulate_next_instruction:
                                 int     x, f;
 
                                 READ_BYTE(HL, x);
+                                --B;                    /* skutecny Z80: na A8-A15 jde uz snizene B */
                                 Z80_OUTPUT_BYTE(C, x);
 
                                 HL += opcode == OPCODE_OUTI ? +1 : -1;
 
-                                f = SZYX_FLAGS_TABLE[--B & 0xff]
+                                f = SZYX_FLAGS_TABLE[B & 0xff]
                                         | (x >> (7 - Z80_N_FLAG_SHIFT));
                                 x += HL & 0xff;
                                 f |= x & 0x0100 ? HC_FLAGS : 0;
@@ -2441,6 +2442,7 @@ emulate_next_instruction:
                                         r += 2;
 
                                         Z80_READ_BYTE(hl, x);
+                                        B = (b - 1) & 0xff;     /* snizene B na A8-A15 */
                                         Z80_OUTPUT_BYTE(C, x);
 
                                         hl += d;

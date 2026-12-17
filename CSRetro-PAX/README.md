@@ -1,6 +1,6 @@
 # CS retro 8bit — Czechoslovak 8‑bit computers on PAX S920
 
-One launcher, five emulated computers built in Czechoslovakia in the 1980s:
+One launcher, six emulated computers built in Czechoslovakia in the 1980s:
 
 | Computer | CPU | What works |
 |----------|-----|-----------|
@@ -9,8 +9,9 @@ One launcher, five emulated computers built in Czechoslovakia in the 1980s:
 | **Maťo** | 8080 2.048 MHz | ROM *Monitor + BASIC‑G + DEMO* (and *Monitor + games* if built with games), PMD 85 ROM modules (`JOB`), cassette as **WAV** with automatic play, buzzer |
 | **ZPA IQ 151** | 8080 2 MHz | monitor, **BASIC 6** / **BASIC G** modules, VIDEO 32 / VIDEO 64, **GRAFIK** module, 8259 interrupts, Intel‑HEX / BIN / HEXBIN programs (multi‑stage loaders work: Hlípa, Město robotů, Boulder Dash, Manic Miner …) |
 | **TNS GC** | Z80 | boots **CP/M GC 2.32** (MIC SVS/TPS Slušovice 1988) from 8" SD floppy images, memory mapper, graphics card (text 64×21, 512×256, 128×256 in 16 colours), WD floppy controller with 4 drives |
+| **TNS HC‑08** (beta) | Z80 3.072 MHz | boots **TNS‑DOS 2.23** (TurboDOS, JZD Slušovice 1989) from 5.25" 360 KB disks: boot ROM *Zavaděč FWLP v1.2*, 320 KB RAM with the mapper (MAPON, DEFMAP) and the page copy window (PFD), WD2797 with NMI data transfer, Z80 CTC interrupts, 16×8 key matrix, text 64×21 and graphics 512×256 in 16 colours. `DIR`, `GBASIC 5.3` and Manic Miner for HC‑08 run |
 
-TNS HC‑08 is planned (shown in the menu as *pripravujeme* = coming soon).
+TNS GC and TNS HC‑08 are **different computers** (different boards, ports, disks and system).
 
 It is the `csretro.so` module, started from the clock menu ([HODINy](../HODINy-PAX/)),
 **page 1, key 4** (this key used to start Bad Apple).
@@ -38,8 +39,7 @@ With a USB/Bluetooth keyboard: arrows, Enter/Space = select, Backspace = back, E
 
 | Item | Meaning |
 |------|---------|
-| **Ondra SPO 186 / PMD 85 / Mato / IQ 151 / TNS GC** | open the menu of that computer |
-| **TNS HC‑08 (pripravujeme)** | coming soon |
+| **Ondra SPO 186 / PMD 85 / Mato / IQ 151 / TNS GC / TNS HC‑08 (beta)** | open the menu of that computer |
 | **Obraz: < … >** | screen orientation: `sirka` landscape (default, picture 1:1), `vyska+klavesnice` portrait with the on-screen keyboard below, and both upside down |
 | **Zvuk: < ZAP / VYP >** | sound on / off |
 | **Hlasitost: < 0–200 % >** | volume |
@@ -52,7 +52,7 @@ With a USB/Bluetooth keyboard: arrows, Enter/Space = select, Backspace = back, E
 | **Spustit** | *Start* the computer |
 | **ROM / Model / Sestava / Disk A: < … >** | the variant: Ondra ROM set, PMD 85 model, Maťo ROM, IQ 151 configuration, TNS boot disk |
 | **Ukazka: …** | *Demo* — start with the built-in program (Ondra: *Ondra mezi balvany*, PMD 85: demo tape, IQ 151: *Hlípa*) |
-| **Vybrat program / kazetu** | *Choose a program / tape / disk* from `/data/app/MAINAPP/csretro/<computer>/` or the SD card folder `CSRETRO/<computer>/`, then start |
+| **Vybrat program / kazetu** | *Choose a program / tape / disk* from `/data/app/MAINAPP/csretro/<computer>/` or the SD card folder `CSRETRO/<computer>/`, then start (TNS GC / HC‑08: the disk goes into drive A and boots) |
 | **Zpet** | back |
 
 All choices are remembered (`csretro/csretro.cfg`).
@@ -77,7 +77,8 @@ What the directions and fire do on each computer:
 | PMD 85 | cursor keys ← → and the up/down keys of the right block | space |
 | Maťo | arrow keys | space |
 | IQ 151 | cursor keys | space |
-| TNS | cursor codes | space |
+| TNS GC | cursor codes | space |
+| TNS HC‑08 | cursor keys of the matrix | space |
 
 ### Pause menu — `PAUZA`
 
@@ -86,8 +87,8 @@ What the directions and fire do on each computer:
 | **Pokracovat** | continue |
 | **Obraz** | screen orientation |
 | **Klavesnice** | show / hide the on-screen keyboard |
-| **Vlozit kazetu / program** | insert a tape, program or disk while running (TNS: into drive **B**) |
-| **Ulozit stav / Nahrat stav** | save / load the whole machine to `csretro/save/<computer>.sta` (not for TNS) |
+| **Vlozit kazetu / program** | insert a tape, program or disk while running (TNS GC / HC‑08: into drive **B**) |
+| **Ulozit stav / Nahrat stav** | save / load the whole machine to `csretro/save/<computer>.sta` (not for TNS GC / HC‑08) |
 | **Reset** | reset (cold start) |
 | **Konec** | back to the computer menu |
 
@@ -135,12 +136,27 @@ Enter = ENTER/EOL. **Esc** or **F1** opens the pause menu, unless the computer u
 - No sound (as in the original emulator). The TNS **SC** variant (ITK text video, SC boot ROM) is
   implemented in the core but not offered yet — the SC disks we have belong to a different TNS model.
 
+**TNS HC‑08** (beta)
+- Start: *Spustit* boots the system disk `/data/app/MAINAPP/csretro/hc08/tns127.img`, or choose another
+  360 KB disk with *Vybrat program* (`.img` / `.p32`: 40 tracks × 2 sides × 9 sectors × 512 B = 368 640 B,
+  sectors in the order track, side, sector).
+- What you see: *Zavaděč TNS (FWLP) v1.2* → *Floppy 0 zavádí OSBOOT* → *OSBOOT V 2.01* → *TNS‑DOS V2.23 … HC‑08*.
+  The system then logs in by itself (`LOGUS;00P`, *Úspěšná operace*) and shows the prompt `0G}`.
+  Booting takes about 20 seconds.
+- Try: `dir` (list of the disk), `gbasic` (GBASIC 5.3, *32829 Bytes free*).
+  Unshifted letters are lower case; the system accepts commands in lower case.
+- Games and programs that draw directly into the video memory work, e.g. *Manic Miner* for HC‑08
+  (disk with `MANICHC.COM`, type `manichc`, Enter on the title screen starts the game).
+- Not yet: graphics commands of GBASIC (they go through a graphics module of the system that is not
+  emulated yet), sound (port 12h bit 0 / tone divider), the TNS‑NET network (SIO channel A) and the mouse.
+- Writes to a disk go back to its file when the system switches to the other drive; do not rely on it yet (beta).
+
 ### Files on the device
 
 | Path | Content |
 |------|---------|
 | `/data/app/MAINAPP/lib/so/csretro.so` | the emulator (all ROMs inside) |
-| `/data/app/MAINAPP/csretro/<ondra|pmd85|mato|iq151|tns>/` | your programs, tapes, disks |
+| `/data/app/MAINAPP/csretro/<ondra|pmd85|mato|iq151|tns|hc08>/` | your programs, tapes, disks (`hc08/tns127.img` = system disk started by *Spustit*) |
 | SD card `CSRETRO/<computer>/` | same on the SD card |
 | `/data/app/MAINAPP/csretro/save/` | saved states |
 | `/data/app/MAINAPP/csretro.log` | log (frames per second every 5 s) |
@@ -186,11 +202,40 @@ python3 tools/gen_roms.py --ondra ondraspo186-main --pmd85 pmd85-main --mato mat
 |------|------|
 | `cr_main.c` | frontend: display, PIN pad, touch, USB/BT keyboard, OSS sound, SD card, menus (derived from [SORDM5-PAX](../SORDM5-PAX/) / [ZX-PAX](../ZX-PAX/)) |
 | `machine.h` | the interface of one computer (keyboard layout, options, start/frame/video/audio/state/media) |
-| `m_ondra.c`, `m_pmd85.c`, `m_mato.c`, `m_iq151.c`, `m_tns.c` | the computers |
+| `m_ondra.c`, `m_pmd85.c`, `m_mato.c`, `m_iq151.c`, `m_tns.c`, `m_hc08.c` | the computers |
+| `hc08_roms.c` | TNS HC‑08 boot ROM *Zavaděč FWLP v1.2* (4 KB) and character generator (4 KB) |
 | `i8080.c` | Intel 8080 core (from the PMD 85 web emulator) with optional video wait states and an 8259 hook |
-| `z80emu.c` | Z80 core by Lin Ke-Fong, extended with an M1 fetch macro and 16-bit port addresses (needed by TNS) |
+| `z80emu.c` | Z80 core by Lin Ke-Fong, extended with an M1 fetch macro, an operand fetch hook (`zm.rdop`, HC‑08) and 16-bit port addresses (needed by TNS); `OUTI/OUTD/OTIR/OTDR` put the already decremented B on A8–A15 like a real Z80 |
 | `cr_psg.c` | SN76489 sound chip |
 | `tools/gen_roms.py` | builds `cr_roms.c` |
+
+### TNS HC‑08 — how the hardware is emulated
+
+There was no working HC‑08 emulator to port (the MAME driver is an unfinished skeleton marked
+*not working*), so `m_hc08.c` is written from the documentation and checked against what the
+original software does. The findings, each confirmed by the system booting further:
+
+- **Boot ROM**: the second 2 KB chip (FL2) sits at **1000h**, not 0800h — the loader itself copies
+  1100h→0900h. `OUT (1Ch)` (ZAVOFF) removes the ROM only after the next instruction (`JP (HL)`).
+- **Video**: port 12h (PPI1 port C): bit 2 = text / graphics, bit 1 = second graphics mode, bits 3–6 =
+  inverted A15–A18 of the 32 KB video page. Text 64×21 at page + 7580h (attribute even, character odd),
+  graphics 512×256 = attribute + bitmap per 8 pixels. Colours GRBI.
+- **Mapper**: `OUT (24h)` toggles MAPON (state in bit 7 of `IN (2Ah)`); `OUT (C),A` with C = 20h and
+  B = block·32 + set·16 writes the 8 KB block table (data D6–D1 = A18–A13), `IN (29h)` reads it back
+  inverted. The set is PPIMAP PC0. The switch takes effect 4 bus cycles later (so `OUT (24h) / EI / RETI`
+  returns into the mapped task).
+- **Page copy window (PFD)**: `OUT (28h),PA` opens, `IN/OUT (2Ch)` closes. Like the TNS GC port 3Ah:
+  a flip‑flop toggles on every bus cycle and is reset by the OUT; after a 3‑cycle delay data cycles go
+  to bank AZ = PA0–2 or AC = PA4–7 by its state. This one rule fits every use in TNS‑DOS (`LDIR` right
+  after the OUT, `NOP NOP LD (HL),r`, `LD A,n / LD (HL),A`, the console writing attribute + character
+  with a `NOP` in between). Instruction fetch in 0000–7FFFh also follows the window — this is why the
+  HCVTEST v1 program at 0100h stopped on the real machine.
+- **Interrupts**: IM2 from two Z80 CTCs; reading the vector switches the mapper off (unless BLOCKINTA,
+  PPIMAP PC1), after the return address is pushed on the task's stack. The WD2797 INTRQ clocks CTC0
+  channel 0 (counter, time constant 1). The keyboard scan of the system stops whenever the SIO receive
+  bit is set, so the idle network must report "nothing received".
+- **Floppy**: WD2797 at 18h–1Bh, data by NMI on every DRQ (the ISR at 0066h is `INI / RETN`), drive select
+  port 14h (bit 1 = drive 0, bit 2 = drive 1).
 
 ## Credits and licences
 
@@ -199,4 +244,9 @@ python3 tools/gen_roms.py --ondra ondraspo186-main --pmd85 pmd85-main --mato mat
   their original authors: Tesla, ZPA, Štátny majetok Závadka and the authors of the system software).
 - TNS GC is a C port of the Java **TNS emulator** (GPL‑3.0, `licence/LICENSE.tns`). Because `m_tns.c` is
   derived from GPL code, `m_tns.c` is GPL‑3.0 and so is the combined `csretro.so` binary.
+- TNS HC‑08 (`m_hc08.c`) is new code for this project. Hardware knowledge comes from the *Návod k obsluze
+  mikropočítače TNS‑HC* (1989), the schematics at sapi.cz, Martin Hinner's TNS HC‑08 page, the notes and
+  boot ROM disassembly in the MAME `tnshc08` skeleton (Miodrag Milanovic, Ikon) and our own tests on a real
+  HC‑08 (HCVTEST, MAPTEST, TNSGRAF, Manic Miner). The boot ROM and character generator belong to JZD
+  Slušovice. TNS‑DOS disks are not included.
 - Z80 core: z80emu by Lin Ke-Fong. zlib by Jean-loup Gailly and Mark Adler.

@@ -61,7 +61,7 @@ static char g_msd[128]  = SD_CR;            // totez na SD karte
 #define ZX_DIR    g_mdir
 #define SD_GAMES  g_msd
 
-static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns };
+static const Machine *const MACH[] = { &m_ondra, &m_pmd85, &m_mato, &m_iq151, &m_tns, &m_hc08 };
 #define NMACH ((int)(sizeof(MACH) / sizeof(MACH[0])))
 static const Machine *M = &m_ondra;         // aktualni stroj
 
@@ -512,9 +512,9 @@ static void bt_pump(void){
     static long next = 0;
     if (!g_bt.s){
         struct timeval tv; gettimeofday(&tv, NULL);
-        long t = tv.tv_sec * 1000L + tv.tv_usec / 1000;
+        long t = (long)tv.tv_sec;          // sekundy: ms v 32bit long pretekaly (zaporne -> BT se nikdy nepripojil)
         if (t < next) return;
-        next = t + 2000;
+        next = t + 2;
         if (!btin_open(&g_bt)) return;
         printf("[BT] pripojeno k %s\n", BTIN_PATH); FL();
     }
@@ -1069,7 +1069,7 @@ static int main_menu(void){
         snprintf(snd, sizeof(snd), "Zvuk: < %s >", g_sound ? "ZAP" : "VYP");
         snprintf(vol, sizeof(vol), "Hlasitost: < %d%% >", g_volume);
         snprintf(otg, sizeof(otg), "OTG: %s", g_otg_info);
-        const char *rows[] = { "Ondra SPO 186", "PMD 85", "Mato", "IQ 151", "TNS GC", "TNS HC-08 (pripravujeme)", rot, snd, vol, "Konec" };
+        const char *rows[] = { "Ondra SPO 186", "PMD 85", "Mato", "IQ 151", "TNS GC", "TNS HC-08 (beta)", rot, snd, vol, "Konec" };
         const char *help[] = { otg, "Hra: smery, 5/0 fire, Zel=ENTER", "zluta=mezera X=pauza F=klavesnice" };
         int lr, r = menu_list("CS RETRO 8BIT " CR_VERSION, rows, 10, &cur, &lr, help, 3);
         int step = lr < 0 ? -1 : 1;

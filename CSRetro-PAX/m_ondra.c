@@ -196,7 +196,7 @@ static void ondra_reset(void){
     Z80Reset(&cpu); halted = 0;
 }
 static void ondra_bus(void){
-    zm.rd = ondra_rd; zm.wr = ondra_wr; zm.fetch = ondra_rd; zm.in = ondra_in; zm.out = ondra_out; zm.rd_int = NULL; zm_stop = 0;
+    zm.rd = ondra_rd; zm.rdop = NULL; zm.wr = ondra_wr; zm.fetch = ondra_rd; zm.in = ondra_in; zm.out = ondra_out; zm.rd_int = NULL; zm_stop = 0;
 }
 static void apply_bin(void){
     // bloky: 0x01 adresa(2) delka(2) data | 0x02 start(2)

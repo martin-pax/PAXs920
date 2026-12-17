@@ -44,7 +44,7 @@ typedef struct {
     const char *demo;                       // vestavena ukazka (medium ":demo"), NULL = zadna
 } Machine;
 
-extern const Machine m_ondra, m_pmd85, m_mato, m_iq151, m_tns;
+extern const Machine m_ondra, m_pmd85, m_mato, m_iq151, m_tns, m_hc08;
 
 // spolecne
 static inline uint16_t cr_rgb(int r, int g, int b){ return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)); }

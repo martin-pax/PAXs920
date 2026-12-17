@@ -15,7 +15,7 @@ static int key_for(const Machine *m, char ch){
     return -1;
 }
 int main(int argc, char **argv){
-    const Machine *m = !strcmp(argv[1], "pmd85") ? &m_pmd85 : !strcmp(argv[1], "mato") ? &m_mato : !strcmp(argv[1], "iq151") ? &m_iq151 : !strcmp(argv[1], "tns") ? &m_tns : &m_ondra;
+    const Machine *m = !strcmp(argv[1], "pmd85") ? &m_pmd85 : !strcmp(argv[1], "mato") ? &m_mato : !strcmp(argv[1], "iq151") ? &m_iq151 : !strcmp(argv[1], "tns") ? &m_tns : !strcmp(argv[1], "hc08") ? &m_hc08 : &m_ondra;
     m->start(atoi(argv[2]), strcmp(argv[3], "-") ? argv[3] : NULL);
     int nf = atoi(argv[4]); const char *txt = argc > 6 ? argv[6] : ""; int from = argc > 7 ? atoi(argv[7]) : 100;
     short snd[SND_FRAME]; long en = 0;

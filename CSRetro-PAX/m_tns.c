@@ -306,7 +306,7 @@ static int load_file_disk(int d, const char *path){
     return 1;
 }
 static void tns_bus(void){
-    zm.rd = tns_rd; zm.wr = tns_wr; zm.fetch = tns_fetch; zm.in = tns_in; zm.out = tns_out; zm.rd_int = tns_rd_int; zm_stop = 0;
+    zm.rd = tns_rd; zm.rdop = NULL; zm.wr = tns_wr; zm.fetch = tns_fetch; zm.in = tns_in; zm.out = tns_out; zm.rd_int = tns_rd_int; zm_stop = 0;
 }
 static void tns_reset(void){
     if (!phys) phys = malloc(1 << 20);
