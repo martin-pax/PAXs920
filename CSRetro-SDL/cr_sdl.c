@@ -187,8 +187,10 @@ static void input_clear(void){
     memset(g_kdown, 0, sizeof(g_kdown)); memset(g_khold, 0, sizeof(g_khold)); memset(g_latch, 0, sizeof(g_latch));
     memset(g_jdown, 0, sizeof(g_jdown)); memset(g_jhold, 0, sizeof(g_jhold));
 }
+static void combo_flush(void);
 static void input_apply(void){
     uint8_t down[MAXK];
+    combo_flush();
     for (int i = 0; i < M->nkeys && i < MAXK; i++){
         down[i] = g_kdown[i] || g_khold[i] > 0 || g_latch[i];
         if (g_khold[i] > 0) g_khold[i]--;
@@ -494,6 +496,49 @@ static int quick_menu(void){
     return ret;
 }
 
+// key combinations (Ondra: digits = 0-9 + top row, symbols = SYM + key): modifier now, the key COMBO_DELAY
+// frames later (the Ondra ROM only takes SYM when it is held before the key); machine Shift released meanwhile
+#define COMBO_DELAY 3
+static int g_cp_key = -1, g_cp_frames, g_cp_rel, g_cp_mods[3], g_cp_nmods;
+static void combo_flush(void){
+    if (g_cp_key < 0 || --g_cp_frames > 0) return;
+    key_press(g_cp_key);
+    for (int i = 0; i < g_cp_nmods; i++) if (g_khold[g_cp_mods[i]] < HOLD_FRAMES + 1) g_khold[g_cp_mods[i]] = HOLD_FRAMES + 1;
+    if (g_cp_rel) key_release(g_cp_key);
+    g_cp_key = -1;
+}
+static int combo_key(int code, int down, int shift){              // 1 = handled as a combination
+    static int combo[KEY_MAX + 1][3], combo_n[KEY_MAX + 1];
+    if (code < 0 || code > KEY_MAX || !(combo_n[code] || (down && M->otg_combo))) return 0;
+    int sh_l = M->otg_key(KEY_LEFTSHIFT), sh_r = M->otg_key(KEY_RIGHTSHIFT);
+    if (down && !combo_n[code]){
+        int n = M->otg_combo(code, shift, combo[code]);
+        if (n <= 0) return 0;
+        combo_n[code] = n;
+        if (sh_l >= 0){ key_release(sh_l); g_khold[sh_l] = 0; }
+        if (sh_r >= 0){ key_release(sh_r); g_khold[sh_r] = 0; }
+        if (g_cp_key >= 0){ g_cp_frames = 1; combo_flush(); }
+        for (int i = 0; i < n - 1; i++) key_press(combo[code][i]);
+        if (n == 1) key_press(combo[code][0]);
+        else { g_cp_key = combo[code][n - 1]; g_cp_frames = COMBO_DELAY; g_cp_rel = 0;
+               g_cp_nmods = n - 1; for (int i = 0; i < n - 1; i++) g_cp_mods[i] = combo[code][i]; }
+        return 1;
+    }
+    if (!down && combo_n[code]){
+        int n = combo_n[code];
+        if (n > 1 && g_cp_key == combo[code][n - 1]){
+            g_cp_rel = 1;
+            for (int i = 0; i < n - 1; i++){ key_release(combo[code][i]); g_khold[combo[code][i]] = g_cp_frames + HOLD_FRAMES + 1; }
+        } else for (int i = 0; i < n; i++){
+            key_release(combo[code][i]);
+            if (i < n - 1 && g_khold[combo[code][i]] < HOLD_FRAMES) g_khold[combo[code][i]] = HOLD_FRAMES;
+        }
+        combo_n[code] = 0;
+        if (shift){ key_press(sh_l); }
+        return 1;
+    }
+    return combo_n[code] != 0;
+}
 static void handle_key(const SDL_KeyboardEvent *k, int down){
     SDL_Scancode s = k->keysym.scancode;
     if (down && !k->repeat){
@@ -510,6 +555,7 @@ static void handle_key(const SDL_KeyboardEvent *k, int down){
     if (code < 0) return;
     if ((code == KEY_ESC || code == KEY_F1) && M->otg_key(code) < 0){ if (down) g_req_menu = 1; return; }
     if (code == KEY_PAUSE || code == KEY_SCROLLLOCK){ if (down) g_req_menu = 1; return; }
+    if (combo_key(code, down, (SDL_GetModState() & KMOD_SHIFT) != 0)) return;
     int i = M->otg_key(code);
     if (i >= 0){ if (down){ key_press(i); } else key_release(i); }
 }

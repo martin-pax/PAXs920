@@ -18,15 +18,15 @@ _Sintel © Blender Foundation, CC BY 3.0._
 ### Starting
 
 Clock home screen → **menu page 4** → **8 – VideoTEST**. The version is shown in
-the top‑left corner of the menu (`VideoTEST v0.18`). Wi‑Fi must be connected.
+the top‑left corner of the menu (`VideoTEST v0.19`). Wi‑Fi must be connected.
 
 ### Menu
 
 | Line | What it is |
 |------|------------|
-| `NET  NET test` | Checks DNS and HTTPS to the video server (and adsb.fi), shows the result |
+| `NET  NET test` | Checks DNS and HTTPS to the video server (and adsb.fi), shows the result, then the **TV licence** (see below) |
 | `TV   CT1 … CT5` | Live Czech TV: ČT1, ČT2, ČT sport, ČT24, ČT art |
-| `FLIX …` | Films: ZX81 – Sinclair (1981), Sintel, Spring, Charade, Night of the Living Dead, … |
+| `FLIX …` | Films: ZX81 – Sinclair (1981), ZX MiH, Sintel, Spring, Charade, Night of the Living Dead, … |
 | `FILE …` | Local videos from `/data/app/MAINAPP/video/` |
 
 | Key | In the menu |
@@ -88,12 +88,28 @@ Copy MPEG‑1 files to `/data/app/MAINAPP/video/`:
   `ffmpeg -i in.mp4 -vf scale=320:176,fps=25 -c:v mpeg1video -b:v 450k -bf 0 -g 25 -c:a mp2 -ac 1 -ar 32000 -b:a 64k -f mpegts -mpegts_start_pid 0x100 out.ts`
 * `*.mpg` – MPEG program stream, picture only.
 
+### TV licence (from v0.19)
+
+The TV channels need a licence from the server. The server keeps a list of PAXes (WiFi MAC address +
+nickname); the number of licences is set there (now 20). After the network test the **NET test** shows:
+
+* `licence OK: <nickname> (n/max)` — this PAX is registered (the login is saved again, e.g. after a reinstall);
+* `bez licence, volno x z max` — not registered, free places left: **green** = register → type a
+  **nickname** (3–16 characters A–Z 0–9 - _) on the touch keyboard (PAX digits work too, yellow = delete,
+  green = done, red X = cancel) → the server gives the login and the TV works at once;
+* `licence vycerpany` — all licences are used; ask the administrator.
+
+The login is stored in `videotest.cfg` (line `auth`). Without it the TV shows *chybi licence – spust NET test*.
+Protocol for the server (`<base>ct-novy/licence.php?mac=…[&nick=…]`, JSON answers `ok` / `unknown` /
+`full` / `error`) is described in the comment above `lic_step()` in `videotest.c`.
+
 ### Configuration
 
 `/data/app/MAINAPP/videotest.cfg` (optional, one setting per line):
 
 ```
-auth user:password        # login for the TV folder (filled in automatically)
+auth user:password        # login for the TV folder (filled in by the NET test licence)
+licurl https://…/licence.php  # licence server (default: <base>ct-novy/licence.php)
 base https://host/path/   # video server (default: the author's server)
 dns host 1.2.3.4          # fallback address if DNS fails on the PAX
 ```
@@ -152,4 +168,4 @@ file‑only version.
 
 Thanks: phoboslab (pl_mpeg), rossumur / Peter Barrett (ESPflix, SBC decoder),
 Underbit (libmad), Czech Television (live streams), Blender Foundation (Sintel,
-Spring) and the author of the ZX81 video (used with permission).
+Spring) the author of the ZX81 video and MiH Servis (*Toto bol počítač?!*, "ZX MiH") — both used with permission.

@@ -72,7 +72,12 @@ last folder you used.
 | **R** (GBA) | 9 | 9 |
 | **START** | green | green |
 | **SELECT** | F | F |
-| back to the menu | red X | red X |
+| pause menu | red X | red X |
+
+**Pause menu `PAUZA`** (red X in a game): **Pokracovat** = continue the game
+(red X or B does the same), **Zvuk** sound on / off, **Hlasitost** volume,
+**Ukoncit hru** = end the game and go back to the main menu (this also writes the
+battery save).
 
 In landscape the PIN pad is turned on its side together with the picture, so
 the direction keys follow the screen. With `… obracene` (upside down) they flip
@@ -81,8 +86,8 @@ accordingly; the menu help lines always show the exact mapping.
 ### Saving
 
 * **Game Boy / Color with gnuboy:** battery saves (in-game *SAVE*) are written to
-  `/data/app/MAINAPP/lib/roms/<game>.sav` when you leave the game with **red X**.
-  Always leave a game with X, not by restarting the terminal.
+  `/data/app/MAINAPP/lib/roms/<game>.sav` when you leave the game with
+  **red X → Ukoncit hru**. Always leave a game this way, not by restarting the terminal.
 * **Gambatte and GBA (gpSP):** in-game saves are **not** kept after you quit;
   use passwords where the game has them.
 

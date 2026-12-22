@@ -8,6 +8,11 @@
 // Konfigurace /data/app/MAINAPP/videotest.cfg (radky):
 //   auth jmeno:heslo                     (pro CT, neni-li PAX na povolene IP)
 //   base https://ok1kpi.cz/~ok1vhb/      (nepovinne)
+//   licurl https://.../ct-novy/licence.php (nepovinne; adresa serveru licenci, jinak <base>ct-novy/licence.php)
+//
+// Licence CT (v0.19): v NET testu se PAX po testu site prihlasi MAC adresou WiFi. Server vede
+// seznam licenci (pocet urcuje server, ted 20): zname zarizeni dostane svuj ucet znovu, nove zada prezdivku (dotykova
+// klavesnice) a dostane ucet, kdyz je volne misto. Ucet se ulozi do videotest.cfg (radek auth).
 //
 // Menu:     2 / 8 nahoru / dolu, 4 / 6 o stranku, 5 / ENTER pustit, dotyk na radek pustit, cervene X konec
 // Prehravani: 4 / 6 predchozi / dalsi, 5 pauza, 0 rezim 25 fps / MAX, cervene X zpet do menu, dotyk pauza
@@ -41,7 +46,7 @@
 #include "../font8x8_basic.h"
 #include "vt_audio.h"
 
-#define VT_VERSION "v0.18"
+#define VT_VERSION "v0.19"
 #define FB_W 320
 #define FB_H 240
 #define VIDEO_DIR "/data/app/MAINAPP/video"
@@ -194,9 +199,11 @@ typedef struct { int type; char name[40]; char arg[256]; } item_t;
 static item_t g_it[MAXI]; static int g_ni;
 static char g_base[160] = "https://ok1kpi.cz/~ok1vhb/";
 static char g_auth_hdr[200];
+static char g_licurl[200];                              // prazdne = <g_base>ct-novy/licence.php
 static const char *CT_NAMES[5] = { "CT1", "CT2", "CT3 sport", "CT4 CT24", "CT5 art" };
 static const char *FLIX[][2] = {
     { "zx81", "ZX81 - Sinclair (1981)" },             // jen paxflix/ (se souhlasem autora)
+    { "mihzx", "ZX MiH" },                                       // MiH Servis: Toto bol pocitac?! (se souhlasem autora), jen paxflix/
     { "sintel", "Sintel" }, { "copying", "Copying Is Not Theft" }, { "sita", "Sita Sings the Blues" },
     { "egyptians", "Egyptians" }, { "spring", "Spring" }, { "dweebs", "Dweebs" }, { "charade", "Charade" },
     { "livingdead", "Night of the Living Dead" }, { "horrorexpress", "Horror Express" }, { "decay", "Decay" },
@@ -245,6 +252,7 @@ static void cfg_load(void){
         l[strcspn(l, "\r\n")] = 0;
         if (!strncmp(l, "auth ", 5)){ char e[200]; b64(l + 5, e); snprintf(g_auth_hdr, sizeof g_auth_hdr, "Authorization: Basic %s\r\n", e); }
         else if (!strncmp(l, "base ", 5)) snprintf(g_base, sizeof g_base, "%s", l + 5);
+        else if (!strncmp(l, "licurl ", 7)) snprintf(g_licurl, sizeof g_licurl, "%s", l + 7);
         else if (!strncmp(l, "dns ", 4)){ char h[64], ip[32]; if (sscanf(l + 4, "%63s %31s", h, ip) == 2) web_dns_fallback(h, ip); }
     }
     fclose(f);
@@ -393,7 +401,7 @@ static void dl_flix(const char *slug){
 static void dl_ct(const char *ch){
     char base[256], url[320], err[96], ts[16];
     snprintf(base, sizeof base, "%sct/%s/", g_base, ch);
-    long last_want = -1000000; long long last = -1; int enrolled = 0;
+    long last_want = -1000000; long long last = -1;
     for (;;){
         if (getppid() == 1) _exit(0);
         if (now_ms() - last_want >= 10000){
@@ -403,28 +411,7 @@ static void dl_ct(const char *ch){
         }
         snprintf(url, sizeof url, "%slive.m3u8?%ld", base, (long)time(NULL));
         if (child_get(url, g_auth_hdr, QDIR "/m3u8", err)){
-            if (web_status == 401 && !enrolled){
-                enrolled = 1;                                       // jen jeden pokus za spusteni (kazdy pokus zakladá ucet!)
-                st_write("zadam server o pristup...");
-                char ku[300], a[200] = "";
-                snprintf(ku, sizeof ku, "%sct-novy/klic.txt?%ld", g_base, (long)time(NULL));
-                if (!child_get(ku, NULL, QDIR "/klic", err)){
-                    FILE *kf = fopen(QDIR "/klic", "r"); char js[512] = "";
-                    if (kf){ int n = fread(js, 1, sizeof js - 1, kf); js[n > 0 ? n : 0] = 0; fclose(kf); }
-                    unlink(QDIR "/klic");
-                    if (json_auth(js, a, sizeof a) && !cfg_save_auth(a)){
-                        char e64[200]; b64(a, e64); snprintf(g_auth_hdr, sizeof g_auth_hdr, "Authorization: Basic %s\r\n", e64);
-                        char user[64]; snprintf(user, sizeof user, "%.*s", (int)(strchr(a, ':') - a), a);
-                        net_log("CT: zarizeni ziskalo ucet %s (ulozeno do videotest.cfg)", user);
-                        st_write("pristup ziskan: %s", user);
-                        continue;                                   // hned zkusit znovu s novym heslem
-                    }
-                    net_log("CT: klic.txt bez uctu (%s)", strstr(js, "full") ? "limit zarizeni na mesic vycerpan" : "neocekavana odpoved");
-                    st_write(strstr(js, "full") ? "server: limit zarizeni vycerpan" : "server neposlal ucet");
-                } else st_write("klic.txt: %s", err);
-                sleep(3); continue;
-            }
-            st_write(web_status == 404 ? "kanal se zapina..." : web_status == 401 ? "401: chybi heslo (videotest.cfg)" : "m3u8: %s", err);
+            st_write(web_status == 404 ? "kanal se zapina..." : web_status == 401 ? "chybi licence - spust NET test" : "m3u8: %s", err);
             sleep(1); continue;
         }
         long long seqs[64]; int n = 0;
@@ -760,6 +747,169 @@ static int play_plm_file(const item_t *it){
     plm_destroy(plm);
     return ret;
 }
+// ---------------- licence CT (server vede seznam MAC -> prezdivka -> ucet, pocet urcuje server) ----------------
+// GET <licurl>?mac=aa:bb:cc:dd:ee:ff            -> jen dotaz, nic nezaklada:
+//        {"ok":true,"nick":"martin","auth":"dev-..:heslo","n":3,"max":10}  zname zarizeni
+//        {"unknown":true,"n":3,"max":10}                                    nezname, mista jsou
+//        {"full":true,"n":10,"max":10}                                      nezname, plno
+// GET <licurl>?mac=..&nick=martin               -> registrace (zname MAC vrati svuj ucet, nic nepridava)
+//        {"ok":true,"new":true,"nick":..,"auth":..,"n":4,"max":10} | {"full":true,..} | {"error":"text"}
+static int get_mac(char *out, int ol){                   // MAC WiFi (wlan0), jinak prvni jine rozhrani
+#ifdef VT_HOSTTEST
+    if (getenv("VT_MAC")){ snprintf(out, ol, "%s", getenv("VT_MAC")); return 0; }
+#endif
+    const char *ifs[] = { "wlan0", "eth0", "usb0" };
+    for (int i = 0; i < 3; i++){
+        char p[64]; snprintf(p, sizeof p, "/sys/class/net/%s/address", ifs[i]);
+        FILE *f = fopen(p, "r"); if (!f) continue;
+        char b[32] = ""; if (!fgets(b, sizeof b, f)) b[0] = 0; fclose(f);
+        b[strcspn(b, "\r\n")] = 0;
+        if (strlen(b) == 17 && strcmp(b, "00:00:00:00:00:00")){ snprintf(out, ol, "%s", b); return 0; }
+    }
+    return -1;
+}
+// JSON (jednoduse): hodnota klice "key", mezery kolem ':' povolene
+static const char *jval(const char *js, const char *key){
+    char k[32]; snprintf(k, sizeof k, "\"%s\"", key);
+    const char *p = strstr(js, k); if (!p) return NULL;
+    p += strlen(k); while (*p == ' ' || *p == '\t') p++;
+    if (*p != ':') return NULL;
+    p++; while (*p == ' ' || *p == '\t') p++;
+    return p;
+}
+static int jflag(const char *js, const char *key){ const char *p = jval(js, key); return p && !strncmp(p, "true", 4); }
+static int jnum(const char *js, const char *key, int def){ const char *p = jval(js, key); return p && (*p == '-' || (*p >= '0' && *p <= '9')) ? atoi(p) : def; }
+static int jstr(const char *js, const char *key, char *out, int ol){
+    const char *p = jval(js, key); out[0] = 0; if (!p || *p != '"') return 0;
+    p++; int n = 0; while (*p && *p != '"' && n < ol - 1) out[n++] = *p++; out[n] = 0; return n > 0;
+}
+// dotaz na server licenci; vraci 0 a JSON v js, jinak -1 (err)
+static int lic_query(const char *mac, const char *nick, char *js, int jl, char *err, int el){
+    char url[400];
+    if (g_licurl[0]) snprintf(url, sizeof url, "%s", g_licurl); else snprintf(url, sizeof url, "%sct-novy/licence.php", g_base);
+    int n = strlen(url);
+    snprintf(url + n, sizeof url - n, "?mac=%s%s%s&t=%ld", mac, nick ? "&nick=" : "", nick ? nick : "", (long)time(NULL));
+    web_extra_hdr = NULL;
+    int r = web_get(url, "/tmp/vt_lic", err, el);
+    js[0] = 0;
+    FILE *f = fopen("/tmp/vt_lic", "r");
+    if (f){ int k = fread(js, 1, jl - 1, f); js[k > 0 ? k : 0] = 0; fclose(f); }
+    unlink("/tmp/vt_lic");
+    net_log("LICENCE %s -> r=%d HTTP %d %s", url, r, web_status, js);
+    if (r){ if (web_status == 404) snprintf(err, el, "server licenci zatim neni (404)"); return -1; }
+    if (!strchr(js, '{')){ snprintf(err, el, "server: neocekavana odpoved"); return -1; }
+    return 0;
+}
+static void lic_save(const char *js){                    // ulozi ucet z odpovedi a hned ho pouzije
+    char a[200];
+    if (!json_auth(js, a, sizeof a)) return;
+    char e64[200]; b64(a, e64);
+    char hdr[200]; snprintf(hdr, sizeof hdr, "Authorization: Basic %s\r\n", e64);
+    if (strcmp(hdr, g_auth_hdr) && !cfg_save_auth(a)) net_log("LICENCE: ucet ulozen do videotest.cfg");
+    snprintf(g_auth_hdr, sizeof g_auth_hdr, "%s", hdr);
+}
+
+// dotykova klavesnice pro prezdivku (A-Z 0-9 - _), take klavesy PAXu: cislice, zluta = smazat,
+// zelena = hotovo, cervene X = zrusit. Vraci delku, 0 = zruseno.
+#define KB_X 0
+#define KB_Y 96
+#define KB_KW 32
+#define KB_KH 28
+static const char *KB_ROWS[4] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM_" };
+static void kb_draw(const char *nick, const char *title){
+    clear(0);
+    fill(0, 0, FB_W, 14, RGB(20, 30, 60));
+    text(title, 4, 3, C_CYAN, RGB(20, 30, 60));
+    text("Prezdivka (3-16 znaku):", 4, 30, C_GREY, 0);
+    fill(4, 46, FB_W - 8, 22, RGB(30, 30, 40));
+    char b[24]; snprintf(b, sizeof b, "%s_", nick);
+    text(b, 12, 53, C_YEL, RGB(30, 30, 40));
+    text("zelena=hotovo zluta=smazat X=zpet", 4, 78, C_GREY, 0);
+    for (int r = 0; r < 4; r++) for (int c = 0; KB_ROWS[r][c]; c++){
+        int x = KB_X + c * KB_KW, y = KB_Y + r * KB_KH;
+        fill(x + 1, y + 1, KB_KW - 2, KB_KH - 2, RGB(40, 50, 80));
+        char t[2] = { KB_ROWS[r][c], 0 }; text(t, x + 12, y + 10, 0xFFFF, RGB(40, 50, 80));
+    }
+    // posledni radek: dve sirsi klavesy vpravo vedle ZXCVBNM_
+    int y = KB_Y + 3 * KB_KH;
+    fill(8 * KB_KW + 1, y + 1, KB_KW - 2, KB_KH - 2, RGB(110, 90, 20)); text("<", 8 * KB_KW + 12, y + 10, 0xFFFF, RGB(110, 90, 20));
+    fill(9 * KB_KW + 1, y + 1, KB_KW - 2, KB_KH - 2, RGB(20, 110, 40)); text("OK", 9 * KB_KW + 8, y + 10, 0xFFFF, RGB(20, 110, 40));
+    fill(0, KB_Y + 4 * KB_KH + 2, FB_W, 10, 0);
+}
+static int nick_keyboard(char *nick, int ol, const char *title){
+    int n = strlen(nick), dirty = 1;
+    for (;;){
+        if (dirty){ kb_draw(nick, title); dirty = 0; }
+        struct pollfd pf[MAX_IN];
+        for (int i = 0; i < g_nin; i++){ pf[i].fd = g_in[i]; pf[i].events = POLLIN; pf[i].revents = 0; }
+        g_heartbeat = now_ms();
+        if (g_test_sec) return 0;
+        if (!g_nin || poll(pf, g_nin, 500) <= 0) continue;
+        for (int i = 0; i < g_nin; i++){
+            if (!(pf[i].revents & POLLIN)) continue;
+            struct input_event ev;
+            while (read(pf[i].fd, &ev, sizeof ev) == sizeof ev){
+                int ch = 0, act = 0;                         // act: 1 smazat, 2 hotovo, 3 zrusit
+                if (ev.type == EV_ABS){ if (ev.code == ABS_X || ev.code == ABS_MT_POSITION_X) g_tx = ev.value; if (ev.code == ABS_Y || ev.code == ABS_MT_POSITION_Y) g_ty = ev.value; continue; }
+                if (ev.type == EV_KEY && ev.code == BTN_TOUCH){
+                    if (!ev.value && g_td){
+                        int c = (g_tx - KB_X) / KB_KW, r = (g_ty - KB_Y) / KB_KH;
+                        if (g_ty >= KB_Y && r >= 0 && r < 4 && c >= 0 && c < 10){
+                            if (r == 3 && c == 8) act = 1; else if (r == 3 && c == 9) act = 2;
+                            else if (c < (int)strlen(KB_ROWS[r])) ch = KB_ROWS[r][c];
+                        }
+                    }
+                    g_td = ev.value;
+                } else if (ev.type == EV_KEY && ev.value == 1){
+                    int c = ev.code;
+                    if (c >= 2 && c <= 10) ch = '1' + (c - 2); else if (c == 11) ch = '0';
+                    else if (c == 28) act = 2; else if (c == 14 || c == KEY_BACKSPACE) act = 1; else if (c == 223 || c == KEY_ESC) act = 3;
+                }
+                if (ch && n < ol - 1 && n < 16){ nick[n++] = ch; nick[n] = 0; dirty = 1; }
+                if (act == 1 && n > 0){ nick[--n] = 0; dirty = 1; }
+                if (act == 2 && n >= 3) return n;
+                if (act == 3){ nick[0] = 0; return 0; }
+            }
+        }
+    }
+}
+// po testu site: stav licence, pripadne registrace. Kresli od radku y.
+static void lic_step(int y){
+    char mac[24], js[600], err[96], nick[24] = "", acc[64] = "";
+    text("LICENCE CT", 4, y, C_CYAN, 0); y += 14;
+    if (get_mac(mac, sizeof mac)){ text("MAC adresu nelze precist", 4, y, C_RED, 0); return; }
+    { char b[48]; snprintf(b, sizeof b, "MAC %s", mac); text(b, 4, y, 0xFFFF, 0); y += 12; }
+    if (lic_query(mac, NULL, js, sizeof js, err, sizeof err)){ text(err, 4, y, C_RED, 0); return; }
+    int n = jnum(js, "n", -1), max = jnum(js, "max", 10);
+    if (jflag(js, "ok")){
+        jstr(js, "nick", nick, sizeof nick); lic_save(js);
+        char b[64]; snprintf(b, sizeof b, "licence OK: %.16s (%d/%d)", nick, n, max); text(b, 4, y, C_GREEN, 0);
+        return;
+    }
+    if (jflag(js, "full")){ char b[64]; snprintf(b, sizeof b, "licence vycerpany (%d/%d)", n, max); text(b, 4, y, C_RED, 0); text("napis spravci (ok1kpi)", 4, y + 12, C_GREY, 0); return; }
+    if (!jflag(js, "unknown")){ char e[48] = ""; jstr(js, "error", e, sizeof e); text(e[0] ? e : "server: neocekavana odpoved", 4, y, C_RED, 0); return; }
+    { char b[64]; snprintf(b, sizeof b, "bez licence, volno %d z %d", max - n, max); text(b, 4, y, C_YEL, 0); }
+    text("zelena = zaregistrovat, jina = ne", 4, y + 12, C_YEL, 0);
+#ifdef VT_HOSTTEST
+    if (!getenv("VT_NICK")) return;
+    snprintf(nick, sizeof nick, "%s", getenv("VT_NICK"));
+#else
+    int k; while ((k = input_poll(1000)) == K_NONE) if (g_test_sec) return;
+    if (k != K_OK) return;
+    if (!nick_keyboard(nick, sizeof nick, "Registrace licence CT")) return;
+#endif
+    clear(0); text("Registrace licence CT", 4, 4, C_CYAN, 0);
+    { char b[64]; snprintf(b, sizeof b, "%s  %s", nick, mac); text(b, 4, 24, 0xFFFF, 0); }
+    text("posilam na server...", 4, 40, C_GREY, 0);
+    if (lic_query(mac, nick, js, sizeof js, err, sizeof err)){ text(err, 4, 56, C_RED, 0); return; }
+    if (jflag(js, "ok") && json_auth(js, acc, sizeof acc)){
+        lic_save(js);
+        char b[64]; snprintf(b, sizeof b, "hotovo: licence %d/%d", jnum(js, "n", 0), jnum(js, "max", 10));
+        text(b, 4, 56, C_GREEN, 0); text("CT1-CT5 ted pujdou", 4, 70, C_GREEN, 0);
+    } else if (jflag(js, "full")) text("licence prave dosly", 4, 56, C_RED, 0);
+    else { char e[48] = ""; jstr(js, "error", e, sizeof e); text(e[0] ? e : "server: neocekavana odpoved", 4, 56, C_RED, 0); }
+}
+
 static int net_test(void){
     char l[8][64]; int n = 0, k;
     const char *urls[3]; char u0[256], u1[256];
@@ -782,7 +932,7 @@ static int net_test(void){
         for (int j = 0; j < n; j++) text(l[j], 4, 24 + j * 14, 0xFFFF, 0);
     }
     unlink("/tmp/vt_nettest");
-    text("ok1kpi.cz/ct 404 = heslo prijato", 4, FB_H - 30, C_GREY, 0);
+    lic_step(24 + n * 14 + 4);
     text("libovolna klavesa = zpet", 4, FB_H - 14, C_YEL, 0);
     while ((k = input_poll(1000)) == K_NONE) if (g_test_sec) break;
     return K_EXIT;
@@ -817,7 +967,7 @@ static void draw_menu(int sel, int top){
     }
     if (top > 0) text("^", FB_W - 12, LIST_Y, C_GREY, 0);
     if (top + ROWS < g_ni) text("v", FB_W - 12, LIST_Y + (ROWS - 1) * ROW_H, C_GREY, 0);
-    if (!g_auth_hdr[0]) text("CT: chybi auth ve videotest.cfg", 4, FB_H - 10, C_RED, 0);
+    if (!g_auth_hdr[0]) text("CT: bez licence - spust NET test", 4, FB_H - 10, C_RED, 0);
 }
 
 #ifndef VT_HOSTTEST
@@ -889,6 +1039,8 @@ void vt_main(uint16_t *fb, const char *what, int sec){
     else if (!strncmp(what, "flix:", 5)) { it.type = IT_FLIX; snprintf(it.name, 40, "%s", what + 5); snprintf(it.arg, 256, "%s", what + 5); }
     else { snprintf(it.name, 40, "%s", what); snprintf(it.arg, 256, "%s", what); }
     g_ni = 1; g_it[0] = it;
+    if (!strcmp(what, "kb")){ kb_draw("MARTIN", "Registrace licence CT"); return; }
+    if (!strcmp(what, "lic")){ if (getenv("VT_BASE")) snprintf(g_base, sizeof g_base, "%s", getenv("VT_BASE")); lic_step(24); return; }
     play(0);
 }
 #endif

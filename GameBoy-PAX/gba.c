@@ -92,7 +92,7 @@ typedef uint16_t color_t;      // RGB565 pixel
 #define SC_FUNC  102
 #define SC_ESC   223   // X / cervene zruseni -> konec
 
-#define GBA_VERSION "v0.15-sd"
+#define GBA_VERSION "v0.16-pauza"
 
 static inline void FL(void){ fflush(stdout); }
 
@@ -737,8 +737,50 @@ static int main_menu(int kfd, char *out, size_t osz){
         draw_text(2, y,      g_rot & 1 ? "Sipky 2/8/4/6" : g_rot == 2 ? "Sipky 6/4/2/8" : "Sipky 4/6/8/2", COL_HELP, 30);
         draw_text(2, y + 10, g_rot & 1 ? "A=3 B=1 L=7 R=9" : "A=1 B=7 L=3 R=9", COL_HELP, 30);
         draw_text(2, y + 20, "START=Zel SELECT=F", COL_HELP, 30);
-        draw_text(2, y + 30, "Ve hre: X = zpet do menu", COL_HELP, 30);
+        draw_text(2, y + 30, "Ve hre: X = pauza", COL_HELP, 30);
         draw_text(2, y + 40, "V menu: X = konec", COL_HELP, 30);
+        canvas_present();
+        usleep(20000);
+    }
+}
+
+// Pauza ve hre (cerveny X). Vraci 1 = pokracovat ve hre, 0 = ukoncit hru (zpet do hlavniho menu).
+static int pause_menu(int kfd){
+    enum { P_CONT, P_SOUND, P_VOL, P_QUIT, NP };
+    int cur = 0, dirty = 0;
+    int16_t prev = 0;
+    kbd_flush(kfd);
+    pad_update(); prev = g_pad;                     // drzene klavesy ze hry neber jako stisk
+    for (;;){
+        int p = menu_input(kfd, &prev);
+        if (p < 0){ if (dirty) cfg_save(); return 1; }          // X znovu = zpet do hry
+        if (p & B(UP))   cur = (cur + NP - 1) % NP;
+        if (p & B(DOWN)) cur = (cur + 1) % NP;
+        int lr = (p & B(LEFT)) ? -1 : (p & B(RIGHT)) ? 1 : 0;
+        if (cur == P_SOUND && ((p & M_OK) || lr)){ g_sound = !g_sound; dirty = 1; }
+        else if (cur == P_VOL && lr){
+            g_volume += lr * 10;
+            if (g_volume < 0)   g_volume = 0;
+            if (g_volume > 200) g_volume = 200;
+            dirty = 1;
+        } else if (p & M_OK){
+            if (dirty) cfg_save();
+            if (cur == P_CONT) return 1;
+            if (cur == P_QUIT) return 0;
+        }
+        if (p & M_BACK){ if (dirty) cfg_save(); return 1; }
+        canvas_begin("PAUZA");
+        char snd[24], vol[32];
+        snprintf(snd, sizeof(snd), "Zvuk: < %s >", g_sound ? "ZAP" : "VYP");
+        snprintf(vol, sizeof(vol), "Hlasitost: < %d%% >", g_volume);
+        const char *rows[NP] = { "Pokracovat", snd, vol, "Ukoncit hru" };
+        for (int i = 0; i < NP; i++){
+            int y = 26 + i * 16;
+            if (i == cur){ fill_rect(0, y - 3, VW, 14, rgb565(60,60,60)); draw_text(4, y, ">", COL_SEL, 1); }
+            draw_text(16, y, rows[i], i == cur ? COL_SEL : COL_TXT, VW / 8 - 2);
+        }
+        draw_text(2, VH - 19, "A/Zel=vybrat  B/X=zpet do hry", COL_HELP, VW / 8);
+        draw_text(2, VH - 9,  "Ukoncit hru = ulozi pozici", COL_HELP, VW / 8);
         canvas_present();
         usleep(20000);
     }
@@ -848,7 +890,17 @@ static void run_game(int kfd, const char *path){
     long t_next = now_us(), t_stat = t_next;
     unsigned long f_stat = g_frames;
     for (;;){
-        if (kbd_pump(kfd)){ printf("[%s] X -> zpet do menu\n", c->name); FL(); break; }
+        if (kbd_pump(kfd)){
+            printf("[%s] X -> pauza\n", c->name); FL();
+            audio_close();
+            int cont = pause_menu(kfd);
+            memset(g_fb, 0, SCREEN_WIDTH * SCREEN_HEIGHT * BPP);
+            if (!cont){ printf("[%s] ukoncit hru -> menu\n", c->name); FL(); break; }
+            if (g_sound) audio_open();
+            kbd_flush(kfd);
+            t_next = now_us(); t_stat = t_next; f_stat = g_frames;
+            continue;
+        }
         pad_update();
         alarm(5);                       // zasekne-li se snimek > 5 s, watchdog vypise pc
         c->run();

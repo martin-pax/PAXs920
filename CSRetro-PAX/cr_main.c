@@ -406,6 +406,17 @@ static void pad_event(int code, int val){
             break;
     }
 }
+// kombinace z USB/BT: prerazovac (SYM, 0-9) hned, vlastni klavesa az o COMBO_DELAY snimku pozdeji -
+// ROM Ondry bere prerazovac jen kdyz je drzeny driv nez klavesa (jako u cloveka)
+#define COMBO_DELAY 3
+static int g_cp_key = -1, g_cp_frames, g_cp_rel, g_cp_mods[3], g_cp_nmods;
+static void combo_flush(void){                        // odlozena klavesa -> stisk (volano kazdy snimek)
+    if (g_cp_key < 0 || --g_cp_frames > 0) return;
+    key_press(g_cp_key, S_OTG);
+    for (int i = 0; i < g_cp_nmods; i++) if (g_khold[g_cp_mods[i]] < HOLD_FRAMES + 1) g_khold[g_cp_mods[i]] = HOLD_FRAMES + 1;
+    if (g_cp_rel) key_release(g_cp_key, S_OTG);       // uz pustena: drzi ji jen g_khold (HOLD_FRAMES)
+    g_cp_key = -1;
+}
 static void otg_event(int code, int val){
     if (g_menu_mode){
         if (val == 0) return;
@@ -423,6 +434,42 @@ static void otg_event(int code, int val){
         return;
     }
     if (val == 2) return;
+    // kombinace (Ondra: cislice a znaky = prerazovac + klavesa); Shift stroje je po dobu kombinace pusteny
+    static int combo[KEY_MAX + 1][3], combo_n[KEY_MAX + 1], pc_shift;
+    if (code == KEY_LEFTSHIFT || code == KEY_RIGHTSHIFT){
+        int bit = code == KEY_LEFTSHIFT ? 1 : 2;
+        if (val) pc_shift |= bit; else pc_shift &= ~bit;
+    }
+    if (code >= 0 && code <= KEY_MAX && (combo_n[code] || (val && M->otg_combo))){
+        int sh_l = M->otg_key(KEY_LEFTSHIFT), sh_r = M->otg_key(KEY_RIGHTSHIFT);
+        if (val && !combo_n[code]){
+            int n = M->otg_combo(code, pc_shift != 0, combo[code]);
+            if (n > 0){
+                combo_n[code] = n;
+                if (sh_l >= 0){ key_release(sh_l, S_OTG); g_khold[sh_l] = 0; }
+                if (sh_r >= 0){ key_release(sh_r, S_OTG); g_khold[sh_r] = 0; }
+                if (g_cp_key >= 0){ g_cp_frames = 1; combo_flush(); }        // predchozi odlozenou hned
+                for (int i = 0; i < n - 1; i++) key_press(combo[code][i], S_OTG);
+                if (n == 1) key_press(combo[code][0], S_OTG);
+                else { g_cp_key = combo[code][n - 1]; g_cp_frames = COMBO_DELAY; g_cp_rel = 0;
+                       g_cp_nmods = n - 1; for (int i = 0; i < n - 1; i++) g_cp_mods[i] = combo[code][i]; }
+                return;
+            }
+        } else if (!val && combo_n[code]){
+            int n = combo_n[code];
+            if (n > 1 && g_cp_key == combo[code][n - 1]){          // klavesa jeste ceka -> pustit az po stisku
+                g_cp_rel = 1;
+                for (int i = 0; i < n - 1; i++){ key_release(combo[code][i], S_OTG); g_khold[combo[code][i]] = g_cp_frames + HOLD_FRAMES + 1; }
+            } else for (int i = 0; i < n; i++){
+                key_release(combo[code][i], S_OTG);
+                if (i < n - 1 && g_khold[combo[code][i]] < HOLD_FRAMES) g_khold[combo[code][i]] = HOLD_FRAMES;   // prerazovac pusti az s klavesou
+            }
+            combo_n[code] = 0;
+            if (pc_shift & 1) key_press(sh_l, S_OTG);
+            if (pc_shift & 2) key_press(sh_r, S_OTG);
+            return;
+        }
+    }
     // Esc / F1 = pauza, pokud je stroj nepouziva jako klavesu (PMD a Mato: Esc = STOP, TNS/PMD: F1)
     if ((code == KEY_ESC || code == KEY_F1) && M->otg_key(code) < 0){ if (val) g_req_menu = 1; return; }
     if (code == KEY_PAUSE || code == KEY_SCROLLLOCK){ if (val) g_req_menu = 1; return; }
@@ -568,6 +615,7 @@ static int nav_next(void){
 
 static void input_apply(void){
     uint8_t down[MAXK];
+    combo_flush();
     for (int i = 0; i < M->nkeys; i++){
         int on = g_kdown[i] || g_khold[i] > 0 || g_latch[i];
         if (g_khold[i] > 0) g_khold[i]--;

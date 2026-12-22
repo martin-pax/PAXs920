@@ -49,7 +49,9 @@ int web_get(const char *url, const char *outfile, char *err, int errlen);   // .
 #define LIST_MS     300000          // obnova seznamu stranek
 
 static inline void FL(void){ fflush(stdout); }
-static long now_ms(void){ struct timeval tv; gettimeofday(&tv, NULL); return tv.tv_sec * 1000L + tv.tv_usec / 1000; }
+// ms od startu programu: tv_sec * 1000 v 32bit long preteka (znamenko se meni kazdych ~24,8 dne
+// -> porovnani s 0 / casovace prestaly fungovat). Od startu zacina na >= 1000 ms.
+static long now_ms(void){ static long t0 = 0; struct timeval tv; gettimeofday(&tv, NULL); if (!t0) t0 = (long)tv.tv_sec - 1; return ((long)tv.tv_sec - t0) * 1000L + tv.tv_usec / 1000; }
 
 // ---------------- framebuffer + kresleni ----------------
 static uint16_t *g_fb;

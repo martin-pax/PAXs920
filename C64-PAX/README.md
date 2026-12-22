@@ -12,13 +12,16 @@ Two independent attempts at a Commodore 64 emulator for the **PAX S920** termina
 
 Start: clock → menu page 4 → **6 C64 emulator**. A game menu appears.
 
-**Games**: copy `.prg`, `.d64` or `.t64` files to `/data/app/MAINAPP/c64/`
-(not included here). The system ROMs are built in.
+**Games**: copy `.prg`, `.d64`, `.t64` or `.tap` files to `/data/app/MAINAPP/c64/`
+or to the folder **`C64/`** on the SD card (not included here). The system ROMs are built in.
+The menu is a folder browser: **`[SD karta]`** jumps to `C64/` on the card, **`[PAXfs]`** back
+to the PAX memory, `[..]` goes up, sub-folders open. The card is mounted by the emulator itself.
 
 | Key | In the menu |
 |-----|-------------|
 | **6 / 4** | move up / down (the picture is rotated 180°, like the SEGA port) |
-| **green (ENTER)** | start the selected game (it loads and RUNs automatically) |
+| **2 / 8** | page up / down |
+| **green (ENTER)** | open a folder, or start the selected game (it loads and RUNs automatically) |
 | last line `Klavesnice: …` + ENTER | switch keyboard mode (see below) |
 | **red X** | quit |
 
@@ -63,7 +66,8 @@ has no keys for it). Build/run helpers: `Makefile`, `hosttest.sh`, `runupload.sh
 glibc compat) that builds against the **Frodo** core in `frodo4/`. The core is
 Apaczer's Frodo (https://github.com/Apaczer/frodo4, commit `59f096d`) **with
 local modifications for PAX** (notably `src/C64.cpp`, `src/Display.h`), vendored
-here so those changes are preserved. Upload with `deploy_c64.sh`.
+here so those changes are preserved. Build with `frodo/build_arm.sh` (ARMv6, static libstdc++,
+GLIBC 2.4–2.7 only), upload with `deploy_c64.sh`.
 
 ---
 

@@ -360,7 +360,7 @@ static void ondra_keys(const uint8_t *down, int joy){
 static int ondra_otg(int code){
     switch (code){
         case KEY_LEFTSHIFT: return find_code(KC(4,4));
-        case KEY_RIGHTSHIFT: return find_code(KC(4,1));
+        case KEY_RIGHTSHIFT: return find_code(KC(4,4));             // oba Shifty = SHIFT (cislice resi ondra_combo)
         case KEY_LEFTALT: return find_code(KC(2,4));
         case KEY_RIGHTALT: case KEY_CAPSLOCK: return find_code(KC(4,2));
         case KEY_LEFTCTRL: case KEY_RIGHTCTRL: return find_code(KC(7,4));
@@ -379,6 +379,40 @@ static int ondra_otg(int code){
     else return -1;
     for (int i = 0; i < NK; i++) if (!strcmp(KEYS[i].lab, l)) return i;
     return -1;
+}
+// USB/BT klavesnice (US rozlozeni): cislice = NUMBERS (0-9) + horni rada, znaky = SYMBOLS + klavesa
+// (vrstvy podle popisku klaves Ondry: Q = ! 1, W = " 2 ... P = @ 0, A = -, S = +, D = =, G = _, H = <, J = >,
+//  K = [, L = ], Z = *, X = /, C = :, V = ;, B = ?, N = ,, M = .)
+static int ondra_combo(int code, int shift, int *k){
+    static const char top[] = "QWERTYUIOP";
+    const int NUM = KC(4,1), SYM = KC(2,4);
+    char key = 0; int mod = SYM;
+    if (code >= KEY_1 && code <= KEY_0){
+        int d = code - KEY_1;                                   // 0..9 = klavesy 1..9,0
+        if (!shift){ key = top[d]; mod = NUM; }
+        else { static const char sh[10] = { 'Q', 'P', 'E', 'R', 'T', 0, 'Y', 'Z', 'I', 'O' };   // ! @ # $ % ^ & * ( )
+               key = sh[d]; }
+    } else switch (code){
+        case KEY_MINUS:      key = shift ? 'G' : 'A'; break;   // _  -
+        case KEY_EQUAL:      key = shift ? 'S' : 'D'; break;   // +  =
+        case KEY_COMMA:      key = shift ? 'H' : 'N'; break;   // <  ,
+        case KEY_DOT:        key = shift ? 'J' : 'M'; break;   // >  .
+        case KEY_SLASH:      key = shift ? 'B' : 'X'; break;   // ?  /
+        case KEY_SEMICOLON:  key = shift ? 'C' : 'V'; break;   // :  ;
+        case KEY_APOSTROPHE: key = shift ? 'W' : 'U'; break;   // "  '
+        case KEY_LEFTBRACE:  key = shift ? 0 : 'K'; break;     // [
+        case KEY_RIGHTBRACE: key = shift ? 0 : 'L'; break;     // ]
+        case KEY_KPMINUS:    key = 'A'; break;
+        case KEY_KPPLUS:     key = 'S'; break;
+        case KEY_KPASTERISK: key = 'Z'; break;
+        case KEY_KPSLASH:    key = 'X'; break;
+    }
+    if (!key) return 0;
+    char l[2] = { key, 0 };
+    int ki = -1; for (int i = 0; i < NK; i++) if (!strcmp(KEYS[i].lab, l)) ki = i;
+    int mi = find_code(mod);
+    if (ki < 0 || mi < 0) return 0;
+    k[0] = mi; k[1] = ki; return 2;
 }
 static const char *ondra_opt_name(int i){
     static const char *N[5] = { "ViLi 2.7", "ViLi 2.5", "Tesla V5", "BASIC EXP V5", "Ondra PLUS" };
@@ -432,7 +466,7 @@ const Machine m_ondra = {
     .w = W, .h = H,
     .keys = KEYS, .nkeys = NK, .kb_rows = 4, .kb_cols = 10,
     .key_enter = 19, .key_space = 33,
-    .otg_key = ondra_otg,
+    .otg_key = ondra_otg, .otg_combo = ondra_combo,
     .opt_title = "ROM", .opt_count = 5, .opt_name = ondra_opt_name,
     .start = ondra_start, .reset = ondra_reset, .frame = ondra_frame, .keys_apply = ondra_keys,
     .video = ondra_video, .audio = ondra_audio, .save_state = ondra_save, .load_state = ondra_load,

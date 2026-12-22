@@ -107,6 +107,12 @@ QWERTZ: the PC "Y" key is Z). Shift = SHIFT, Ctrl = CTRL / CNT (PMD 85: STOP),
 Enter = ENTER/EOL. **Esc** or **F1** opens the pause menu, unless the computer uses that key
 (Maťo: Esc = STOP; TNS and PMD 85: F1 is a function key) — **Pause** or **Scroll Lock** always open it.
 
+**Ondra** has no digit or symbol keys: digits are **0‑9 + Q…P**, symbols are **SYM + key**. The emulator
+presses these combinations for you, so the PC keys `1…0` and `! @ # $ % & * ( ) - _ = + , < . > / ? ; : ' " [ ]`
+type the right character (US layout). The modifier goes down first and the key 3 frames later — the Ondra
+ROM only takes SYM when it is held before the key. Both Shifts are SHIFT; NUMBERS (0‑9) is on the
+on-screen keyboard. (`machine.h`: optional `otg_combo()`; used by Ondra, also in CSRetro-SDL.)
+
 ### Computer notes
 
 **Ondra SPO 186**

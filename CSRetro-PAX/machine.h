@@ -25,6 +25,10 @@ typedef struct {
     const CrKey *keys; int nkeys, kb_rows, kb_cols;
     int key_enter, key_space;               // indexy pro zelenou / zlutou
     int  (*otg_key)(int linux_code);        // USB/BT klavesa -> index v keys (-1 = nic)
+    // nepovinne: USB/BT klavesa jako kombinace klaves stroje (Ondra: cislice = 0-9 + horni rada, znaky = SYM + klavesa).
+    // shift = drzi se Shift na PC. Vraci pocet indexu v keys[] (max 3), 0 = neni kombinace -> otg_key.
+    // Po dobu kombinace frontend pusti Shift stroje (PC Shift+1 = '!' nema byt SHIFT na stroji).
+    int  (*otg_combo)(int linux_code, int shift, int *keys);
     // volby v menu stroje (napr. ROM / model): pocet hodnot, jmeno hodnoty
     const char *opt_title;
     int opt_count;
