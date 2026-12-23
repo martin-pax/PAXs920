@@ -64,6 +64,7 @@ from the clock menu, keys, touch gestures, where to put files).
 | [BadApple-PAX](BadApple-PAX/) | "Bad Apple!!" video + Opus sound — demo/test of display, speaker, touch screen and printer (paxdemo by our friends at paxdevs); removed from the menu in update v28 |
 | [Telnet-PAX](Telnet-PAX/) | Network shell on port 2323 (BusyBox) — user guide; end each command with ` ;` |
 | [HODINy-PAX](HODINy-PAX/) | Home screen: watch‑style clock + 4‑page app launcher (with Python dial generators) — user guide |
+| [FileManager-PAX](FileManager-PAX/) | Two‑panel file manager (MC‑style): rotation (2 panels landscape / 1 portrait), image + text + hex view, copy/delete, FTP client planned — user guide |
 | [MP3Radio-PAX](MP3Radio-PAX/) | Internet MP3 radio + **Winamp 2** player with real .wsz skins (libmad) — user guides |
 | [Radio2-PAX](Radio2-PAX/) | Cleaner modular rewrite of the internet radio — user guide |
 | [Rockbox-PAX](Rockbox-PAX/) | Rockbox (SDL build) port experiment — launch script + notes |
