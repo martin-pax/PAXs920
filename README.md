@@ -79,6 +79,7 @@ from the clock menu, keys, touch gestures, where to put files).
 | [BTstack-PAX](BTstack-PAX/) | Bluetooth keyboard / mouse / gamepad via user‑space BTstack (HID host) — user guide |
 | [JieFeng-PAX](JieFeng-PAX/) | paxdevs/libpax demos + a Game Boy Color port (rhgndf/paxgbc) — user guide |
 | [DOOM-PAX](DOOM-PAX/) | DOOM (fbdoom) on PAX + the "Hrdzavý zajac" game launchers |
+| [Dock-B920-RE](Dock-B920-RE/) | Reverse-engineering notes + read-only tool for the **B920 dock/base** link (own hardware): cbinder→handset→ttyAMA3 protocol, wire frame, libosal API inventory, findings |
 
 _More projects (networking, root/jailbreak tooling, …) will be added as they are
 documented and uploaded._
